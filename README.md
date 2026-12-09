@@ -7,6 +7,7 @@ labs/
 ├── plans/     # written plans, roadmaps, open questions (Parcels can land here later)
 ├── docs/      # cross-cutting architecture (labs → live stream)
 ├── ozo/       # Ozo product architecture rewrite (1.0 track + routing model)
+│   └── 1.0/harness/  # headless Rust+cpal audio/MIDI stress harness
 ├── gpu/       # GPGPU scoreboard (WebGPU vs CPU) — was gpu-lab
 └── dsp/       # live bus / worklet / stream-path flight simulator
 ```
@@ -32,7 +33,14 @@ npm run dsp
 
 # Pure DSP unit smoke
 npm run test:dsp
+
+# Ozo 1.0 headless audio/MIDI harness (Rust + cpal; offline OK)
+cd ozo/1.0/harness && cargo run --release -- \
+  --stress --offline --duration 3 \
+  --midi-channels 100 --audio-channels 100
 ```
+
+See [`ozo/1.0/harness/README.md`](ozo/1.0/harness/README.md).
 
 ### GitHub
 

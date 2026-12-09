@@ -6,3 +6,7 @@ node_modules/
 .cursor/
 .env
 .env.*
+
+# Rust (ozo/1.0/harness)
+**/target/
+

@@ -3,7 +3,17 @@
 Status: **accepted plan** · agent-facing taxonomy for routing and tracks.  
 Scope: graph model only (MIDI + audio). Not a release name shift — Ozo 1 is unreleased; this is the 1.0 architecture rewrite.
 
-Related lab material: [`../../docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md), [`../../plans/live-stream-bus.md`](../../plans/live-stream-bus.md), [`../../dsp/`](../../dsp/).
+Related lab material: [`../../docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md), [`../../plans/live-stream-bus.md`](../../plans/live-stream-bus.md), [`../../dsp/`](../../dsp/), headless harness [`harness/`](harness/).
+
+### Harness (how to run)
+
+```bash
+cd ozo/1.0/harness
+cargo run --release -- --stress --offline --duration 3 \
+  --midi-channels 100 --audio-channels 100
+```
+
+Prints callback jitter, dropouts, CPU/voice, MIDI latency. Prefer `--offline` when no output device; drop it to use cpal. Details: [`harness/README.md`](harness/README.md).
 
 ---
 

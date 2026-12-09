@@ -7,3 +7,4 @@ Architecture rewrite notes for Ozo, kept beside the gpu/dsp experiment trees so 
 | Path | What |
 |---|---|
 | [`1.0/ozo-1.0-architecture.md`](1.0/ozo-1.0-architecture.md) | Accepted 1.0 plan: MIDI pipe, hybrid graph, four track types, agent vocabulary, owner constraints + perf gates |
+| [`1.0/harness/`](1.0/harness/) | Headless Rust+cpal audio/MIDI stress harness (greenfield; see harness README for run commands) |

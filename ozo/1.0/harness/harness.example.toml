@@ -1,0 +1,11 @@
+# Example config for ozo-harness (CLI flags override these).
+
+stress = true
+offline = true
+midi_channels = 100
+audio_channels = 100
+instruments = 1
+sample_rate = 48000
+buffer_size = 256
+duration = 3.0
+midi_rate = 1000
