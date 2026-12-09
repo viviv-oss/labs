@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>labs / dsp — live bus flight simulator</title>
+    <link rel="stylesheet" href="./css/lab.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">labs<span>/dsp</span></div>
+      <p class="tag">
+        Flight simulator for a live mix/master/stream bus. Graph + worklet meter + live-in + stream tap.
+      </p>
+      <p id="status" class="status">AudioContext idle</p>
+    </header>
+    <main>
+      <div class="meters">
+        <div><span class="lbl">RMS</span> <span id="rms" class="mono">—</span></div>
+        <div><span class="lbl">Peak</span> <span id="peak" class="mono">—</span></div>
+      </div>
+      <div class="cta">
+        <button type="button" id="start">Resume audio</button>
+        <button type="button" id="tone">Test tone</button>
+        <button type="button" id="live">Toggle live in</button>
+        <button type="button" id="stream">Open master stream tap</button>
+      </div>
+      <section>
+        <h2>Log</h2>
+        <div id="log" class="log"></div>
+      </section>
+      <p class="hint">
+        See <code>docs/ARCHITECTURE.md</code> and <code>plans/live-stream-bus.md</code> at the labs root.
+        Kernel scores live under <code>gpu/</code>.
+      </p>
+    </main>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "labs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Architecture labs and plans for ozo / starfield — gpu scoreboard + live dsp bus",
+  "scripts": {
+    "gpu": "node gpu/scripts/serve.mjs",
+    "dsp": "node dsp/scripts/serve.mjs",
+    "start": "npm run gpu",
+    "test:dsp": "node --test dsp/js/dsp/mix.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

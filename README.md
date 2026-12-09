@@ -1,0 +1,42 @@
+# labs
+
+One top-level home for **architecture labs and plans** — experiments that inform ozo / starfield without living inside those product repos.
+
+```
+labs/
+├── plans/     # written plans, roadmaps, open questions (Parcels can land here later)
+├── docs/      # cross-cutting architecture
+├── gpu/       # GPGPU scoreboard (WebGPU vs CPU) — was gpu-lab
+└── dsp/       # live bus / worklet / stream-path flight simulator
+```
+
+## Why one repo
+
+- **gpu** answers: which kernels win on the GPU?
+- **dsp** answers: how should a *live* mix/master/stream bus be shaped?
+- **plans** answers: what are we building toward, in what order?
+
+Real-time audio stays on the audio thread (worklets / WASM). WebGPU stays for offline/batch/visuals. This repo keeps that split honest in one place.
+
+## Quick start
+
+```bash
+# GPU scoreboard (port 8765)
+npm run gpu
+
+# DSP lab shell (port 8766)
+npm run dsp
+```
+
+## Relationship to product
+
+| Tree | Role |
+|---|---|
+| **labs** (this) | Architecture + measurement. Safe to break. |
+| **ozo** | Product music program / station. Pull only proven pieces. |
+| **starfield** | Command center app. Same rule. |
+| **gpu-lab** (standalone) | Earlier scoreboard repo — content lives under `gpu/` here going forward. |
+
+## End goal
+
+Live audio in → mixing / mastering bus → stream out + monitor, efficiently. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`plans/live-stream-bus.md`](plans/live-stream-bus.md).

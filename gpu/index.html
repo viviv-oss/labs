@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>gpu-lab — WebGPU Compute Benchmarks</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,500;0,9..40,700;1,9..40,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/scoreboard.css" />
+  </head>
+  <body>
+    <div class="atmosphere" aria-hidden="true"></div>
+    <header class="hero">
+      <div class="brand">gpu-lab</div>
+      <p class="tagline">
+        Classic GPGPU, ozo / starfield visuals, and an audio / bus suite for multi-send mix, multitap, true-peak, LUFS, and FX wet/dry.
+      </p>
+      <div id="gpu-status" class="gpu-status" role="status">Checking WebGPU…</div>
+      <div class="cta-row">
+        <button type="button" id="run-all" class="btn primary">Run all</button>
+        <button type="button" id="run-ozo" class="btn">Run ozo / starfield</button>
+        <button type="button" id="run-audio" class="btn">Run audio / bus</button>
+        <button type="button" id="run-cpu" class="btn">CPU only</button>
+        <button type="button" id="run-gpu" class="btn">CPU + GPU</button>
+        <label class="filter">
+          Show
+          <select id="suite-filter">
+            <option value="all">all suites</option>
+            <option value="classic">classic</option>
+            <option value="ozo-starfield">ozo / starfield</option>
+            <option value="audio-bus">audio / bus</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel scoreboard-panel" aria-labelledby="scoreboard-heading">
+        <div class="panel-head">
+          <h1 id="scoreboard-heading">Scoreboard</h1>
+          <p class="panel-sub">
+            Times are end-to-end wall clock (mean of timed iterations). Speedup = CPU time ÷ GPU time.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="scoreboard">
+            <thead>
+              <tr>
+                <th scope="col">Benchmark</th>
+                <th scope="col">CPU</th>
+                <th scope="col">GPU</th>
+                <th scope="col">Speedup</th>
+                <th scope="col"></th>
+              </tr>
+            </thead>
+            <tbody id="scoreboard-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel log-panel" aria-labelledby="log-heading">
+        <div class="panel-head">
+          <h2 id="log-heading">Run log</h2>
+        </div>
+        <div id="log" class="log" aria-live="polite"></div>
+      </section>
+
+      <section class="panel about-panel">
+        <h2>What the numbers mean</h2>
+        <ul class="about-list">
+          <li><strong>CPU</strong> — straightforward JavaScript implementation of the same algorithm.</li>
+          <li><strong>GPU</strong> — WGSL compute shader via WebGPU, including queue submit and wait.</li>
+          <li><strong>Throughput</strong> — derived work rate (adds/s, FLOP/s, pairs/s, px/s, butterflies/s).</li>
+          <li><strong>Speedup</strong> — how many times faster the GPU path was versus CPU on this machine.</li>
+        </ul>
+        <p class="muted small">
+          Requires a WebGPU-capable browser (Chrome/Edge 113+, Safari 17+). Serve over
+          <code>localhost</code> or HTTPS. See each folder under <code>benchmarks/</code> for details.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <span>gpu-lab</span>
+      <span class="muted">minimal WebGPU sandbox · no native drivers required</span>
+    </footer>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

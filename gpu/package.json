@@ -1,0 +1,14 @@
+{
+  "name": "@labs/gpu",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "labs/gpu — WebGPU vs CPU compute benchmarks (Geekbench-style scoreboard)",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

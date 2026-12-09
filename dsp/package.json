@@ -1,0 +1,15 @@
+{
+  "name": "@labs/dsp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "labs/dsp — live bus / worklet / stream-path flight simulator",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test js/dsp/mix.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
