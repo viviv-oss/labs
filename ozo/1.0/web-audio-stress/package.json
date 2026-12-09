@@ -1,0 +1,21 @@
+{
+  "name": "ozo-web-audio-stress",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated Web Audio + MIDI hub stress for frozen product ozo patterns (Atlas labs only)",
+  "scripts": {
+    "serve": "node serve.mjs",
+    "stress": "node run.mjs",
+    "stress:100": "node run.mjs --midi 100 --audio 100",
+    "stress:500": "node run.mjs --midi 500 --audio 500",
+    "stress:1000": "node run.mjs --midi 1000 --audio 1000",
+    "stress:all": "node run.mjs --suite"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.2.0"
+  }
+}

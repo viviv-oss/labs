@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ozo web-audio stress (labs)</title>
+  <style>
+    :root {
+      --bg: #12140f;
+      --fg: #e8e4d4;
+      --muted: #8a8674;
+      --accent: #c4a35a;
+      --line: #2a2c24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "IBM Plex Sans", "Source Sans 3", ui-sans-serif, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #2a3220 0%, transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, #1c2430 0%, transparent 50%),
+        var(--bg);
+      color: var(--fg);
+      padding: 2rem clamp(1rem, 4vw, 3rem);
+    }
+    h1 {
+      font-family: "IBM Plex Serif", "Source Serif 4", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      margin: 0 0 0.35rem;
+      letter-spacing: -0.02em;
+    }
+    p.lead { color: var(--muted); margin: 0 0 1.5rem; max-width: 42rem; line-height: 1.45; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: end; margin-bottom: 1rem; }
+    label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8rem; color: var(--muted); }
+    input {
+      background: #1a1c16;
+      border: 1px solid var(--line);
+      color: var(--fg);
+      padding: 0.45rem 0.6rem;
+      border-radius: 4px;
+      width: 7rem;
+      font: inherit;
+    }
+    button {
+      background: var(--accent);
+      color: #1a1408;
+      border: 0;
+      border-radius: 4px;
+      padding: 0.55rem 1.1rem;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    pre {
+      margin: 1rem 0 0;
+      padding: 1rem;
+      background: #0c0d0a;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: auto;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      max-height: 70vh;
+    }
+    .note { font-size: 0.8rem; color: var(--muted); max-width: 42rem; }
+  </style>
+</head>
+<body>
+  <h1>ozo web-audio stress</h1>
+  <p class="lead">
+    Isolated labs page exercising frozen product ozo’s Web Audio mixer + MIDI hub patterns
+    via stubs (no product writes). Loads mirror the Rust harness: N×M channels, ~1000 MIDI evt/s, 3s.
+  </p>
+  <div class="row">
+    <label>MIDI channels <input id="midi" type="number" value="100" min="1" max="2000" /></label>
+    <label>Audio channels <input id="audio" type="number" value="100" min="1" max="2000" /></label>
+    <label>Duration (s) <input id="duration" type="number" value="3" min="1" max="30" step="0.5" /></label>
+    <button id="run" type="button">Run stress</button>
+  </div>
+  <p class="note">Atlas only · product <code>~/viviv/ozo</code> is read-only · results also via <code>npm run stress:all</code>.</p>
+  <pre id="out">idle</pre>
+  <script type="module" src="./stress.js"></script>
+</body>
+</html>
