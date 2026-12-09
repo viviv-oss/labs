@@ -21,12 +21,27 @@ Real-time audio stays on the audio thread (worklets / WASM). WebGPU stays for of
 ## Quick start
 
 ```bash
-# GPU scoreboard (port 8765)
+cd labs   # this checkout
+
+# GPU scoreboard → http://127.0.0.1:8765
 npm run gpu
 
-# DSP lab shell (port 8766)
+# DSP lab shell → http://127.0.0.1:8766
 npm run dsp
+
+# Pure DSP unit smoke
+npm run test:dsp
 ```
+
+### GitHub
+
+Create an empty **`viviv-io/labs`** repo (same as with `gpu-lab`), then from this folder:
+
+```bash
+git push -u origin main
+```
+
+Remote is already set to `https://github.com/viviv-io/labs.git`.
 
 ## Relationship to product
 
