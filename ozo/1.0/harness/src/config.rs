@@ -27,9 +27,17 @@ pub struct Cli {
     #[arg(long)]
     pub audio_channels: Option<u32>,
 
-    /// Instruments to compare against the new pipeline under stress.
+    /// Instruments to compare against the new pipeline under stress (sine mode).
     #[arg(long)]
     pub instruments: Option<u32>,
+
+    /// Include Tama (tumut drum/breaks MVP) as a source instrument.
+    #[arg(long, default_value_t = false)]
+    pub tama: bool,
+
+    /// Concurrent wavetable (tabat) instances as source instruments.
+    #[arg(long)]
+    pub wavetable: Option<u32>,
 
     /// Sample rate (Hz).
     #[arg(long)]
@@ -54,6 +62,10 @@ pub struct Cli {
     /// Print graph summary and exit (no audio).
     #[arg(long, default_value_t = false)]
     pub dry_run: bool,
+
+    /// Live terminal dashboard (CPU, latency, MIDI drops, voices). Alias: `--watch`.
+    #[arg(long, alias = "watch", default_value_t = false)]
+    pub dashboard: bool,
 }
 
 #[derive(Debug, Clone, Deserialize, Default)]
@@ -67,6 +79,9 @@ pub struct FileConfig {
     pub offline: Option<bool>,
     pub midi_rate: Option<u32>,
     pub stress: Option<bool>,
+    pub tama: Option<bool>,
+    pub wavetable: Option<u32>,
+    pub dashboard: Option<bool>,
 }
 
 #[derive(Debug, Clone)]
@@ -81,6 +96,9 @@ pub struct Config {
     pub offline: bool,
     pub midi_rate: u32,
     pub dry_run: bool,
+    pub tama: bool,
+    pub wavetable: u32,
+    pub dashboard: bool,
 }
 
 impl Default for Config {
@@ -96,6 +114,9 @@ impl Default for Config {
             offline: false,
             midi_rate: 1_000,
             dry_run: false,
+            tama: false,
+            wavetable: 0,
+            dashboard: false,
         }
     }
 }
@@ -136,6 +157,15 @@ impl Config {
             if let Some(v) = file.stress {
                 cfg.stress = v;
             }
+            if let Some(v) = file.tama {
+                cfg.tama = v;
+            }
+            if let Some(v) = file.wavetable {
+                cfg.wavetable = v;
+            }
+            if let Some(v) = file.dashboard {
+                cfg.dashboard = v;
+            }
         }
 
         if cli.stress {
@@ -165,12 +195,29 @@ impl Config {
         if let Some(v) = cli.midi_rate {
             cfg.midi_rate = v;
         }
+        if cli.tama {
+            cfg.tama = true;
+        }
+        if let Some(v) = cli.wavetable {
+            cfg.wavetable = v;
+        }
         cfg.dry_run = cli.dry_run;
+        if cli.dashboard {
+            cfg.dashboard = true;
+        }
 
         Ok(cfg)
     }
 
     pub fn voice_count(&self) -> u32 {
-        self.instruments.saturating_mul(self.audio_channels).max(1)
+        if self.tama || self.wavetable > 0 {
+            u32::from(self.tama) + self.wavetable
+        } else {
+            self.instruments.saturating_mul(self.audio_channels).max(1)
+        }
+    }
+
+    pub fn uses_product_instruments(&self) -> bool {
+        self.tama || self.wavetable > 0
     }
 }

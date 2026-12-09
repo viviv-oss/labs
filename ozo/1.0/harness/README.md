@@ -48,6 +48,34 @@ Dry-run (print graph, no audio):
 cargo run --release -- --stress --dry-run
 ```
 
+### Tama + wavetable (product DSP MVP)
+
+Tama = product tumut/drums (+ breaks). Wavetable = product tabat. MIDI via the lock-free ring onto `source` tracks.
+
+```bash
+# Offline stress: 1 Tama + N wavetable instances
+cargo run --release -- \
+  --stress --offline --tama --wavetable 20 \
+  --duration 3 --sample-rate 48000 --buffer-size 256 --midi-rate 1000
+
+cargo run --release -- \
+  --stress --offline --tama --wavetable 30 \
+  --duration 3 --sample-rate 48000 --buffer-size 256 --midi-rate 1000
+```
+
+### Live watch dashboard (`--dashboard` / `--watch`)
+
+Exact command for Atlas (viviv):
+
+```bash
+cd ~/viviv/labs/ozo/1.0/harness
+cargo run --release -- \
+  --stress --offline --tama --wavetable 20 \
+  --duration 30 --dashboard
+```
+
+(`--watch` is an alias for `--dashboard`.) Quit with `q`, Esc, or Ctrl-C.
+
 ## Metrics printed
 
 - callback mean / max (µs)

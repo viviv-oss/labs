@@ -2,7 +2,9 @@
 
 pub mod audio;
 pub mod config;
+pub mod dashboard;
 pub mod fx;
+pub mod instruments;
 pub mod metrics;
 pub mod midi;
 pub mod stress;

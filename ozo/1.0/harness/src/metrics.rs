@@ -117,6 +117,11 @@ impl Metrics {
         self.midi_latency.lock().record(latency_ns);
     }
 
+    /// Live partial snapshot for the dashboard (wall since start of run).
+    pub fn live(&self, wall: Duration, midi_dropped: u64) -> MetricsReport {
+        self.snapshot(wall, midi_dropped)
+    }
+
     pub fn snapshot(&self, wall: Duration, midi_dropped: u64) -> MetricsReport {
         let callbacks = self.callbacks.load(Ordering::Relaxed);
         let dropouts = self.dropouts.load(Ordering::Relaxed);
