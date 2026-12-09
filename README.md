@@ -5,7 +5,8 @@ One top-level home for **architecture labs and plans** — experiments that info
 ```
 labs/
 ├── plans/     # written plans, roadmaps, open questions (Parcels can land here later)
-├── docs/      # cross-cutting architecture
+├── docs/      # cross-cutting architecture (labs → live stream)
+├── ozo/       # Ozo product architecture rewrite (1.0 track + routing model)
 ├── gpu/       # GPGPU scoreboard (WebGPU vs CPU) — was gpu-lab
 └── dsp/       # live bus / worklet / stream-path flight simulator
 ```
@@ -54,4 +55,4 @@ Remote is already set to `https://github.com/viviv-io/labs.git`.
 
 ## End goal
 
-Live audio in → mixing / mastering bus → stream out + monitor, efficiently. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`plans/live-stream-bus.md`](plans/live-stream-bus.md).
+Live audio in → mixing / mastering bus → stream out + monitor, efficiently. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`plans/live-stream-bus.md`](plans/live-stream-bus.md), and the Ozo 1.0 rewrite [`ozo/1.0/ozo-1.0-architecture.md`](ozo/1.0/ozo-1.0-architecture.md).
