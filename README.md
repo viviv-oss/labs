@@ -48,8 +48,8 @@ Remote is already set to `https://github.com/viviv-io/labs.git`.
 
 | Tree | Role |
 |---|---|
-| **labs** (this) | Architecture + measurement. Safe to break. |
-| **ozo** | Product music program / station. Pull only proven pieces. |
+| **labs** (this) | Architecture + measurement. Safe to break. Ozo 1.0 graph is built **greenfield here** — not via product edits. |
+| **ozo** | Product music program / station. **Frozen for the 1.0 rewrite**; pull only after the **full** core audio + MIDI pipeline passes labs testing. |
 | **starfield** | Command center app. Same rule. |
 | **gpu-lab** (standalone) | Earlier scoreboard repo — content lives under `gpu/` here going forward. |
 
