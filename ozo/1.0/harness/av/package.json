@@ -1,0 +1,20 @@
+{
+  "name": "ozo-harness-av",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated WebGL AV stress for ozo 1.0 (folof-style SignalMap + heavy shader kernels). Separate from web-audio-stress and Rust audio harness.",
+  "scripts": {
+    "stress": "node run.mjs",
+    "stress:100": "node run.mjs --load 100",
+    "stress:500": "node run.mjs --load 500",
+    "stress:1000": "node run.mjs --load 1000",
+    "stress:all": "node run.mjs --suite"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.2.0"
+  }
+}

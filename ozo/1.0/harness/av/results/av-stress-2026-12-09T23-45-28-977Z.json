@@ -1,0 +1,312 @@
+{
+  "host": {
+    "hostname": "atlas.local",
+    "platform": "darwin",
+    "browser": "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+    "when": "2026-12-09T23:45:28.977Z"
+  },
+  "args": {
+    "load": 100,
+    "duration": 3,
+    "look": "both",
+    "suite": true,
+    "width": 1280,
+    "height": 720
+  },
+  "results": [
+    {
+      "look": "sacred-ray",
+      "productRefs": [
+        "folof sacred kifs / platonic / tesseract"
+      ],
+      "load": 100,
+      "audioVoices": 64,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 3,
+      "wallSec": 3.00920000000298,
+      "frames": 183,
+      "fps": 60.813505250504704,
+      "frameMs": {
+        "mean": 0.036065573778634515,
+        "p50": 0,
+        "p95": 0.10000000149011612,
+        "max": 0.20000000298023224
+      },
+      "gpuMs": {
+        "mean": 1.2892977955801102,
+        "p50": 1.172249,
+        "p95": 2.32425,
+        "max": 4.000833,
+        "samples": 181
+      },
+      "gpuTimerExt": true,
+      "midi": {
+        "rate": 1000,
+        "injected": 754,
+        "appliedCc": 754,
+        "queueLeft": 0
+      },
+      "sampleAccuracy": {
+        "skewMs": {
+          "mean": 7.787798408488024,
+          "p50": 5.333333333333412,
+          "p95": 16.000000000000014,
+          "max": 21.333333333333428,
+          "n": 754
+        },
+        "lateBeyondBuffer": 449,
+        "bufferSec": 0.005333333333333333,
+        "withinOneBufferPct": 40.45092838196287,
+        "withinOneRafPct": 99.20424403183024
+      },
+      "maps": 100,
+      "ccAssigns": 100
+    },
+    {
+      "look": "sacred-ray",
+      "productRefs": [
+        "folof sacred kifs / platonic / tesseract"
+      ],
+      "load": 500,
+      "audioVoices": 64,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 3,
+      "wallSec": 3.006,
+      "frames": 182,
+      "fps": 60.5455755156354,
+      "frameMs": {
+        "mean": 0.040659340937714,
+        "p50": 0,
+        "p95": 0.10000000149011612,
+        "max": 0.19999999552965164
+      },
+      "gpuMs": {
+        "mean": 1.0150216298342538,
+        "p50": 0.850124,
+        "p95": 2.092833,
+        "max": 2.87,
+        "samples": 181
+      },
+      "gpuTimerExt": true,
+      "midi": {
+        "rate": 1000,
+        "injected": 755,
+        "appliedCc": 755,
+        "queueLeft": 0
+      },
+      "sampleAccuracy": {
+        "skewMs": {
+          "mean": 8.324944812362043,
+          "p50": 10.66666666666638,
+          "p95": 16.000000000000014,
+          "max": 21.33333333333365,
+          "n": 755
+        },
+        "lateBeyondBuffer": 511,
+        "bufferSec": 0.005333333333333333,
+        "withinOneBufferPct": 32.317880794701985,
+        "withinOneRafPct": 99.60264900662251
+      },
+      "maps": 500,
+      "ccAssigns": 500
+    },
+    {
+      "look": "sacred-ray",
+      "productRefs": [
+        "folof sacred kifs / platonic / tesseract"
+      ],
+      "load": 1000,
+      "audioVoices": 64,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 3,
+      "wallSec": 3.00429999999702,
+      "frames": 182,
+      "fps": 60.57983556907783,
+      "frameMs": {
+        "mean": 0.03626373623098646,
+        "p50": 0,
+        "p95": 0.10000000149011612,
+        "max": 0.20000000298023224
+      },
+      "gpuMs": {
+        "mean": 1.4400286333333343,
+        "p50": 1.302124,
+        "p95": 2.598624,
+        "max": 3.308999,
+        "samples": 180
+      },
+      "gpuTimerExt": true,
+      "midi": {
+        "rate": 1000,
+        "injected": 754,
+        "appliedCc": 754,
+        "queueLeft": 0
+      },
+      "sampleAccuracy": {
+        "skewMs": {
+          "mean": 8.463306808134442,
+          "p50": 10.666666666666602,
+          "p95": 16.000000000000014,
+          "max": 21.33333333333365,
+          "n": 754
+        },
+        "lateBeyondBuffer": 528,
+        "bufferSec": 0.005333333333333333,
+        "withinOneBufferPct": 29.97347480106101,
+        "withinOneRafPct": 99.60212201591511
+      },
+      "maps": 1000,
+      "ccAssigns": 1000
+    },
+    {
+      "look": "voxel-dda",
+      "productRefs": [
+        "folof voxel / voxel-shell / voxel-ecto-bloom"
+      ],
+      "load": 100,
+      "audioVoices": 64,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 3,
+      "wallSec": 3.0105,
+      "frames": 180,
+      "fps": 59.79073243647235,
+      "frameMs": {
+        "mean": 0.042777777918510965,
+        "p50": 0,
+        "p95": 0.10000000149011612,
+        "max": 0.20000000298023224
+      },
+      "gpuMs": {
+        "mean": 2.4830655977653633,
+        "p50": 2.347416,
+        "p95": 4.1175,
+        "max": 10.821999,
+        "samples": 179
+      },
+      "gpuTimerExt": true,
+      "midi": {
+        "rate": 1000,
+        "injected": 740,
+        "appliedCc": 740,
+        "queueLeft": 0
+      },
+      "sampleAccuracy": {
+        "skewMs": {
+          "mean": 8.428828828828765,
+          "p50": 10.66666666666638,
+          "p95": 16.000000000000014,
+          "max": 21.333333333333343,
+          "n": 740
+        },
+        "lateBeyondBuffer": 475,
+        "bufferSec": 0.005333333333333333,
+        "withinOneBufferPct": 35.810810810810814,
+        "withinOneRafPct": 99.32432432432432
+      },
+      "maps": 100,
+      "ccAssigns": 100
+    },
+    {
+      "look": "voxel-dda",
+      "productRefs": [
+        "folof voxel / voxel-shell / voxel-ecto-bloom"
+      ],
+      "load": 500,
+      "audioVoices": 64,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 3,
+      "wallSec": 3.00110000000149,
+      "frames": 182,
+      "fps": 60.644430375498864,
+      "frameMs": {
+        "mean": 0.03626373623098646,
+        "p50": 0,
+        "p95": 0.10000000149011612,
+        "max": 0.20000000298023224
+      },
+      "gpuMs": {
+        "mean": 2.356435133333332,
+        "p50": 2.157374,
+        "p95": 3.330749,
+        "max": 6.785041,
+        "samples": 180
+      },
+      "gpuTimerExt": true,
+      "midi": {
+        "rate": 1000,
+        "injected": 753,
+        "appliedCc": 753,
+        "queueLeft": 0
+      },
+      "sampleAccuracy": {
+        "skewMs": {
+          "mean": 8.20185922974766,
+          "p50": 10.66666666666638,
+          "p95": 16.000000000000014,
+          "max": 21.333333333333428,
+          "n": 753
+        },
+        "lateBeyondBuffer": 487,
+        "bufferSec": 0.005333333333333333,
+        "withinOneBufferPct": 35.32536520584329,
+        "withinOneRafPct": 99.60159362549801
+      },
+      "maps": 500,
+      "ccAssigns": 500
+    },
+    {
+      "look": "voxel-dda",
+      "productRefs": [
+        "folof voxel / voxel-shell / voxel-ecto-bloom"
+      ],
+      "load": 1000,
+      "audioVoices": 64,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 3,
+      "wallSec": 3.0073999999985097,
+      "frames": 182,
+      "fps": 60.51739043695225,
+      "frameMs": {
+        "mean": 0.046703296580484936,
+        "p50": 0,
+        "p95": 0.10000000149011612,
+        "max": 0.5
+      },
+      "gpuMs": {
+        "mean": 2.509314397790055,
+        "p50": 2.364041,
+        "p95": 3.914,
+        "max": 4.84575,
+        "samples": 181
+      },
+      "gpuTimerExt": true,
+      "midi": {
+        "rate": 1000,
+        "injected": 753,
+        "appliedCc": 753,
+        "queueLeft": 0
+      },
+      "sampleAccuracy": {
+        "skewMs": {
+          "mean": 8.386011509517424,
+          "p50": 10.66666666666638,
+          "p95": 16.000000000000014,
+          "max": 21.333333333333428,
+          "n": 753
+        },
+        "lateBeyondBuffer": 470,
+        "bufferSec": 0.005333333333333333,
+        "withinOneBufferPct": 37.58300132802125,
+        "withinOneRafPct": 99.60159362549801
+      },
+      "maps": 1000,
+      "ccAssigns": 1000
+    }
+  ]
+}

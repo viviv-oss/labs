@@ -1,0 +1,642 @@
+{
+  "host": {
+    "hostname": "atlas.local",
+    "platform": "darwin",
+    "browser": "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+    "when": "2026-12-09T23:48:52.808Z"
+  },
+  "args": {
+    "load": 100,
+    "duration": 3,
+    "look": "both",
+    "suite": true,
+    "width": 1280,
+    "height": 720
+  },
+  "results": [
+    {
+      "look": "sacred-ray",
+      "productRefs": [
+        "folof sacred kifs / platonic / tesseract"
+      ],
+      "load": 100,
+      "audioVoices": 64,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 3,
+      "wallSec": 3.0162000000029803,
+      "frames": 182,
+      "fps": 60.340826205099184,
+      "sampleRate": 48000,
+      "frameMs": {
+        "mean": 0.05769230773324495,
+        "p50": 0,
+        "p95": 0.20000000298023224,
+        "max": 0.8000000044703484
+      },
+      "gpuMs": {
+        "mean": 1.0374358651685396,
+        "p50": 0.940375,
+        "p95": 1.739708,
+        "max": 3.357624,
+        "samples": 178
+      },
+      "gpuTimerExt": true,
+      "midi": {
+        "rate": 1000,
+        "injected": 756,
+        "appliedCc": 756,
+        "queueLeft": 0
+      },
+      "uniformDrift": {
+        "midiCc": {
+          "sampleRate": 48000,
+          "ms": {
+            "min": 0,
+            "max": 16.000000000000014,
+            "mean": 8.142222222222205,
+            "p50": 5.333333333333412,
+            "p95": 16.000000000000014,
+            "n": 75
+          },
+          "samples": {
+            "min": 0,
+            "max": 768.0000000000007,
+            "mean": 390.8266666666655,
+            "n": 75
+          }
+        },
+        "spectralBand": {
+          "sampleRate": 48000,
+          "ms": {
+            "min": 0,
+            "max": 16.000000000000014,
+            "mean": 8.142222222222205,
+            "p50": 5.333333333333412,
+            "p95": 16.000000000000014,
+            "n": 75
+          },
+          "samples": {
+            "min": 0,
+            "max": 768.0000000000007,
+            "mean": 390.8266666666655,
+            "n": 75
+          }
+        },
+        "midiReflectMismatches": 0,
+        "spectralReflectMismatches": 0,
+        "queueLeftMidi": 0,
+        "queueLeftSpectral": 0,
+        "probe": {
+          "midiParam": "fold",
+          "spectralParam": "size",
+          "midiCc": 119,
+          "spectralBand": "low"
+        }
+      },
+      "sampleAccuracy": {
+        "skewMs": {
+          "min": 0,
+          "mean": 7.421516754850058,
+          "p50": 5.333333333333412,
+          "p95": 16.000000000000014,
+          "max": 21.333333333333314,
+          "n": 756
+        },
+        "skewSamples": {
+          "min": 0,
+          "max": 1023.9999999999991,
+          "mean": 356.23280423280437,
+          "n": 756
+        },
+        "lateBeyondBuffer": 432,
+        "bufferSec": 0.005333333333333333,
+        "sampleRate": 48000,
+        "withinOneBufferPct": 42.857142857142854,
+        "withinOneRafPct": 99.60317460317461
+      },
+      "maps": 100,
+      "ccAssigns": 100
+    },
+    {
+      "look": "sacred-ray",
+      "productRefs": [
+        "folof sacred kifs / platonic / tesseract"
+      ],
+      "load": 500,
+      "audioVoices": 64,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 3,
+      "wallSec": 3.0086000000014903,
+      "frames": 182,
+      "fps": 60.49325267563314,
+      "sampleRate": 48000,
+      "frameMs": {
+        "mean": 0.05164835155828969,
+        "p50": 0,
+        "p95": 0.10000000149011612,
+        "max": 0.5999999940395355
+      },
+      "gpuMs": {
+        "mean": 1.1547545303867401,
+        "p50": 0.911749,
+        "p95": 2.510749,
+        "max": 8.71125,
+        "samples": 181
+      },
+      "gpuTimerExt": true,
+      "midi": {
+        "rate": 1000,
+        "injected": 753,
+        "appliedCc": 753,
+        "queueLeft": 0
+      },
+      "uniformDrift": {
+        "midiCc": {
+          "sampleRate": 48000,
+          "ms": {
+            "min": 0,
+            "max": 16.000000000000014,
+            "mean": 8.39111111111108,
+            "p50": 5.333333333333412,
+            "p95": 16.000000000000014,
+            "n": 75
+          },
+          "samples": {
+            "min": 0,
+            "max": 768.0000000000007,
+            "mean": 402.7733333333317,
+            "n": 75
+          }
+        },
+        "spectralBand": {
+          "sampleRate": 48000,
+          "ms": {
+            "min": 0,
+            "max": 16.000000000000014,
+            "mean": 8.39111111111108,
+            "p50": 5.333333333333412,
+            "p95": 16.000000000000014,
+            "n": 75
+          },
+          "samples": {
+            "min": 0,
+            "max": 768.0000000000007,
+            "mean": 402.7733333333317,
+            "n": 75
+          }
+        },
+        "midiReflectMismatches": 0,
+        "spectralReflectMismatches": 0,
+        "queueLeftMidi": 0,
+        "queueLeftSpectral": 0,
+        "probe": {
+          "midiParam": "fold",
+          "spectralParam": "size",
+          "midiCc": 119,
+          "spectralBand": "low"
+        }
+      },
+      "sampleAccuracy": {
+        "skewMs": {
+          "min": 0,
+          "mean": 8.329349269588255,
+          "p50": 10.66666666666638,
+          "p95": 16.000000000000014,
+          "max": 21.333333333333428,
+          "n": 753
+        },
+        "skewSamples": {
+          "min": 0,
+          "max": 1024.0000000000045,
+          "mean": 399.80876494023914,
+          "n": 753
+        },
+        "lateBeyondBuffer": 474,
+        "bufferSec": 0.005333333333333333,
+        "sampleRate": 48000,
+        "withinOneBufferPct": 37.05179282868526,
+        "withinOneRafPct": 99.867197875166
+      },
+      "maps": 500,
+      "ccAssigns": 500
+    },
+    {
+      "look": "sacred-ray",
+      "productRefs": [
+        "folof sacred kifs / platonic / tesseract"
+      ],
+      "load": 1000,
+      "audioVoices": 64,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 3,
+      "wallSec": 3.01030000000447,
+      "frames": 182,
+      "fps": 60.45909045601094,
+      "sampleRate": 48000,
+      "frameMs": {
+        "mean": 0.050549450606762705,
+        "p50": 0,
+        "p95": 0.10000000149011612,
+        "max": 0.6000000014901161
+      },
+      "gpuMs": {
+        "mean": 1.0839123370165753,
+        "p50": 0.896791,
+        "p95": 2.218,
+        "max": 4.943375,
+        "samples": 181
+      },
+      "gpuTimerExt": true,
+      "midi": {
+        "rate": 1000,
+        "injected": 751,
+        "appliedCc": 751,
+        "queueLeft": 0
+      },
+      "uniformDrift": {
+        "midiCc": {
+          "sampleRate": 48000,
+          "ms": {
+            "min": 0,
+            "max": 18.66666666666683,
+            "mean": 7.715555555555582,
+            "p50": 10.666666666666602,
+            "p95": 16.000000000000014,
+            "n": 75
+          },
+          "samples": {
+            "min": 0,
+            "max": 896.000000000008,
+            "mean": 370.3466666666677,
+            "n": 75
+          }
+        },
+        "spectralBand": {
+          "sampleRate": 48000,
+          "ms": {
+            "min": 0,
+            "max": 18.66666666666683,
+            "mean": 7.715555555555582,
+            "p50": 10.666666666666602,
+            "p95": 16.000000000000014,
+            "n": 75
+          },
+          "samples": {
+            "min": 0,
+            "max": 896.000000000008,
+            "mean": 370.3466666666677,
+            "n": 75
+          }
+        },
+        "midiReflectMismatches": 0,
+        "spectralReflectMismatches": 0,
+        "queueLeftMidi": 0,
+        "queueLeftSpectral": 0,
+        "probe": {
+          "midiParam": "fold",
+          "spectralParam": "size",
+          "midiCc": 119,
+          "spectralBand": "low"
+        }
+      },
+      "sampleAccuracy": {
+        "skewMs": {
+          "min": 0,
+          "mean": 8.273413226808742,
+          "p50": 10.666666666666602,
+          "p95": 16.000000000000014,
+          "max": 21.333333333333314,
+          "n": 751
+        },
+        "skewSamples": {
+          "min": 0,
+          "max": 1023.9999999999991,
+          "mean": 397.12383488681775,
+          "n": 751
+        },
+        "lateBeyondBuffer": 508,
+        "bufferSec": 0.005333333333333333,
+        "sampleRate": 48000,
+        "withinOneBufferPct": 32.35685752330227,
+        "withinOneRafPct": 99.46737683089215
+      },
+      "maps": 1000,
+      "ccAssigns": 1000
+    },
+    {
+      "look": "voxel-dda",
+      "productRefs": [
+        "folof voxel / voxel-shell / voxel-ecto-bloom"
+      ],
+      "load": 100,
+      "audioVoices": 64,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 3,
+      "wallSec": 3.0005,
+      "frames": 182,
+      "fps": 60.65655724045992,
+      "sampleRate": 48000,
+      "frameMs": {
+        "mean": 0.03571428575522297,
+        "p50": 0,
+        "p95": 0.10000000149011612,
+        "max": 0.19999999552965164
+      },
+      "gpuMs": {
+        "mean": 1.8103172178770937,
+        "p50": 1.633874,
+        "p95": 2.770375,
+        "max": 9.342458,
+        "samples": 179
+      },
+      "gpuTimerExt": true,
+      "midi": {
+        "rate": 1000,
+        "injected": 747,
+        "appliedCc": 747,
+        "queueLeft": 0
+      },
+      "uniformDrift": {
+        "midiCc": {
+          "sampleRate": 48000,
+          "ms": {
+            "min": 0,
+            "max": 16.000000000000014,
+            "mean": 7.45945945945943,
+            "p50": 5.333333333333412,
+            "p95": 16.000000000000014,
+            "n": 74
+          },
+          "samples": {
+            "min": 0,
+            "max": 768.0000000000007,
+            "mean": 358.05405405405224,
+            "n": 74
+          }
+        },
+        "spectralBand": {
+          "sampleRate": 48000,
+          "ms": {
+            "min": 0,
+            "max": 16.000000000000014,
+            "mean": 7.45945945945943,
+            "p50": 5.333333333333412,
+            "p95": 16.000000000000014,
+            "n": 74
+          },
+          "samples": {
+            "min": 0,
+            "max": 768.0000000000007,
+            "mean": 358.05405405405224,
+            "n": 74
+          }
+        },
+        "midiReflectMismatches": 0,
+        "spectralReflectMismatches": 0,
+        "queueLeftMidi": 0,
+        "queueLeftSpectral": 0,
+        "probe": {
+          "midiParam": "quality",
+          "spectralParam": "height",
+          "midiCc": 119,
+          "spectralBand": "low"
+        }
+      },
+      "sampleAccuracy": {
+        "skewMs": {
+          "min": 0,
+          "mean": 8.157072735385931,
+          "p50": 10.66666666666638,
+          "p95": 16.000000000000014,
+          "max": 21.33333333333365,
+          "n": 747
+        },
+        "skewSamples": {
+          "min": 0,
+          "max": 1024.000000000015,
+          "mean": 391.53949129852754,
+          "n": 747
+        },
+        "lateBeyondBuffer": 464,
+        "bufferSec": 0.005333333333333333,
+        "sampleRate": 48000,
+        "withinOneBufferPct": 37.88487282463186,
+        "withinOneRafPct": 99.59839357429719
+      },
+      "maps": 100,
+      "ccAssigns": 100
+    },
+    {
+      "look": "voxel-dda",
+      "productRefs": [
+        "folof voxel / voxel-shell / voxel-ecto-bloom"
+      ],
+      "load": 500,
+      "audioVoices": 64,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 3,
+      "wallSec": 3.00260000000149,
+      "frames": 182,
+      "fps": 60.61413441680866,
+      "sampleRate": 48000,
+      "frameMs": {
+        "mean": 0.049450549573361216,
+        "p50": 0,
+        "p95": 0.19999999552965164,
+        "max": 0.29999999701976776
+      },
+      "gpuMs": {
+        "mean": 1.5983300222222214,
+        "p50": 1.428458,
+        "p95": 2.893791,
+        "max": 3.59675,
+        "samples": 180
+      },
+      "gpuTimerExt": true,
+      "midi": {
+        "rate": 1000,
+        "injected": 750,
+        "appliedCc": 750,
+        "queueLeft": 0
+      },
+      "uniformDrift": {
+        "midiCc": {
+          "sampleRate": 48000,
+          "ms": {
+            "min": 0,
+            "max": 16.000000000000014,
+            "mean": 7.288888888888904,
+            "p50": 5.333333333333634,
+            "p95": 16.000000000000014,
+            "n": 75
+          },
+          "samples": {
+            "min": 0,
+            "max": 768.0000000000007,
+            "mean": 349.86666666666713,
+            "n": 75
+          }
+        },
+        "spectralBand": {
+          "sampleRate": 48000,
+          "ms": {
+            "min": 0,
+            "max": 16.000000000000014,
+            "mean": 7.288888888888904,
+            "p50": 5.333333333333634,
+            "p95": 16.000000000000014,
+            "n": 75
+          },
+          "samples": {
+            "min": 0,
+            "max": 768.0000000000007,
+            "mean": 349.86666666666713,
+            "n": 75
+          }
+        },
+        "midiReflectMismatches": 0,
+        "spectralReflectMismatches": 0,
+        "queueLeftMidi": 0,
+        "queueLeftSpectral": 0,
+        "probe": {
+          "midiParam": "quality",
+          "spectralParam": "height",
+          "midiCc": 119,
+          "spectralBand": "low"
+        }
+      },
+      "sampleAccuracy": {
+        "skewMs": {
+          "min": 0,
+          "mean": 8.458666666666701,
+          "p50": 10.66666666666638,
+          "p95": 16.000000000000014,
+          "max": 21.333333333333314,
+          "n": 750
+        },
+        "skewSamples": {
+          "min": 0,
+          "max": 1023.9999999999991,
+          "mean": 406.01600000000025,
+          "n": 750
+        },
+        "lateBeyondBuffer": 519,
+        "bufferSec": 0.005333333333333333,
+        "sampleRate": 48000,
+        "withinOneBufferPct": 30.8,
+        "withinOneRafPct": 99.6
+      },
+      "maps": 500,
+      "ccAssigns": 500
+    },
+    {
+      "look": "voxel-dda",
+      "productRefs": [
+        "folof voxel / voxel-shell / voxel-ecto-bloom"
+      ],
+      "load": 1000,
+      "audioVoices": 64,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 3,
+      "wallSec": 3.0031000000014902,
+      "frames": 182,
+      "fps": 60.604042489397514,
+      "sampleRate": 48000,
+      "frameMs": {
+        "mean": 0.06593406601594044,
+        "p50": 0.09999999403953552,
+        "p95": 0.20000000298023224,
+        "max": 0.7000000029802322
+      },
+      "gpuMs": {
+        "mean": 1.5443439888888895,
+        "p50": 1.432416,
+        "p95": 2.645,
+        "max": 2.94175,
+        "samples": 180
+      },
+      "gpuTimerExt": true,
+      "midi": {
+        "rate": 1000,
+        "injected": 753,
+        "appliedCc": 753,
+        "queueLeft": 0
+      },
+      "uniformDrift": {
+        "midiCc": {
+          "sampleRate": 48000,
+          "ms": {
+            "min": 0,
+            "max": 16.000000000000014,
+            "mean": 7.14666666666667,
+            "p50": 10.66666666666638,
+            "p95": 16.000000000000014,
+            "n": 75
+          },
+          "samples": {
+            "min": 0,
+            "max": 768.0000000000007,
+            "mean": 343.03999999999996,
+            "n": 75
+          }
+        },
+        "spectralBand": {
+          "sampleRate": 48000,
+          "ms": {
+            "min": 0,
+            "max": 16.000000000000014,
+            "mean": 7.14666666666667,
+            "p50": 10.66666666666638,
+            "p95": 16.000000000000014,
+            "n": 75
+          },
+          "samples": {
+            "min": 0,
+            "max": 768.0000000000007,
+            "mean": 343.03999999999996,
+            "n": 75
+          }
+        },
+        "midiReflectMismatches": 0,
+        "spectralReflectMismatches": 0,
+        "queueLeftMidi": 0,
+        "queueLeftSpectral": 0,
+        "probe": {
+          "midiParam": "quality",
+          "spectralParam": "height",
+          "midiCc": 119,
+          "spectralBand": "low"
+        }
+      },
+      "sampleAccuracy": {
+        "skewMs": {
+          "min": 0,
+          "mean": 8.18415227976982,
+          "p50": 10.66666666666638,
+          "p95": 16.000000000000014,
+          "max": 21.333333333333343,
+          "n": 753
+        },
+        "skewSamples": {
+          "min": 0,
+          "max": 1024.0000000000005,
+          "mean": 392.8393094289511,
+          "n": 753
+        },
+        "lateBeyondBuffer": 505,
+        "bufferSec": 0.005333333333333333,
+        "sampleRate": 48000,
+        "withinOneBufferPct": 32.93492695883134,
+        "withinOneRafPct": 99.734395750332
+      },
+      "maps": 1000,
+      "ccAssigns": 1000
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ozo harness AV stress</title>
+  <style>
+    html, body { margin: 0; background: #0a0a0c; color: #c8c8d0; font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    #gl { display: block; width: 100vw; height: 100vh; }
+    #hud { position: fixed; left: 12px; top: 12px; background: rgba(0,0,0,.55); padding: 8px 10px; border-radius: 6px; max-width: 42rem; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <pre id="hud">ozo harness/av — waiting…</pre>
+  <script type="module">
+    import { runAvStress, LOOKS } from './stress.js';
+    const hud = document.getElementById('hud');
+    window.__ozoAv = { runAvStress, LOOKS };
+    window.__ozoAvReady = true;
+    hud.textContent = `ready looks=${Object.keys(LOOKS).join(',')}`;
+  </script>
+</body>
+</html>
