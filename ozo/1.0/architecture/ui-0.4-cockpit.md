@@ -228,14 +228,16 @@ Full-screen dual-monitor product renders (arrangement on monitor A, session + co
 
 ### Dense DualUp session render (Grounded Stack)
 
-Pixel-dense **working session** of option 06 for an LG DualUp (two stacked 1440p panels = exact **1440×5120** tall canvas — arrangement above, session + cockpit below; no letterboxing/cropping):
+Pixel-dense **working session** of option 06 for an LG DualUp — **two panels stacked, each 2560×2880** (stacked canvas **2560×5760**). Arrangement fills the top panel completely; session + browsers + cockpit fill the bottom panel completely. No letterboxing/cropping.
 
 | File | Notes |
 |---|---|
-| [mockups/0.4-cockpit/grounded-stack-dualup-1440x5120.png](mockups/0.4-cockpit/grounded-stack-dualup-1440x5120.png) | Primary — fully populated: arrangement clips + automation lanes, session clips across scenes, real file-tree browser, named synth instrument browser, cockpit knobs at realistic values + insert strip + patch bay |
-| [mockups/0.4-cockpit/grounded-stack-dualup-1440x5120.svg](mockups/0.4-cockpit/grounded-stack-dualup-1440x5120.svg) | Structural SVG twin (same DualUp viewBox); PNG carries pixel detail |
+| [mockups/0.4-cockpit/grounded-stack-dualup-2560x5760.png](mockups/0.4-cockpit/grounded-stack-dualup-2560x5760.png) | Primary stacked PNG — fully populated: arrangement clips + automation lanes, session clips across scenes, real file-tree browser, named synth instrument browser, cockpit knobs at realistic values + insert strip + patch bay |
+| [mockups/0.4-cockpit/grounded-stack-dualup-top-2560x2880.png](mockups/0.4-cockpit/grounded-stack-dualup-top-2560x2880.png) | Top panel alone — arrangement |
+| [mockups/0.4-cockpit/grounded-stack-dualup-bottom-2560x2880.png](mockups/0.4-cockpit/grounded-stack-dualup-bottom-2560x2880.png) | Bottom panel alone — session + cockpit |
+| [mockups/0.4-cockpit/grounded-stack-dualup-2560x5760.svg](mockups/0.4-cockpit/grounded-stack-dualup-2560x5760.svg) | Structural SVG twin (same DualUp viewBox); PNG carries pixel detail |
 
-Project twin: `media/ozo-0.4-cockpit/grounded-stack-dualup-1440x5120.{png,svg}`. Concept overview remains `concept-06-grounded-stack.*` (compact 1440×1680 study).
+Project twin: `media/ozo-0.4-cockpit/grounded-stack-dualup-2560x5760.{png,svg}` (+ top/bottom panel PNGs). Concept overview remains `concept-06-grounded-stack.*` (compact 1440×1680 study).
 
 ---
 
@@ -316,7 +318,7 @@ Helpers already used: `fit`, `fromUnit`, `toUnit`, `defaults`. Log knobs should 
 ## Related
 
 - Index: [`README.md`](README.md)
-- Mockups: [`mockups/0.4-cockpit/`](mockups/0.4-cockpit/) (wireframes + dual-monitor concepts 01–06 + DualUp dense Grounded Stack [`grounded-stack-dualup-1440x5120`](mockups/0.4-cockpit/grounded-stack-dualup-1440x5120.png)) · Project `media/ozo-0.4-cockpit/`
+- Mockups: [`mockups/0.4-cockpit/`](mockups/0.4-cockpit/) (wireframes + dual-monitor concepts 01–06 + DualUp dense Grounded Stack [`grounded-stack-dualup-2560x5760`](mockups/0.4-cockpit/grounded-stack-dualup-2560x5760.png)) · Project `media/ozo-0.4-cockpit/`
 - Session skeleton: [`../demo-shell/session/README.md`](../demo-shell/session/README.md)
 - Instruments hosting: [`instruments.md`](instruments.md)
 - Registry: [`../demo-shell/registry.ts`](../demo-shell/registry.ts)
