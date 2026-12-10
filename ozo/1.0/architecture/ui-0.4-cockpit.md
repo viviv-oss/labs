@@ -226,6 +226,17 @@ Full-screen dual-monitor product renders (arrangement on monitor A, session + co
 
 **How 06 differs from 01–05:** 01–05 invent new spatial metaphors, palettes, and interaction grammar. **06 does not reimagine** — it renders the existing demo-shell / Ozo product language as a polished stacked dual-monitor workflow so the forward concepts have a faithful baseline to compare against.
 
+### Dense DualUp session render (Grounded Stack)
+
+Pixel-dense **working session** of option 06 for an LG DualUp (two stacked 1440p panels = exact **1440×5120** tall canvas — arrangement above, session + cockpit below; no letterboxing/cropping):
+
+| File | Notes |
+|---|---|
+| [mockups/0.4-cockpit/grounded-stack-dualup-1440x5120.png](mockups/0.4-cockpit/grounded-stack-dualup-1440x5120.png) | Primary — fully populated: arrangement clips + automation lanes, session clips across scenes, real file-tree browser, named synth instrument browser, cockpit knobs at realistic values + insert strip + patch bay |
+| [mockups/0.4-cockpit/grounded-stack-dualup-1440x5120.svg](mockups/0.4-cockpit/grounded-stack-dualup-1440x5120.svg) | Structural SVG twin (same DualUp viewBox); PNG carries pixel detail |
+
+Project twin: `media/ozo-0.4-cockpit/grounded-stack-dualup-1440x5120.{png,svg}`. Concept overview remains `concept-06-grounded-stack.*` (compact 1440×1680 study).
+
 ---
 
 ## Component structure
@@ -305,7 +316,7 @@ Helpers already used: `fit`, `fromUnit`, `toUnit`, `defaults`. Log knobs should 
 ## Related
 
 - Index: [`README.md`](README.md)
-- Mockups: [`mockups/0.4-cockpit/`](mockups/0.4-cockpit/) (wireframes + dual-monitor concepts 01–06) · Project `media/ozo-0.4-cockpit/`
+- Mockups: [`mockups/0.4-cockpit/`](mockups/0.4-cockpit/) (wireframes + dual-monitor concepts 01–06 + DualUp dense Grounded Stack [`grounded-stack-dualup-1440x5120`](mockups/0.4-cockpit/grounded-stack-dualup-1440x5120.png)) · Project `media/ozo-0.4-cockpit/`
 - Session skeleton: [`../demo-shell/session/README.md`](../demo-shell/session/README.md)
 - Instruments hosting: [`instruments.md`](instruments.md)
 - Registry: [`../demo-shell/registry.ts`](../demo-shell/registry.ts)
