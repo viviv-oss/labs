@@ -226,18 +226,19 @@ Full-screen dual-monitor product renders (arrangement on monitor A, session + co
 
 **How 06 differs from 01–05:** 01–05 invent new spatial metaphors, palettes, and interaction grammar. **06 does not reimagine** — it renders the existing demo-shell / Ozo product language as a polished stacked dual-monitor workflow so the forward concepts have a faithful baseline to compare against.
 
-### Dense DualUp session render (Grounded Stack)
+### Ableton-split DualUp render (2560×1440)
 
-Pixel-dense **working session** of option 06 for an LG DualUp — **two panels stacked, each 2560×2880** (stacked canvas **2560×5760**). Arrangement fills the top panel completely; session + browsers + cockpit fill the bottom panel completely. No letterboxing/cropping.
+Product render matched to the DualUp Ableton screenshot: **arrangement on top, session underneath, each 2560×1440** (stacked **2560×2880**). Dark demo-shell panels (`#12141a` / `#1a1e28`), gold `#c4a35a` on transport, arm, and channel index. Flat panels, no glow.
+
+The set on screen is the screenshot’s: lumo at 84.70, group → Bulldoze audio (waveforms) beside Pigments MIDI (note blocks), a soft-border Track Volume lane, session scenes, and a fader/knob mixer.
 
 | File | Notes |
 |---|---|
-| [mockups/0.4-cockpit/grounded-stack-dualup-2560x5760.png](mockups/0.4-cockpit/grounded-stack-dualup-2560x5760.png) | Primary stacked PNG — fully populated: arrangement clips + automation lanes, session clips across scenes, real file-tree browser, named synth instrument browser, cockpit knobs at realistic values + insert strip + patch bay |
-| [mockups/0.4-cockpit/grounded-stack-dualup-top-2560x2880.png](mockups/0.4-cockpit/grounded-stack-dualup-top-2560x2880.png) | Top panel alone — arrangement |
-| [mockups/0.4-cockpit/grounded-stack-dualup-bottom-2560x2880.png](mockups/0.4-cockpit/grounded-stack-dualup-bottom-2560x2880.png) | Bottom panel alone — session + cockpit |
-| [mockups/0.4-cockpit/grounded-stack-dualup-2560x5760.svg](mockups/0.4-cockpit/grounded-stack-dualup-2560x5760.svg) | Structural SVG twin (same DualUp viewBox); PNG carries pixel detail |
+| [mockups/0.4-cockpit/ableton-split-from-screenshot-top.png](mockups/0.4-cockpit/ableton-split-from-screenshot-top.png) | Arrangement, 2560×1440 |
+| [mockups/0.4-cockpit/ableton-split-from-screenshot-bottom.png](mockups/0.4-cockpit/ableton-split-from-screenshot-bottom.png) | Session, 2560×1440 |
+| [mockups/0.4-cockpit/ableton-split-from-screenshot-stacked.png](mockups/0.4-cockpit/ableton-split-from-screenshot-stacked.png) | Both, 2560×2880 |
 
-Project twin: `media/ozo-0.4-cockpit/grounded-stack-dualup-2560x5760.{png,svg}` (+ top/bottom panel PNGs). Concept overview remains `concept-06-grounded-stack.*` (compact 1440×1680 study).
+Project twin: `media/ozo-0.4-cockpit/ableton-split-from-screenshot-{top,bottom,stacked}.png`. Earlier `grounded-stack-dualup-2560x5760` files are the previous 2880-tall study, not this split. Concept overview remains `concept-06-grounded-stack.*`.
 
 ---
 
@@ -318,7 +319,7 @@ Helpers already used: `fit`, `fromUnit`, `toUnit`, `defaults`. Log knobs should 
 ## Related
 
 - Index: [`README.md`](README.md)
-- Mockups: [`mockups/0.4-cockpit/`](mockups/0.4-cockpit/) (wireframes + dual-monitor concepts 01–06 + DualUp dense Grounded Stack [`grounded-stack-dualup-2560x5760`](mockups/0.4-cockpit/grounded-stack-dualup-2560x5760.png)) · Project `media/ozo-0.4-cockpit/`
+- Mockups: [`mockups/0.4-cockpit/`](mockups/0.4-cockpit/) (wireframes + dual-monitor concepts 01–06 + Ableton-split DualUp [`ableton-split-from-screenshot-stacked`](mockups/0.4-cockpit/ableton-split-from-screenshot-stacked.png)) · Project `media/ozo-0.4-cockpit/`
 - Session skeleton: [`../demo-shell/session/README.md`](../demo-shell/session/README.md)
 - Instruments hosting: [`instruments.md`](instruments.md)
 - Registry: [`../demo-shell/registry.ts`](../demo-shell/registry.ts)
