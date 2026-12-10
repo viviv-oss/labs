@@ -9,7 +9,12 @@ export function EffectPanel({ def, title }: { def: EffectDef; title: string }) {
     Object.fromEntries(def.params.map((p) => [p.id, p.default])),
   );
 
-  useEffect(() => () => bridge.current?.stop(), []);
+  useEffect(() => {
+    start();
+    return () => bridge.current?.stop();
+    // Mount starts the probe graph; start is stable for this def.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [def]);
 
   const start = () => {
     bridge.current?.stop();
@@ -33,11 +38,10 @@ export function EffectPanel({ def, title }: { def: EffectDef; title: string }) {
       <header className="panel-head">
         <h2>{title}</h2>
         <p className="blurb">{def.line}</p>
-        {!on ? (
-          <button type="button" onClick={start}>
-            Start (probe tone)
-          </button>
-        ) : (
+        <span className={`audio-status ${on ? 'ready' : 'loading'}`} role="status">
+          {on ? 'audio ready' : 'audio loading'}
+        </span>
+        {on && (
           <button type="button" onClick={stop}>
             Stop
           </button>

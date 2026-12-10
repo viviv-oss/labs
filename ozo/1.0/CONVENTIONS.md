@@ -13,7 +13,7 @@ JUCE, VCV Rack plugins, Bitwig extensions, FMOD, and large component trees (LLVM
 1. **Consistent category roots** — one predictable place per concern (`modules/`, `controllers/`, `api/core` vs `api/studio`, `lib/Support`).
 2. **Depth only for real boundaries** — nest when ownership, dependency, or platform splits demand it; never bury code for theme or product packaging.
 3. **Self-containment** — each module lives in exactly one folder (`engines/<type>/<name>` or `<root>/<name>`) that holds all of its sources, resources, internals, tests, and docs. A module must not reach outside that folder for its own assets. The folder must be drag-out complete: movable as a single unit without leaving pieces behind.
-4. **Predictable naming** — Blanket rule for every module/engine: the folder name must be the product’s canonical name as used in code, docs, and UI — never a generic category descriptor. Tabat/`wavetable` is only an example of the violation (Tabat must live as `tabat`, not `wavetable`). Category roots still mirror concern (`juce_audio_devices`, `controllers/<vendor>/<device>`, `api/core`). Folder/file **casing** follows labs [`CODE_STANDARDS.md`](../../CODE_STANDARDS.md) (lowercase folders; kebab-case files; `README`/`CONVENTIONS` all-caps OK).
+4. **Predictable naming** — The folder name is what the module is, in kebab-case: a descriptive standard name. **Product nicknames are not folder names** (`pipip`, `tumut`, `tabat`, `humuh`, `vox`, `vovov`, `rezer`, `dilid`). Use `chip-tracker`, `drum-machine`, `wavetable-synth`, `additive-synth`, `formant-synth`, `fm-vocal`, `tape-delay`, `analog-filter`, `stretch`, `bassline`. Category roots still mirror concern (`juce_audio_devices`, `controllers/<vendor>/<device>`, `api/core`). Folder/file **casing** follows labs [`CODE_STANDARDS.md`](../../CODE_STANDARDS.md) (lowercase / kebab-case folders; kebab-case files; `README`/`CONVENTIONS` all-caps OK).
 5. **Extensibility** — every module/engine exposes hooks, pipelines, and other interaction points so outside code can extend and compose it without editing the engine’s source. Internals stay sealed; the public contract is those hooks and pipelines.
 
 ## Category roots
@@ -40,8 +40,8 @@ Some things that look like modules are **engines** — shared building blocks ma
 
 - Engines live under `engines/<type>/` (`synths`, `vocal`, `drums`, `visual`, `effects`) and are **referenced** by modules; never copied into them.
 - A module may depend on an engine but must not contain the engine’s source.
-- Example: **`vox`** is the shared vocal engine (today at `modules/vox`). **Vovov** (Instruments / FM / Generate) references it — never copy engine source into those consumers.
-- Counter-example: **Tabat** is not a shared-engine case. Its wavetable DSP is self-contained under `modules/synths/wavetable` (others import Tabat wholesale; there is no lower shared wavetable engine).
+- Example: **`formant-synth`** is the shared vocal engine (`engines/vocal/formant-synth`). **`fm-vocal`** references it — never copy engine source into that consumer.
+- Counter-example: **`wavetable-synth`** is not a shared-engine case. Its wavetable DSP is self-contained under `engines/synths/wavetable-synth` (others import that synth wholesale; there is no lower shared wavetable engine).
 
 ## Rules
 
@@ -64,7 +64,7 @@ Some things that look like modules are **engines** — shared building blocks ma
    FM is a separate broadcast / generative shell. Engines live under `engines/<type>/`, not under FM.
 
 7. **Starfield, Ozo, and Ozo FM are edit-frozen — non-negotiable; copies into labs are allowed.**  
-   **Blanket:** all of **Starfield**, all of **Ozo**, and all of **Ozo FM** are **read-only products**. Never edit existing code in those trees. **Allowed:** **copying from** them **into labs** (engines, effects, consumers). Synths and effects (Pipip/Tumut/Tabat/Vovov, delay, rezer, dilid, …) follow: read product → write only under labs.  
+   **Blanket:** all of **Starfield**, all of **Ozo**, and all of **Ozo FM** are **read-only products**. Never edit existing code in those trees. **Allowed:** **copying from** them **into labs** (engines, effects, consumers). Synths and effects follow: read product → write only under labs, under a descriptive folder name (principle 4), never a product nickname.  
    **Read any `viviv-io` repo** for research and locate is OK. **Writes only on a labs branch** (plus high-level org / agent markdowns such as this CONVENTIONS file and Project store docs — the sole outside exception).
 
 ## Shape

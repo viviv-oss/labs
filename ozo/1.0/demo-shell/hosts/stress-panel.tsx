@@ -41,7 +41,7 @@ export function StressPanel() {
     <section className="panel stress">
       <header className="panel-head">
         <h2>harness stress</h2>
-        <p className="blurb">Calls <code>harness/harness-stress.sh</code> on this machine (Vite API). Rust MVP: tumut + tabat×N.</p>
+        <p className="blurb">Calls <code>harness/harness-stress.sh</code> on this machine (Vite API). Rust MVP: drum-machine + wavetable-synth×N.</p>
       </header>
       <div className="stress-row">
         <label>
@@ -49,7 +49,7 @@ export function StressPanel() {
           <input type="number" min={1} max={2000} value={channels} onChange={(e) => setChannels(Number(e.target.value))} />
         </label>
         <label>
-          tabat instances
+          wavetable-synth instances
           <input type="number" min={1} max={64} value={tabat} onChange={(e) => setTabat(Number(e.target.value))} />
         </label>
         <label className="check">

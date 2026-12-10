@@ -81,3 +81,10 @@ fieldset { border: 1px solid var(--line); margin: 0.75rem 0; padding: 0.75rem; }
 legend { padding: 0 0.35rem; color: var(--muted); }
 .param { display: grid; grid-template-columns: 1fr 1.2fr; gap: 0.5rem; align-items: center; margin: 0.35rem 0; }
 .param em { color: var(--muted); font-style: normal; margin-left: 0.5rem; font-size: 0.85rem; }
+.audio-status { font-size: 0.8rem; color: var(--muted); }
+.audio-status.ready { color: #8fbf8f; }
+.audio-status.suspended { color: var(--accent); }
+.perf-overlay { font-size: 0.75rem; color: var(--muted); font-family: ui-monospace, monospace; margin: 0 0 0.75rem; }
+.pads { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.5rem; }
+.pad { min-width: 2.6rem; padding: 0.55rem 0.4rem; background: #243044; }
+.knob-rack { margin-top: 0.5rem; }

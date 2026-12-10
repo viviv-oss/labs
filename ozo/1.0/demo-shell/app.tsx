@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { disposeSynth } from './audio-teardown';
+import { soloContext } from './session-checks';
 import { ChipPanel } from './hosts/chip-panel';
 import { EffectPanel } from './hosts/effect-panel';
 import { StressPanel } from './hosts/stress-panel';
@@ -12,8 +13,8 @@ type ShellMode = 'engines' | 'stress';
 
 export function App() {
   const [mode, setMode] = useState<ShellMode>('engines');
-  const [id, setId] = useState('tabat');
-  const entry = ENGINES.find((e) => e.id === id) ?? ENGINES[2]!;
+  const [id, setId] = useState('bassline');
+  const entry = ENGINES.find((e) => e.id === id) ?? ENGINES[0]!;
   const [synth, setSynth] = useState<SynthEngine | null>(null);
   const [effect, setEffect] = useState<EffectDef | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -38,6 +39,8 @@ export function App() {
           disposeSynth(e);
           return;
         }
+        const audio = e.start();
+        soloContext(audio);
         created = e;
         setSynth(e);
       } catch (e) {
@@ -117,12 +120,12 @@ export function App() {
           {entry.kind === 'synth' && synth && <SynthPanel key={entry.id} engine={synth} title={entry.label} />}
           {entry.kind === 'effect' && effect && <EffectPanel key={entry.id} def={effect} title={entry.label} />}
           {entry.kind === 'chip' && <ChipPanel key={entry.id} />}
-          {entry.kind === 'vovov' && (
+          {entry.kind === 'fm-vocal' && (
             <section className="panel">
-              <h2>vovov</h2>
+              <h2>fm-vocal</h2>
               <p className="blurb">
-                Phase 2: fixture Phrase → writeVox → VoxLayer (needs row clock). Use <strong>vox</strong> tab to hear
-                the shared engine now.
+                Phase 2: fixture Phrase → writeVox → VoxLayer (needs row clock). Use the{' '}
+                <strong>formant-synth</strong> tab to hear the shared engine now.
               </p>
             </section>
           )}

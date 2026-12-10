@@ -41,7 +41,9 @@ export class FakeContext {
   destination = new FakeNode();
   gains: FakeGain[] = [];
   audioWorklet = { addModule: async (_url: string) => {} };
-  resume() { this.state = 'running'; return Promise.resolve(); }
+  resume() {
+    return Promise.resolve().then(() => { this.state = 'running'; });
+  }
   createGain() { const g = new FakeGain(); this.gains.push(g); return g; }
   createBiquadFilter() {
     return Object.assign(new FakeNode(), {

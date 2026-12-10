@@ -54,7 +54,7 @@ export function ChipPanel() {
   return (
     <section className="panel">
       <header className="panel-head">
-        <h2>pipip</h2>
+        <h2>chip-tracker</h2>
         <p className="blurb">ChipPlayer — song play/stop (not SynthEngine)</p>
         <button type="button" onClick={() => void play()}>
           Play

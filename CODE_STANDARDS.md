@@ -17,7 +17,9 @@ Ozo 1.0 **folder layout** (category roots, engines vs modules, freeze): [`ozo/1.
 
 **No mix.** Do not use PascalCase or camelCase filenames. Component file `tracker-page.tsx` may export `TrackerPage`.
 
-**Ports:** copy product names as-is; **flag** casing violations; **do not rename** unless the task says so.
+**Descriptive folder names (binding).** Name the folder for what the code is. Kebab-case. **Do not use product nicknames as folder names** (`pipip`, `tumut`, `tabat`, `humuh`, `vox`, `vovov`, `rezer`, `dilid`). Labs engines: `chip-tracker`, `drum-machine`, `wavetable-synth`, `additive-synth`, `formant-synth`, `fm-vocal`, `tape-delay`, `analog-filter`, `stretch`, `bassline`. Same rule in [`ozo/1.0/CONVENTIONS.md`](ozo/1.0/CONVENTIONS.md).
+
+**Ports:** copy product names as-is into file contents; **flag** casing violations; **do not rename** files unless the task says so. New folders still follow the descriptive-name rule above.
 
 ---
 
@@ -58,3 +60,4 @@ Folders under `ozo/1.0/engines/` are lowercase (OK). **21 files** still use Pasc
 ## Changelog
 
 - **2026-12-09 ~7:45 PM America/New_York** — Research-backed rewrite: one kebab-case path standard; depth/org; agent rules; peer notes in Project store `docs/ozo-1.0-code-standards-research.md`.
+- **2026-12-09 ~8:20 PM America/New_York** — Binding rule: engine folders are descriptive kebab-case, not product nicknames.

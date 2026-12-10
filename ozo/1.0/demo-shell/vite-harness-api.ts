@@ -45,7 +45,7 @@ export function harnessStressApi(harnessDir: string): Plugin {
           const channels = Math.max(1, Math.min(2000, Number(body.channels) || 100));
           const tabat = Math.max(1, Math.min(64, Number(body.tabat) || 20));
           const duration = Math.max(1, Math.min(120, Number(body.duration) || 3));
-          const args = [String(channels), '--tumut', '--tabat', String(tabat)];
+          const args = [String(channels), '--drum-machine', '--wavetable-synth', String(tabat)];
           if (body.offline !== false) args.push('--offline');
           // stress script always passes --dashboard; override with dry-ish short run via duration flag passthrough
           args.push('--duration', String(duration));
