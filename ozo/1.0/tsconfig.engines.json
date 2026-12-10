@@ -1,0 +1,50 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["bun"],
+    "allowJs": true,
+    "checkJs": false,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false
+  },
+  "include": [
+    "engines/synths/engine/**/*.ts",
+    "engines/synths/tabat/**/*.ts",
+    "engines/synths/humuh/**/*.ts",
+    "engines/synths/pipip/dsp/**/*.ts",
+    "engines/drums/tumut/dsp/**/*.ts",
+    "engines/effects/core.ts",
+    "engines/effects/delay/**/*.ts",
+    "engines/effects/rezer/**/*.ts",
+    "engines/effects/dilid/dsp/**/*.ts",
+    "engines/effects/effects/**/*.ts",
+    "engines/mod/**/*.ts",
+    "engines/vocal/vox/**/*.ts",
+    "engines/vocal/vovov/**/*.ts",
+    "engines/generate/voices/**/*.ts",
+    "engines/capture/core/**/*.ts",
+    "engines/synths/testing/**/*.ts",
+    "engines/vite-env.d.ts"
+  ],
+  "exclude": [
+    "engines/**/*.test.ts",
+    "engines/**/demo.tsx",
+    "engines/**/*Demo.tsx",
+    "engines/**/BreakBuilder.tsx",
+    "engines/**/breaksPage.tsx",
+    "engines/**/page/**",
+    "engines/**/shell/**",
+    "engines/synths/SynthDemo.tsx",
+    "engines/effects/testkit.ts",
+    "engines/effects/dilid/shell/**"
+  ]
+}

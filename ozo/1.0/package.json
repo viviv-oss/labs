@@ -1,0 +1,24 @@
+{
+  "name": "ozo-1.0-engines",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.engines.json --noEmit",
+    "typecheck:demo": "tsc -p demo-shell/tsconfig.json --noEmit",
+    "demo": "vite --config demo-shell/vite.config.ts"
+  },
+  "dependencies": {
+    "maia-ui": "link:../../../maia-ui",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "theory": "link:../../../theory"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.9.0",
+    "@types/bun": "latest",
+    "vite": "^6.0.0",
+    "@vitejs/plugin-react": "^4.3.0"
+  }
+}
