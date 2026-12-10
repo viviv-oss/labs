@@ -293,8 +293,53 @@ describe('session graph schema + real sends/buses', () => {
     if (drums.length >= 2) {
       expect(new Set(drums.map((t) => t.midiChannel)).size).toBeGreaterThan(1);
     }
-    // First 16 random strips get distinct channels (allocator cycles 0–15 once).
-    expect(new Set(batch.slice(0, 16).map((t) => t.midiChannel)).size).toBe(16);
+    // Every strip gets its own route key — no wrap back onto 0..15 aliases.
+    expect(new Set(batch.map((t) => t.midiChannel)).size).toBe(batch.length);
+  });
+
+  test('scattered 20 strips keep unique MIDI route keys (no 17/19 channel orphan)', () => {
+    const batch = makeScatteredSongTracks(20, 5, 15);
+    const channels = batch.map((t) => t.midiChannel);
+    expect(new Set(channels).size).toBe(20);
+    // Scene 3 is only strips 16 + 18 (UI labels 17 + 19). Their route keys must not
+    // collide with earlier strips — that was the stuck-additive-after-stop bug.
+    expect(batch[16]!.midiChannel).not.toBe(batch[0]!.midiChannel);
+    expect(batch[18]!.midiChannel).not.toBe(batch[2]!.midiChannel);
+    for (const ti of [16, 18]) {
+      const ch = batch[ti]!.midiChannel;
+      const listeners = batch.filter((t) => t.midiChannel === ch);
+      expect(listeners.map((t) => t.sourceId)).toEqual([batch[ti]!.sourceId]);
+    }
+  });
+
+  test('shared MIDI channel orphans noteOns onto channel-mate (documents the bug class)', () => {
+    const pipe = new MidiPipe(4096);
+    const hits: string[] = [];
+    const live = new Map<string, Set<number>>();
+    const mkSink = (sourceId: string, ch: number) => {
+      live.set(sourceId, new Set());
+      pipe.registerSource({
+        sourceId,
+        midiChannels: [ch],
+        noteOn(note: number) {
+          hits.push(`${sourceId}:on:${note}`);
+          live.get(sourceId)!.add(note);
+        },
+        noteOff(note: number) {
+          live.get(sourceId)!.delete(note);
+        },
+      });
+    };
+    // Same wrap that melodicCh % 16 caused for strips 0 and 16.
+    mkSink('source:early', 4);
+    mkSink('source:late', 4);
+    pipe.injectNoteOn(4, 60, 100);
+    pipe.pump();
+    expect(hits).toEqual(['source:early:on:60', 'source:late:on:60']);
+    // Source-local allOff on the launcher strip only — mate stays live (orphan).
+    live.get('source:late')!.clear();
+    expect([...live.get('source:early')!]).toEqual([60]);
+    expect([...live.get('source:late')!]).toEqual([]);
   });
 });
 

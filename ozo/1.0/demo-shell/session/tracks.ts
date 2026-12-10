@@ -182,16 +182,22 @@ export function seedTracks(): SessionTrackDef[] {
   ];
 }
 
+/**
+ * Monotonic per-strip MIDI route key (not wrapped to 0..15).
+ * Pipe channels are "0..15 or extended route key" — wrapping at 16 made scatter
+ * strips 17/19 (indices 16/18) alias earlier strips. Clip noteOns then landed on
+ * both engines; stopTrack's source-local allOff silenced only the launcher strip,
+ * leaving orphan voices on the channel-mate (stuck additives after stop).
+ * Seed drums keep acceptGmAny + DRUM_MIDI_CH for hardware GM ingress.
+ */
 let melodicCh = 4;
 
 export function makeRandomTrack(): SessionTrackDef {
   const engineId = SESSION_ENGINES[Math.floor(Math.random() * SESSION_ENGINES.length)]!;
   const isDrum = engineId === 'drum-machine';
-  // Unique channel per strip (cycle 0–15). Do not pile every random kit onto ch 9 —
-  // scene launch + shared-channel noteOffs silenced sibling drums around ~10+ tracks.
-  // Seed drums keep acceptGmAny + DRUM_MIDI_CH for hardware GM ingress.
+  // Unique route key per strip — never reuse a channel while another strip still listens.
   const midiChannel = melodicCh;
-  melodicCh = (melodicCh + 1) % 16;
+  melodicCh += 1;
   const n = seq + 1;
   const short = engineId.replace(/-synth$/, '').replace('drum-machine', 'drums');
   return {
