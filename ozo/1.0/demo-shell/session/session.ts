@@ -5,7 +5,11 @@
 
 import type { EffectDef } from '../../engines/effects/core';
 import type { SynthEngine } from '../../engines/synths/engine/types';
-import { makeEffectInsert, type LiveInsert } from '../hosts/effect-insert';
+import {
+  detachLiveInsert,
+  makeEffectInsert,
+  type LiveInsert,
+} from '../hosts/effect-insert';
 import { INSERTS, createEffect, createSynth } from '../registry';
 import { attachWebMidiIngress } from '../../midi/pipe/ingress-web';
 import { MidiPipe } from '../../midi/pipe/pipe';
@@ -23,7 +27,11 @@ import { SessionBufferAdapter } from './buffer-adapt';
 import { SessionMixGraph, type BusId, type ReturnId, type SendAcceptorId } from './graph';
 import { SessionLauncher, type LaunchState } from './launcher';
 import {
+  MAX_CONCURRENT_PLAYING,
+  SONG_SCENE_COUNT,
+  SONG_TRACK_COUNT,
   makeRandomTracks,
+  makeScatteredSongTracks,
   seedTracks,
   type SessionTrackDef,
 } from './tracks';
@@ -56,6 +64,22 @@ export interface LiveSession {
   bufferAdapt: SessionBufferAdapter;
   resume(): Promise<void>;
   addRandomTracks(count: number): Promise<SessionTrackDef[]>;
+  /**
+   * Add uneven scattered strips (does not clear). Prefer buildScatteredSong
+   * for the native 20×5 song.
+   */
+  addScatteredTracks(
+    count?: number,
+    maxConcurrent?: number,
+  ): Promise<SessionTrackDef[]>;
+  /**
+   * Clear strips, build native song roster (default 20 tracks × 5 scenes,
+   * uneven clips, ≤15/scene), ready for launcher.playSong().
+   */
+  buildScatteredSong(
+    count?: number,
+    maxConcurrent?: number,
+  ): Promise<SessionTrackDef[]>;
   clearAllTracks(): void;
   setAudioTo(sourceId: string, bus: BusId): void;
   setSendTarget(sourceId: string, which: 'A' | 'B', target: SendAcceptorId): void;
@@ -93,17 +117,22 @@ async function applyTrackSound(engine: SynthEngine, def: SessionTrackDef): Promi
   }
 }
 
+/**
+ * Session inserts are dry-bypassed (no ScriptProcessor). SP inserts were the next
+ * choke after #13 under track load — main-thread onaudioprocess × seed inserts.
+ * EffectDsp still loads for param UI; audio is input→output GainNodes only (OZO-83).
+ */
 async function attachInsert(
   ctx: AudioContext,
   engine: SynthEngine,
   insertId: string | undefined,
-  bufferSize: number,
+  _bufferSize: number,
 ): Promise<{ insert: LiveInsert; effectDef: EffectDef; values: Record<string, number> } | null> {
   if (!insertId || !engine.setInsert) return null;
   const choice = INSERTS.find((i) => i.id === insertId);
   if (!choice) return null;
   const def: EffectDef = await createEffect(choice.effectId);
-  const live = makeEffectInsert(ctx, def, choice.mode, bufferSize);
+  const live = makeEffectInsert(ctx, def, choice.mode, { bypass: true });
   if (choice.mode !== undefined) live.dsp.setParam('mode', choice.mode);
   engine.setInsert(live);
   const values: Record<string, number> = {};
@@ -160,11 +189,8 @@ function disposeTrack(pipe: MidiPipe, graph: SessionMixGraph, s: SessionSourceRu
   } catch {
     /* */
   }
-  try {
-    s.insert?.stop();
-  } catch {
-    /* */
-  }
+  detachLiveInsert(s.engine, s.insert);
+  s.insert = null;
   pipe.unregisterSource(s.def.sourceId);
   graph.removeSource(s.def.sourceId);
 }
@@ -233,13 +259,10 @@ export async function createLiveSession(opts?: CreateLiveSessionOpts): Promise<L
     spSize = spBufferForNode(next);
     saveSpBuffer(next);
     pipe.startAudioDrain(ctx, spSize);
+    // Bypass inserts have no SP quantum — only restore dry path; skip SP retarget.
     for (const s of sources) {
-      if (!s.def.insert) continue;
-      try {
-        s.insert?.stop();
-      } catch {
-        /* */
-      }
+      if (!s.insert || s.insert.bypass) continue;
+      detachLiveInsert(s.engine, s.insert);
       const attached = await attachInsert(ctx, s.engine, s.def.insert, next);
       if (attached) {
         s.insert = attached.insert;
@@ -251,6 +274,8 @@ export async function createLiveSession(opts?: CreateLiveSessionOpts): Promise<L
         s.insertValues = {};
       }
     }
+    // Meters tap pre-limiter; audible out is limiter → destination.
+    graph.ensureMasterOut();
     for (const fn of bufferListeners) fn(next);
   };
 
@@ -282,6 +307,33 @@ export async function createLiveSession(opts?: CreateLiveSessionOpts): Promise<L
         tracks.push(def);
         sources.push(await bootTrack(ctx, graph, pipe, def, bufferSize));
       }
+      return defs;
+    },
+    async addScatteredTracks(
+      count = SONG_TRACK_COUNT,
+      maxConcurrent = MAX_CONCURRENT_PLAYING,
+    ) {
+      const defs = makeScatteredSongTracks(count, SONG_SCENE_COUNT, maxConcurrent);
+      for (const def of defs) {
+        tracks.push(def);
+        sources.push(await bootTrack(ctx, graph, pipe, def, bufferSize));
+      }
+      return defs;
+    },
+    async buildScatteredSong(
+      count = SONG_TRACK_COUNT,
+      maxConcurrent = MAX_CONCURRENT_PLAYING,
+    ) {
+      launcher.stopAll();
+      for (const s of [...sources]) disposeTrack(pipe, graph, s);
+      sources.length = 0;
+      tracks.length = 0;
+      const defs = makeScatteredSongTracks(count, SONG_SCENE_COUNT, maxConcurrent);
+      for (const def of defs) {
+        tracks.push(def);
+        sources.push(await bootTrack(ctx, graph, pipe, def, bufferSize));
+      }
+      graph.ensureMasterOut();
       return defs;
     },
     clearAllTracks() {
@@ -317,19 +369,12 @@ export async function createLiveSession(opts?: CreateLiveSessionOpts): Promise<L
     async setInsert(sourceId, insertId) {
       const s = sources.find((x) => x.def.sourceId === sourceId);
       if (!s) return;
-      try {
-        s.insert?.stop();
-      } catch {
-        /* */
-      }
+      detachLiveInsert(s.engine, s.insert);
       s.insert = null;
       s.effectDef = null;
       s.insertValues = {};
       s.def.insert = insertId ?? undefined;
-      if (!insertId) {
-        if (s.engine.setInsert) s.engine.setInsert(null);
-        return;
-      }
+      if (!insertId) return;
       const attached = await attachInsert(ctx, s.engine, insertId, bufferSize);
       if (attached) {
         s.insert = attached.insert;

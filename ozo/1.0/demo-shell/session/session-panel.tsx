@@ -23,6 +23,8 @@ import {
 } from '../script-processor-buffer';
 import { SessionPerfOverlay } from './perf-overlay';
 import { PianoRoll } from './piano-roll';
+import { startSessionApiBridge } from './api-bridge';
+import { bindSession, unbindSession } from './controller';
 import { createLiveSession, type LiveSession } from './session';
 import { SCENE_COUNT, type SessionTrackDef } from './tracks';
 
@@ -44,6 +46,8 @@ export function SessionPanel() {
     bpm: 120,
     step: 0,
     running: false,
+    songPlaying: false,
+    songScene: -1,
   });
   const [meters, setMeters] = useState<Record<string, number>>({});
   const [selectedTrack, setSelectedTrack] = useState<string | null>(null);
@@ -57,6 +61,7 @@ export function SessionPanel() {
   useEffect(() => {
     let cancelled = false;
     let live: LiveSession | null = null;
+    let stopBridge = () => {};
     void (async () => {
       try {
         const s = await createLiveSession();
@@ -66,6 +71,8 @@ export function SessionPanel() {
         }
         live = s;
         s.launcher.onChange = setLaunch;
+        bindSession(s);
+        stopBridge = await startSessionApiBridge();
         setSession(s);
         setSelectedTrack(s.tracks[0]?.sourceId ?? null);
         setSelectedClip(s.tracks[0]?.slots.find((c) => c) ?? null);
@@ -82,6 +89,8 @@ export function SessionPanel() {
     });
     return () => {
       cancelled = true;
+      stopBridge();
+      if (live) unbindSession(live);
       live?.dispose();
     };
   }, []);
@@ -187,6 +196,19 @@ export function SessionPanel() {
           >
             {launch.running ? '■ stop' : '▶ scene 1'}
           </button>
+          <button
+            type="button"
+            title="Exclusive scene advance through every filled column (whole song)"
+            disabled={launch.running && !launch.songPlaying}
+            onClick={() => {
+              void session.resume().then(() => {
+                if (launch.songPlaying) session.launcher.stopAll();
+                else session.launcher.playSong({ barsPerScene: 2, sceneCount: 5 });
+              });
+            }}
+          >
+            {launch.songPlaying ? '■ stop song' : '▶ song'}
+          </button>
           <label>
             bpm
             <input
@@ -256,6 +278,37 @@ export function SessionPanel() {
           </button>
           <button
             type="button"
+            title="Stress: +100 random tracks (clips stack on early scenes — can exceed 15 concurrent)"
+            onClick={() => {
+              void (async () => {
+                await session.resume();
+                await session.addRandomTracks(100);
+                refresh();
+              })();
+            }}
+          >
+            +100 tracks
+          </button>
+          <button
+            type="button"
+            title="Native song: clear → 20 strips, uneven clips across 5 scenes (≤15/scene), ▶ song exclusive 0…4"
+            onClick={() => {
+              void (async () => {
+                await session.resume();
+                const defs = await session.buildScatteredSong(20, 15);
+                setSelectedTrack(defs[0]?.sourceId ?? null);
+                setSelectedClip(defs[0]?.slots.find((c) => c) ?? null);
+                refresh();
+                // Re-resume after long boot — browsers can suspend during heavy work.
+                await session.resume();
+                session.launcher.playSong({ barsPerScene: 2, sceneCount: 5 });
+              })();
+            }}
+          >
+            20 ≤15 song
+          </button>
+          <button
+            type="button"
             className="danger"
             onClick={() => {
               session.clearAllTracks();
@@ -267,8 +320,10 @@ export function SessionPanel() {
             clear strips
           </button>
           <span className="hint">
-            {tracks.length} tracks · step {(launch.step % 16) + 1}/16 · buf{' '}
-            {session.bufferSize}/{session.spBufferSize} ·{' '}
+            {tracks.length} tracks · step {(launch.step % 16) + 1}/16
+            {launch.songPlaying ? ` · song sc ${launch.songScene + 1}` : ''} · playing{' '}
+            {Object.keys(launch.playing).length} · buf {session.bufferSize}/
+            {session.spBufferSize} ·{' '}
             {spBufferMs(session.bufferSize, session.ctx.sampleRate)} ms
           </span>
         </div>

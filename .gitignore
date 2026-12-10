@@ -13,3 +13,7 @@ node_modules/
 # Demo-shell live TEMP presets (seeds/ stay committed)
 ozo/1.0/demo-shell/temp/presets/saved/*.json
 
+
+# Demo-shell Vite / Tauri frontend build
+ozo/1.0/demo-shell/dist/
+

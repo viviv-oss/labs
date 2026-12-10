@@ -26,7 +26,9 @@ See `architecture/pipeline.md`. Product channel/group/aux → source/bus/return.
 
 ## Essentials
 
-- +10 random tracks / clear all strips
+- +10 / +100 random tracks / clear all strips
+- **20 ≤15 song** (native): clear → 20 strips, uneven clips across **5** scenes (some strips empty; fills 14/5/11/2/9 ≤15); **▶ song** exclusive advance **0…4** sequentially
+- **Loopback API** (Tauri app only): `http://127.0.0.1:5191` — `GET /status`, `POST /resume|/play|/stop|/build|/advance|/scene/:n`, `GET /events` (SSE). Helper: `demo-shell/scripts/session-api.sh`
 - Clip + scene launch (multi)
 - Meters on strips / buses / returns / master
 - Soft master-bus DynamicsCompressor before destination (many-track headroom)

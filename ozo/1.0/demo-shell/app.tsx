@@ -16,8 +16,19 @@ import { ScenesPanel } from './temp/scenes/scenes-panel';
 
 type ShellMode = 'engines' | 'scenes' | 'session' | 'daw' | 'stress';
 
+function initialMode(): ShellMode {
+  if (typeof window === 'undefined') return 'engines';
+  const q = new URLSearchParams(window.location.search).get('mode');
+  if (q === 'session' || q === 'engines' || q === 'scenes' || q === 'daw' || q === 'stress') {
+    return q;
+  }
+  // Tauri 2 Session scatter app boots straight into session.
+  if ('__TAURI_INTERNALS__' in window || '__TAURI__' in window) return 'session';
+  return 'engines';
+}
+
 export function App() {
-  const [mode, setMode] = useState<ShellMode>('engines');
+  const [mode, setMode] = useState<ShellMode>(initialMode);
   const [id, setId] = useState('bassline');
   const entry = ENGINES.find((e) => e.id === id) ?? ENGINES[0]!;
   const [synth, setSynth] = useState<SynthEngine | null>(null);

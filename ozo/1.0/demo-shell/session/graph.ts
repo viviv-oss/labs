@@ -568,6 +568,19 @@ export class SessionMixGraph {
     };
   }
 
+  /**
+   * Re-assert limiter → destination. Meter taps the fader (pre-limiter); bouncing
+   * meters do not prove the audible post-limiter path is still connected after
+   * heavy strip rebuilds / disconnect storms (OZO-83).
+   */
+  ensureMasterOut(): void {
+    try {
+      this.master.limiter.connect(this.ctx.destination);
+    } catch {
+      /* already connected */
+    }
+  }
+
   dispose(): void {
     this.clearSources();
     try {

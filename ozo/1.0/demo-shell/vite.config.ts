@@ -16,15 +16,25 @@ const midiDrop = path.resolve(root, 'session/midi-packs-drop');
 
 export default defineConfig({
   root,
+  // Relative asset URLs for Tauri 2 webview (file:// / asset protocol).
+  base: './',
   plugins: [
     react(),
     harnessStressApi(harness),
     demoPresetsApi(presetsDir),
     midiPacksApi({ midiRoot, dropDir: midiDrop }),
   ],
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    // Engines + midi live outside demo-shell/; keep them reachable.
+    commonjsOptions: { include: [/node_modules/] },
+  },
   server: {
     port: 5190,
-    strictPort: false,
+    strictPort: true,
+    // Tauri expects a fixed origin during `tauri dev`.
+    host: '127.0.0.1',
     fs: {
       // Allow importing / watching DSP outside demo-shell/
       allow: [ozo10, engines],
@@ -34,4 +44,5 @@ export default defineConfig({
       ignored: ['**/node_modules/**', '**/target/**'],
     },
   },
+  clearScreen: false,
 });
