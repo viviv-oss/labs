@@ -36,7 +36,8 @@ Some things that look like modules are **engines** — shared building blocks ma
 
 - Engines live under `engines/<type>/` (`synths`, `vocal`, `drums`, `visual`, `effects`) and are **referenced** by modules; never copied into them.
 - A module may depend on an engine but must not contain the engine’s source.
-- Example: **`vox`** is the shared vocal engine (today at `modules/vox`). **Vovov** and (likely) **Huzuh** layer on top as consumers — they reference `vox`; they must not copy its source.
+- Example: **`vox`** is the shared vocal engine (today at `modules/vox`). **Vovov** (Instruments / FM / Generate) references it — never copy engine source into those consumers.
+- Counter-example: **Tabat** is not a shared-engine case. Its wavetable DSP is self-contained under `modules/synths/wavetable` (others import Tabat wholesale; there is no lower shared wavetable engine).
 
 ## Rules
 
