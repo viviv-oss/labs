@@ -70,6 +70,27 @@ export class FakeContext {
     return Object.assign(new FakeNode(), { threshold: new FakeParam(), knee: new FakeParam(), ratio: new FakeParam(), attack: new FakeParam(), release: new FakeParam() });
   }
   createAnalyser() { return Object.assign(new FakeNode(), { fftSize: 2048, getFloatTimeDomainData() {} }); }
+  createBuffer(channels: number, length: number, sampleRate: number) {
+    const chans = Array.from({ length: channels }, () => new Float32Array(length));
+    return {
+      length,
+      sampleRate,
+      numberOfChannels: channels,
+      duration: length / sampleRate,
+      getChannelData: (i: number) => chans[i]!,
+    };
+  }
+  createBufferSource() {
+    return Object.assign(new FakeNode(), {
+      buffer: null as unknown,
+      loop: false,
+      loopStart: 0,
+      loopEnd: 0,
+      playbackRate: new FakeParam(1),
+      start() {},
+      stop() {},
+    });
+  }
 }
 
 /** Installs the fakes on globalThis (AudioContext, AudioWorkletNode) and returns the context engines will get. */

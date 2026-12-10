@@ -10,6 +10,12 @@ import { randomClipId } from './clips';
 export type SynthEngineId =
   | 'drum-machine'
   | 'bassline'
+  | 'simpler'
+  | 'pad-synth'
+  | 'lead-synth'
+  | 'three-osc'
+  | 'fm-synth'
+  | 'physical-synth'
   | 'wavetable-synth'
   | 'additive-synth'
   | 'formant-synth';
@@ -17,6 +23,12 @@ export type SynthEngineId =
 export const SESSION_ENGINES: readonly SynthEngineId[] = [
   'drum-machine',
   'bassline',
+  'simpler',
+  'pad-synth',
+  'lead-synth',
+  'three-osc',
+  'fm-synth',
+  'physical-synth',
   'wavetable-synth',
   'additive-synth',
   'formant-synth',
@@ -167,8 +179,7 @@ export function seedTracks(): SessionTrackDef[] {
 
 let melodicCh = 4;
 
-export function makeRandomTrack(): SessionTrackDef {
-  const engineId = SESSION_ENGINES[Math.floor(Math.random() * SESSION_ENGINES.length)]!;
+export function makeTrack(engineId: SynthEngineId): SessionTrackDef {
   const isDrum = engineId === 'drum-machine';
   let midiChannel: number;
   if (isDrum) {
@@ -179,7 +190,9 @@ export function makeRandomTrack(): SessionTrackDef {
     melodicCh = (melodicCh + 1) % 16;
   }
   const n = seq + 1;
-  const short = engineId.replace(/-synth$/, '').replace('drum-machine', 'drums');
+  const short = engineId
+    .replace(/-synth$/, '')
+    .replace('drum-machine', 'drums');
   return {
     engineId,
     sourceId: nextSourceId(engineId),
@@ -194,6 +207,11 @@ export function makeRandomTrack(): SessionTrackDef {
     slots: defaultSlots(engineId),
     color: TRACK_COLORS[n % TRACK_COLORS.length]!,
   };
+}
+
+export function makeRandomTrack(): SessionTrackDef {
+  const engineId = SESSION_ENGINES[Math.floor(Math.random() * SESSION_ENGINES.length)]!;
+  return makeTrack(engineId);
 }
 
 export function makeRandomTracks(count: number): SessionTrackDef[] {

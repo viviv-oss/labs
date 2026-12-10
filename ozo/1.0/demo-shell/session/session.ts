@@ -15,8 +15,10 @@ import { SessionMixGraph, type BusId, type ReturnId } from './graph';
 import { SessionLauncher, type LaunchState } from './launcher';
 import {
   makeRandomTracks,
+  makeTrack,
   seedTracks,
   type SessionTrackDef,
+  type SynthEngineId,
 } from './tracks';
 
 type Hostable = SynthEngine & {
@@ -41,6 +43,7 @@ export interface LiveSession {
   tracks: SessionTrackDef[];
   resume(): Promise<void>;
   addRandomTracks(count: number): Promise<SessionTrackDef[]>;
+  addTrack(engineId: SynthEngineId): Promise<SessionTrackDef>;
   clearAllTracks(): void;
   setAudioTo(sourceId: string, bus: BusId): void;
   setSendTarget(sourceId: string, which: 'A' | 'B', target: ReturnId): void;
@@ -194,6 +197,12 @@ export async function createLiveSession(): Promise<LiveSession> {
         sources.push(await bootTrack(ctx, graph, pipe, def));
       }
       return defs;
+    },
+    async addTrack(engineId) {
+      const def = makeTrack(engineId);
+      tracks.push(def);
+      sources.push(await bootTrack(ctx, graph, pipe, def));
+      return def;
     },
     clearAllTracks() {
       launcher.stopAll();
