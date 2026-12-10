@@ -198,6 +198,18 @@ export function SessionPanel() {
           </button>
           <button
             type="button"
+            onClick={() => {
+              void (async () => {
+                await session.resume();
+                await session.addRandomTracks(100);
+                refresh();
+              })();
+            }}
+          >
+            +100 tracks
+          </button>
+          <button
+            type="button"
             className="danger"
             onClick={() => {
               session.clearAllTracks();

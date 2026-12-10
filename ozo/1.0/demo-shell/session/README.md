@@ -26,7 +26,7 @@ See `architecture/pipeline.md`. Product channel/group/aux → source/bus/return.
 
 ## Essentials
 
-- +10 random tracks / clear all strips
+- +10 / +100 random tracks / clear all strips
 - Clip + scene launch (multi)
 - Meters on strips / buses / returns / master
 - Packs browser → `ozo/1.0/midi/clip-library` (+ drop folder)
