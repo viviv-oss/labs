@@ -122,6 +122,21 @@ describe('session graph schema + real sends/buses', () => {
     expect(graph.routingSnapshot().sources[0]!.sendA).toBe('bus:drums');
     graph.dispose();
   });
+
+  test('master bus limiter sits before destination', () => {
+    const fake = new FakeContext();
+    patchDelay(fake);
+    const graph = new SessionMixGraph(fake as unknown as AudioContext);
+    const { fader, limiter, out } = graph.master;
+    expect(out).toBe(limiter);
+    expect(limiter.threshold.value).toBe(-6);
+    expect(limiter.ratio.value).toBe(16);
+    expect(limiter.attack.value).toBe(0.002);
+    expect((fader as unknown as { connected: unknown[] }).connected).toContain(limiter);
+    expect((limiter as unknown as { connected: unknown[] }).connected).toContain(fake.destination);
+    expect((fader as unknown as { connected: unknown[] }).connected).not.toContain(fake.destination);
+    graph.dispose();
+  });
 });
 
 describe('midi parse', () => {

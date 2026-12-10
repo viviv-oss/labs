@@ -77,7 +77,9 @@ export interface MasterNode {
   readonly id: 'master';
   readonly input: GainNode;
   readonly fader: GainNode;
-  readonly out: GainNode;
+  /** Soft DynamicsCompressor before destination — many-track headroom. */
+  readonly limiter: DynamicsCompressorNode;
+  readonly out: DynamicsCompressorNode;
   readonly meter: AnalyserNode;
   level: number;
 }
@@ -166,14 +168,23 @@ export class SessionMixGraph {
     const masterIn = ctx.createGain();
     const masterFader = ctx.createGain();
     masterFader.gain.value = 0.85;
+    // Soft safety limiter (same shape as engines Master): fast attack, no hard clips/clicks.
+    const masterLimiter = ctx.createDynamicsCompressor();
+    masterLimiter.threshold.value = -6;
+    masterLimiter.knee.value = 8;
+    masterLimiter.ratio.value = 16;
+    masterLimiter.attack.value = 0.002;
+    masterLimiter.release.value = 0.12;
     masterIn.connect(masterFader);
-    masterFader.connect(ctx.destination);
+    masterFader.connect(masterLimiter);
+    masterLimiter.connect(ctx.destination);
     const masterMeter = makeMeter(ctx, masterFader);
     this.master = {
       id: 'master',
       input: masterIn,
       fader: masterFader,
-      out: masterFader,
+      limiter: masterLimiter,
+      out: masterLimiter,
       meter: masterMeter,
       level: 0.85,
     };
@@ -534,6 +545,7 @@ export class SessionMixGraph {
     this.clearSources();
     try {
       this.master.fader.disconnect();
+      this.master.limiter.disconnect();
     } catch {
       /* */
     }

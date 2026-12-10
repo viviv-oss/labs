@@ -17,7 +17,7 @@ Refs: Project `media/session-view/`.
 ## Architecture (real graph)
 
 ```
-channel → source ──Audio To──► bus(+lock) ──► master
+channel → source ──Audio To──► bus(+lock) ──► master ──► limiter ──► destination
                └── Send A/B (aux) ──► return ──► master
 bus ── send ──► return
 ```
@@ -29,6 +29,7 @@ See `architecture/pipeline.md`. Product channel/group/aux → source/bus/return.
 - +10 random tracks / clear all strips
 - Clip + scene launch (multi)
 - Meters on strips / buses / returns / master
+- Soft master-bus DynamicsCompressor before destination (many-track headroom)
 - Packs browser → `ozo/1.0/midi/clip-library` (+ drop folder)
 - Piano roll for selected MIDI clip
 - Bottom FX insert chain
