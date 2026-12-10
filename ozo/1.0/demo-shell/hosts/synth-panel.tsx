@@ -1,17 +1,24 @@
 /**
  * DEMO-SHELL ONLY. Throwaway host: page-load audio, knob rack for every setParam,
- * effect insert, drum pads + note keys, generic MIDI learn. Do not ship into product.
+ * effect insert + insert params, drum pads + note keys via TEMP MIDI pipe.
+ * Do not ship into product.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { EffectDef } from '../../engines/effects/core';
 import type { ParamSpec, SynthEngine } from '../../engines/synths/engine/types';
 import { qwertyNote } from '../keys/qwerty';
 import { ccForParam, type CcMap } from '../midi/cc-map';
-import { attachWebMidi, type MidiAttach } from '../midi/web-midi';
 import { contextReadyForNote, soloContext } from '../session-checks';
 import { INSERTS, createEffect } from '../registry';
+import { DrumPadInjectors } from '../temp/midi-pipe/drum-pads';
+import { QWERTY, VOICE_NOTE, type VoiceId } from '../temp/midi-pipe/gm';
+import { attachWebMidiIngress } from '../temp/midi-pipe/ingress-web';
+import { DRUM_MIDI_CH, MELODIC_MIDI_CH, MidiPipe } from '../temp/midi-pipe/pipe';
+import { makeSynthMidiSink, type SynthMidiSink } from '../temp/midi-pipe/sink-synth';
 import type { SceneApply } from '../temp/scenes/apply';
 import { PresetsPanel } from '../temp/presets/presets-panel';
 import { makeEffectInsert, type LiveInsert } from './effect-insert';
+import { InsertParams } from './insert-params';
 import { MidiSurface } from './midi-surface';
 import { PerfOverlay } from './perf-overlay';
 
@@ -23,6 +30,10 @@ function formatValue(spec: ParamSpec, v: number): string {
 }
 
 type AudioPhase = 'loading' | 'suspended' | 'ready';
+
+function sourceIdFor(engineId: string): string {
+  return `source:${engineId}`;
+}
 
 export function SynthPanel({
   engine,
@@ -37,24 +48,69 @@ export function SynthPanel({
   /** TEMP scenes: apply preset/params/insert once ready. */
   sceneApply?: SceneApply | null;
 }) {
+  const isDrum = engineId === 'drum-machine';
   const [phase, setPhase] = useState<AudioPhase>('loading');
   const [ctx, setCtx] = useState<AudioContext | null>(null);
   const [values, setValues] = useState<Record<string, number>>(() =>
     Object.fromEntries(engine.params.map((p) => [p.id, engine.getParam(p.id)])),
   );
   const [held, setHeld] = useState<Set<number>>(() => new Set());
-  const [midi, setMidi] = useState<MidiAttach | null>(null);
+  const [midiDetail, setMidiDetail] = useState('…');
+  const [midiStatus, setMidiStatus] = useState('');
   const [ccMap, setCcMap] = useState<CcMap>({});
   const [learning, setLearning] = useState<string | null>(null);
   /** Click sticks until the next CC; hover is temporary and cleared on leave. */
   const [stickyLearn, setStickyLearn] = useState(false);
   const [insertId, setInsertId] = useState('');
+  const [insertDef, setInsertDef] = useState<EffectDef | null>(null);
+  const [insertValues, setInsertValues] = useState<Record<string, number>>({});
+  const liveInsert = useRef<LiveInsert | null>(null);
+  const pipeRef = useRef<MidiPipe | null>(null);
+  const sinkRef = useRef<SynthMidiSink | null>(null);
+  const [pipe, setPipe] = useState<MidiPipe | null>(null);
 
-  // Graph + Web MIDI on mount (page load for the selected engine), not on the first key.
+  // Graph + TEMP MIDI pipe (ingress → ring → channel→source) on mount.
   useEffect(() => {
     const audio = engine.start();
     soloContext(audio);
     setCtx(audio);
+
+    const nextPipe = new MidiPipe();
+    pipeRef.current = nextPipe;
+    setPipe(nextPipe);
+    const sink = makeSynthMidiSink(engine, {
+      sourceId: sourceIdFor(engineId),
+      midiChannels: isDrum ? [DRUM_MIDI_CH, MELODIC_MIDI_CH] : [MELODIC_MIDI_CH],
+      acceptGmAny: isDrum,
+      hooks: {
+        onParam: (paramId, value) => setValues((s) => ({ ...s, [paramId]: value })),
+        onMap: (map, arm) => {
+          setCcMap(map);
+          setLearning(arm);
+          if (!arm) setStickyLearn(false);
+        },
+      },
+    });
+    sinkRef.current = sink;
+    nextPipe.registerSource(sink);
+    nextPipe.startAudioDrain(audio);
+
+    let stopIngress = () => {};
+    void attachWebMidiIngress(nextPipe, {
+      // Solo host: keep wire channel for drums (GM-any); force melodic to ch0.
+      forceChannel: isDrum ? null : MELODIC_MIDI_CH,
+      onStatus: (s) => {
+        setMidiStatus(s.status);
+        setMidiDetail(s.detail);
+      },
+    }).then((a) => {
+      stopIngress = a.stop;
+      setMidiStatus(a.status);
+      setMidiDetail(a.detail);
+      setCcMap(sink.getMap());
+      setLearning(sink.getLearning());
+    });
+
     let stop = false;
     const tick = () => {
       if (stop) return;
@@ -73,8 +129,14 @@ export function SynthPanel({
       stop = true;
       window.removeEventListener('pointerdown', resume);
       window.clearInterval(timer);
+      stopIngress();
+      nextPipe.stopDrain();
+      nextPipe.unregisterSource(sink.sourceId);
+      pipeRef.current = null;
+      sinkRef.current = null;
+      setPipe(null);
     };
-  }, [engine]);
+  }, [engine, engineId, isDrum]);
 
   // TEMP scenes: after ready, load preset → params → insert.
   useEffect(() => {
@@ -106,41 +168,14 @@ export function SynthPanel({
     };
   }, [engine, sceneApply]);
 
-  useEffect(() => {
-    let alive = true;
-    let stop = () => {};
-    void attachWebMidi(engine, {
-      onStatus: (s) => {
-        if (alive) setMidi(s);
-      },
-      onParam: (paramId, value) => {
-        if (alive) setValues((s) => ({ ...s, [paramId]: value }));
-      },
-      onMap: (map, arm) => {
-        if (!alive) return;
-        setCcMap(map);
-        setLearning(arm);
-        if (!arm) setStickyLearn(false);
-      },
-    }).then((a) => {
-      stop = a.stop;
-      if (alive) {
-        setMidi(a);
-        setCcMap(a.getMap());
-        setLearning(a.getLearning());
-      }
-    });
-    return () => {
-      alive = false;
-      stop();
-    };
-  }, [engine]);
-
+  // Effect insert graph + exposed EffectDef params for knobs.
   useEffect(() => {
     const audio = engine.context;
     if (!audio || !engine.setInsert) return;
     let cancelled = false;
-    let live: LiveInsert | null = null;
+    liveInsert.current = null;
+    setInsertDef(null);
+    setInsertValues({});
     if (!insertId) {
       engine.setInsert(null);
       return;
@@ -150,34 +185,54 @@ export function SynthPanel({
     void (async () => {
       const def = await createEffect(choice.effectId);
       if (cancelled) return;
-      live = makeEffectInsert(audio, def, choice.mode);
+      const live = makeEffectInsert(audio, def, choice.mode);
+      liveInsert.current = live;
       engine.setInsert?.(live);
+      const seed = Object.fromEntries(def.params.map((p) => [p.id, p.default]));
+      if (choice.mode !== undefined) {
+        seed.mode = choice.mode;
+        live.dsp.setParam('mode', choice.mode);
+      }
+      setInsertDef(def);
+      setInsertValues(seed);
     })();
     return () => {
       cancelled = true;
-      try { engine.setInsert?.(null); } catch { /* */ }
-      live?.stop();
+      try {
+        engine.setInsert?.(null);
+      } catch {
+        /* */
+      }
+      liveInsert.current?.stop();
+      liveInsert.current = null;
     };
   }, [engine, insertId, ctx]);
 
   const noteOn = useCallback(
     (note: number) => {
       if (!contextReadyForNote(engine.context?.state)) void engine.context?.resume();
-      engine.noteOn(note, 0.85);
+      const pipe = pipeRef.current;
+      if (pipe) {
+        pipe.injectNoteOn(isDrum ? DRUM_MIDI_CH : MELODIC_MIDI_CH, note, Math.round(0.85 * 127));
+      } else {
+        engine.noteOn(note, 0.85);
+      }
       setHeld((h) => new Set(h).add(note));
     },
-    [engine],
+    [engine, isDrum],
   );
   const noteOff = useCallback(
     (note: number) => {
-      engine.noteOff(note);
+      const pipe = pipeRef.current;
+      if (pipe) pipe.injectNoteOff(isDrum ? DRUM_MIDI_CH : MELODIC_MIDI_CH, note);
+      else engine.noteOff(note);
       setHeld((h) => {
         const n = new Set(h);
         n.delete(note);
         return n;
       });
     },
-    [engine],
+    [engine, isDrum],
   );
 
   useEffect(() => {
@@ -185,12 +240,27 @@ export function SynthPanel({
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA')) return;
+
+      if (isDrum) {
+        const voice = QWERTY[e.key.toLowerCase()] as VoiceId | undefined;
+        if (voice) {
+          e.preventDefault();
+          const p = pipeRef.current;
+          if (!p) return;
+          const note = VOICE_NOTE[voice];
+          p.injectNoteOn(DRUM_MIDI_CH, note, 110);
+          p.injectNoteOff(DRUM_MIDI_CH, note);
+          return;
+        }
+      }
+
       const n = qwertyNote(e.code);
       if (n == null) return;
       e.preventDefault();
       noteOn(n);
     };
     const up = (e: KeyboardEvent) => {
+      if (isDrum) return;
       const n = qwertyNote(e.code);
       if (n == null) return;
       noteOff(n);
@@ -201,7 +271,7 @@ export function SynthPanel({
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
     };
-  }, [noteOn, noteOff]);
+  }, [noteOn, noteOff, isDrum]);
 
   const groups = new Map<string, ParamSpec[]>();
   for (const p of engine.params) {
@@ -214,13 +284,14 @@ export function SynthPanel({
     phase === 'ready' ? 'audio ready' : phase === 'suspended' ? 'audio suspended — click the page' : 'audio loading';
 
   const armClick = (paramId: string) => {
-    if (!midi) return;
+    const sink = sinkRef.current;
+    if (!sink) return;
     if (learning === paramId && stickyLearn) {
-      midi.armLearn(null);
+      sink.armLearn(null);
       setStickyLearn(false);
       return;
     }
-    midi.armLearn(paramId);
+    sink.armLearn(paramId);
     setStickyLearn(true);
   };
 
@@ -228,7 +299,9 @@ export function SynthPanel({
     <section className="panel" data-demo-shell-only="true">
       <header className="panel-head">
         <h2>{title}</h2>
-        <span className={`audio-status ${phase}`} role="status">{status}</span>
+        <span className={`audio-status ${phase}`} role="status">
+          {status}
+        </span>
         <label>
           Volume
           <input
@@ -241,13 +314,13 @@ export function SynthPanel({
           />
         </label>
         <span
-          className={`midi-status ${midi?.status ?? ''}`}
-          title="Any controller: notes + CC. Learn binds the next CC to a param. Unlearned CCs use sequential param order (CC7 = volume)."
+          className={`midi-status ${midiStatus}`}
+          title="TEMP MIDI pipe: ingress → ring → channel→source. Learn binds the next CC on the source sink."
         >
-          MIDI: {midi?.detail ?? '…'}
+          MIDI: {midiDetail}
         </span>
-        {midi && Object.keys(ccMap).length > 0 && (
-          <button type="button" className="learn-clear" onClick={() => midi.clearMap()}>
+        {sinkRef.current && Object.keys(ccMap).length > 0 && (
+          <button type="button" className="learn-clear" onClick={() => sinkRef.current?.clearMap()}>
             clear CC map
           </button>
         )}
@@ -260,15 +333,22 @@ export function SynthPanel({
         <select value={insertId} onChange={(e) => setInsertId(e.target.value)} disabled={!engine.setInsert}>
           <option value="">none</option>
           {INSERTS.map((i) => (
-            <option key={i.id} value={i.id}>{i.label}</option>
+            <option key={i.id} value={i.id}>
+              {i.label}
+            </option>
           ))}
         </select>
       </label>
 
-      <MidiSurface engine={engine} held={held} onNote={noteOn} offNote={noteOff} />
+      {isDrum && pipe ? (
+        <DrumPadInjectors pipe={pipe} />
+      ) : (
+        <MidiSurface engine={engine} held={held} onNote={noteOn} offNote={noteOff} />
+      )}
       <p className="hint">
-        Keys A–K (and black-key row W E T Y U). Drum pads show on drum-machine. Learn: click or hover a Learn
-        button, then turn any controller knob.
+        {isDrum
+          ? 'TEMP drum MIDI: pads/keys inject GM notes into the pipe → source:drum-machine (Kick=36).'
+          : 'Keys A–K (and black-key row W E T Y U). Learn: click or hover Learn, then turn any controller knob.'}
       </p>
 
       {engine.presets.length > 0 && (
@@ -284,7 +364,9 @@ export function SynthPanel({
           >
             <option value="">—</option>
             {engine.presets.map((p) => (
-              <option key={p.name} value={p.name}>{p.name}</option>
+              <option key={p.name} value={p.name}>
+                {p.name}
+              </option>
             ))}
           </select>
         </label>
@@ -298,6 +380,15 @@ export function SynthPanel({
           setValues(Object.fromEntries(engine.params.map((p) => [p.id, engine.getParam(p.id)])));
         }}
       />
+
+      {insertDef && liveInsert.current && (
+        <InsertParams
+          def={insertDef}
+          dsp={liveInsert.current.dsp}
+          values={insertValues}
+          onChange={(id, v) => setInsertValues((s) => ({ ...s, [id]: v }))}
+        />
+      )}
 
       <div className="knob-rack" data-demo-shell-only="true">
         {[...groups.entries()].map(([group, specs]) => (
@@ -323,7 +414,9 @@ export function SynthPanel({
                       }}
                     >
                       {spec.options.map((label, i) => (
-                        <option key={label} value={i}>{label}</option>
+                        <option key={label} value={i}>
+                          {label}
+                        </option>
                       ))}
                     </select>
                   ) : (
@@ -350,10 +443,10 @@ export function SynthPanel({
                       armClick(spec.id);
                     }}
                     onPointerEnter={() => {
-                      if (!stickyLearn && midi) midi.armLearn(spec.id);
+                      if (!stickyLearn) sinkRef.current?.armLearn(spec.id);
                     }}
                     onPointerLeave={() => {
-                      if (!stickyLearn && learning === spec.id && midi) midi.armLearn(null);
+                      if (!stickyLearn && learning === spec.id) sinkRef.current?.armLearn(null);
                     }}
                   >
                     {armed ? 'listening…' : 'Learn'}

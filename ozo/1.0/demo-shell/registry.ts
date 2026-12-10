@@ -12,10 +12,19 @@ export interface EngineEntry {
   blurb: string;
 }
 
+export type EffectId =
+  | 'tape-delay'
+  | 'analog-filter'
+  | 'stretch'
+  | 'filter'
+  | 'drive'
+  | 'distort'
+  | 'drive-filter';
+
 export interface InsertChoice {
   id: string;
   label: string;
-  effectId: 'tape-delay' | 'analog-filter' | 'stretch';
+  effectId: EffectId;
   /** Stretch mode index: 1 granular, 2 smear. */
   mode?: number;
 }
@@ -31,6 +40,10 @@ export const ENGINES: readonly EngineEntry[] = [
   { id: 'tape-delay', label: 'tape-delay', kind: 'effect', blurb: 'Stereo tape delay (EffectDsp)' },
   { id: 'analog-filter', label: 'analog-filter', kind: 'effect', blurb: 'Analog filter family (EffectDsp)' },
   { id: 'stretch', label: 'stretch', kind: 'effect', blurb: 'Time stretch (WSOLA / Granular / Smear)' },
+  { id: 'filter', label: 'filter', kind: 'effect', blurb: 'ZDF SVF multi-mode filter (EffectDsp)' },
+  { id: 'drive', label: 'drive', kind: 'effect', blurb: 'Saturation: soft / tape / fold / bitcrush' },
+  { id: 'distort', label: 'distort', kind: 'effect', blurb: 'Tube / diode / op-amp / fuzz / tape / rectifier' },
+  { id: 'drive-filter', label: 'drive-filter', kind: 'effect', blurb: 'Driven ladder / SVF / comb / formant' },
 ] as const;
 
 /** DEMO-SHELL ONLY insert choices (engine → effect → output). */
@@ -39,6 +52,10 @@ export const INSERTS: readonly InsertChoice[] = [
   { id: 'analog-filter', label: 'analog-filter', effectId: 'analog-filter' },
   { id: 'stretch-granular', label: 'stretch granular', effectId: 'stretch', mode: 1 },
   { id: 'stretch-smear', label: 'stretch smear', effectId: 'stretch', mode: 2 },
+  { id: 'filter', label: 'filter (ZDF)', effectId: 'filter' },
+  { id: 'drive', label: 'drive', effectId: 'drive' },
+  { id: 'distort', label: 'distort', effectId: 'distort' },
+  { id: 'drive-filter', label: 'drive-filter', effectId: 'drive-filter' },
 ];
 
 export async function createSynth(id: string): Promise<SynthEngine> {
@@ -81,6 +98,22 @@ export async function createEffect(id: string): Promise<EffectDef> {
     case 'stretch': {
       const { STRETCH } = await import('../engines/effects/stretch/dsp/stretch');
       return STRETCH;
+    }
+    case 'filter': {
+      const { FILTER } = await import('../engines/effects/analog-filter/filter');
+      return FILTER;
+    }
+    case 'drive': {
+      const { DRIVE } = await import('../engines/effects/analog-filter/drive');
+      return DRIVE;
+    }
+    case 'distort': {
+      const { DISTORT } = await import('../engines/effects/analog-filter/distort');
+      return DISTORT;
+    }
+    case 'drive-filter': {
+      const { DRIVEFILTER } = await import('../engines/effects/analog-filter/drivefilter');
+      return DRIVEFILTER;
     }
     default:
       throw new Error(`not an EffectDef: ${id}`);

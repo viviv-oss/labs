@@ -18,7 +18,7 @@ Follow `../CONVENTIONS.md` + `../../CODE_STANDARDS.md`. Do **not** land polish U
 |---|---|
 | SynthEngine | bassline, wavetable-synth, additive-synth, drum-machine, formant-synth |
 | ChipPlayer | chip-tracker |
-| EffectDsp | tape-delay, analog-filter, stretch |
+| EffectDsp | tape-delay, analog-filter, stretch, filter, drive, distort, drive-filter |
 | fm-vocal (later) | phrase → `writeVox` → VoxLayer |
 
 ## TEMP scenes
@@ -28,6 +28,10 @@ Mode tab **TEMP scenes** → cards under `temp/scenes/`. Each card binds one eng
 ## TEMP presets (exportable)
 
 On synth / drum panels: **Save preset** captures live params (Kick-scoped on `drum-machine`) to durable JSON under `temp/presets/` (`seeds/` committed, `saved/` from the demo Vite API). Marked TEMP/exportable — not product Ozo. How to import into main engines later: `temp/presets/README.md`.
+
+## TEMP MIDI pipe
+
+Synth hosts feed a live **MIDI pipe** (`temp/midi-pipe/`): ingress / pads → ring → inserts → **channel→source** → engine. Drum pads inject GM notes (Kick=36) toward `source:drum-machine` (architecture/midi.md shape; not product hub fanout). Insert knobs expose the selected effect’s `EffectDef.params` via `setParam`.
 
 ## Run
 

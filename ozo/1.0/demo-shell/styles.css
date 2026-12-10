@@ -86,7 +86,21 @@ legend { padding: 0 0.35rem; color: var(--muted); }
 .audio-status.suspended { color: var(--accent); }
 .perf-overlay { font-size: 0.75rem; color: var(--muted); font-family: ui-monospace, monospace; margin: 0 0 0.75rem; }
 .pads { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.5rem; }
-.pad { min-width: 2.6rem; padding: 0.55rem 0.4rem; background: #243044; }
+.pad {
+  min-width: 2.6rem;
+  padding: 0.55rem 0.4rem;
+  background: #243044;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+.pad.on { background: var(--accent); color: #111; }
+.pad-short { font-size: 0.85rem; letter-spacing: 0.02em; }
+.pad-meta { font-size: 0.65rem; color: var(--muted); font-family: ui-monospace, monospace; }
+.pad.on .pad-meta { color: #333; }
+.insert-knobs { margin-top: 0.75rem; border-top: 1px dashed var(--line); padding-top: 0.5rem; }
+.drum-injectors { margin: 0.5rem 0 0.75rem; }
 .knob-rack { margin-top: 0.5rem; }
 .param.knob {
   grid-template-columns: 1fr 1.2fr auto;
