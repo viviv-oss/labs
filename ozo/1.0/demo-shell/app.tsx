@@ -13,6 +13,7 @@ import { sceneToApply, type DemoScene } from './temp/scenes/defs';
 import { SessionPanel } from './session/session-panel';
 import { DawPanel } from './temp/daw/daw-panel';
 import { ScenesPanel } from './temp/scenes/scenes-panel';
+import { OZO_MARK } from './theme';
 
 type ShellMode = 'engines' | 'scenes' | 'session' | 'daw' | 'stress';
 
@@ -95,7 +96,11 @@ export function App() {
   return (
     <div className="shell">
       <header className="top">
-        <h1>ozo 1.0 · demo shell</h1>
+        <div className="top-brand">
+          <img className="ozo-mark" src={OZO_MARK.small} alt="" width={26} height={26} />
+          <img className="ozo-mark-display" src={OZO_MARK.display} alt="ozo" />
+          <h1>1.0 · demo shell</h1>
+        </div>
         <p>
           Labs throwaway host for descriptive engines. Product pages are not used.
           Polish experiments live under <code>demo-shell/temp/</code> (TEMP).

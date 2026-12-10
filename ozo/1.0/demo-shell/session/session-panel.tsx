@@ -17,6 +17,7 @@ import {
   type MidiPacksResponse,
 } from './midi-packs';
 import { PianoRoll } from './piano-roll';
+import { CATEGORY_LABELS, groupByCategory } from '../theme';
 import { createLiveSession, type LiveSession } from './session';
 import { SCENE_COUNT, type SessionTrackDef } from './tracks';
 
@@ -230,51 +231,59 @@ export function SessionPanel() {
             ))}
           </nav>
           <div className="sv-browser-body">
-            {browser === 'instruments' && (
-              <ul>
-                {instruments.map((e) => (
-                  <li key={e.id}>
-                    <button
-                      type="button"
-                      className="linkish"
-                      onClick={() => {
-                        void (async () => {
-                          await session.resume();
-                          await session.addRandomTracks(1);
-                          const last = session.tracks[session.tracks.length - 1];
-                          if (last) {
-                            // retarget last random to chosen engine by adding another — keep simple: just select
-                            setSelectedTrack(last.sourceId);
-                          }
-                          refresh();
-                        })();
-                      }}
-                    >
-                      {e.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {browser === 'effects' && (
-              <ul>
-                {INSERTS.map((i) => (
-                  <li key={i.id}>
-                    <button
-                      type="button"
-                      className="linkish"
-                      disabled={!selectedTrack}
-                      onClick={() => {
-                        if (!selectedTrack) return;
-                        void session.setInsert(selectedTrack, i.id).then(refresh);
-                      }}
-                    >
-                      {i.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {browser === 'instruments' &&
+              groupByCategory(instruments.map((e) => ({ ...e, engineId: e.id }))).map((g) => (
+                <div key={g.category} className="sv-cat-group" data-category={g.category}>
+                  <div className="sv-cat-heading">{g.label}</div>
+                  <ul>
+                    {g.items.map((e) => (
+                      <li key={e.id}>
+                        <button
+                          type="button"
+                          className="linkish"
+                          onClick={() => {
+                            void (async () => {
+                              await session.resume();
+                              await session.addRandomTracks(1);
+                              const last = session.tracks[session.tracks.length - 1];
+                              if (last) {
+                                // retarget last random to chosen engine by adding another — keep simple: just select
+                                setSelectedTrack(last.sourceId);
+                              }
+                              refresh();
+                            })();
+                          }}
+                        >
+                          {e.label}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            {browser === 'effects' &&
+              groupByCategory(INSERTS.map((i) => ({ ...i, engineId: i.effectId }))).map((g) => (
+                <div key={g.category} className="sv-cat-group" data-category={g.category}>
+                  <div className="sv-cat-heading">{g.label}</div>
+                  <ul>
+                    {g.items.map((i) => (
+                      <li key={i.id}>
+                        <button
+                          type="button"
+                          className="linkish"
+                          disabled={!selectedTrack}
+                          onClick={() => {
+                            if (!selectedTrack) return;
+                            void session.setInsert(selectedTrack, i.id).then(refresh);
+                          }}
+                        >
+                          {i.label}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             {browser === 'packs' && (
               <div className="sv-packs">
                 {!packs && <p className="hint">scanning…</p>}
@@ -317,10 +326,13 @@ export function SessionPanel() {
               <div
                 key={t.sourceId}
                 className={`sv-thead ${selectedTrack === t.sourceId ? 'sel' : ''}`}
+                data-category={t.category}
                 style={{ background: t.color }}
                 onClick={() => setSelectedTrack(t.sourceId)}
+                title={`${CATEGORY_LABELS[t.category]} · ${t.engineId}`}
               >
-                {t.label}
+                <span className="sv-thead-cat">{CATEGORY_LABELS[t.category]}</span>
+                <span>{t.label}</span>
               </div>
             ))}
             <div className="sv-thead master">scenes</div>
@@ -588,7 +600,7 @@ export function SessionPanel() {
       <div className="sv-detail">
         <PianoRoll
           clipId={selectedClip}
-          color={tracks.find((t) => t.sourceId === selectedTrack)?.color ?? '#5ec8d8'}
+          color={tracks.find((t) => t.sourceId === selectedTrack)?.color ?? 'var(--cat-other)'}
         />
         <div className="sv-fx">
           <div className="sv-fx-head">

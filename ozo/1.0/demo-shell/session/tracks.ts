@@ -1,9 +1,18 @@
 /**
  * Session track roster: engine ↔ source ↔ MIDI ch ↔ clip slots ↔ Audio To / sends.
  * channel→source via TEMP midi-pipe; schema ids follow architecture/pipeline.md.
+ *
+ * Colors / labels / grouping come from demo-shell/theme (graphite category map).
  */
 
 import { DRUM_MIDI_CH } from '../../midi/pipe/pipe';
+import {
+  autoTrackLabel,
+  categoryForEngine,
+  colorForEngine,
+  groupByCategory,
+  type TrackCategory,
+} from '../theme';
 import type { BusId, ReturnId } from './graph';
 import { randomClipId } from './clips';
 
@@ -25,24 +34,16 @@ export const SESSION_ENGINES: readonly SynthEngineId[] = [
 export const SCENE_COUNT = 8;
 export const SLOT_COUNT = SCENE_COUNT;
 
-/** Track header colors (Ableton-ish strip accents). */
-export const TRACK_COLORS = [
-  '#32c832',
-  '#2eb87a',
-  '#28a8a0',
-  '#2a9ccc',
-  '#3a8ad4',
-  '#5a78d8',
-  '#c8c828',
-  '#d49028',
-  '#d45a3a',
-  '#c84080',
-] as const;
+/** @deprecated Prefer colorForEngine / categoryColor — kept as alias of active category accents for older callers. */
+export { GRAPHITE_CATEGORY_COLORS as TRACK_COLORS } from '../theme';
 
 export interface SessionTrackDef {
   engineId: SynthEngineId;
   sourceId: string;
+  /** Ableton-ish strip title (auto from category unless overridden). */
   label: string;
+  /** Theme category — drives accent color + grouping. */
+  category: TrackCategory;
   midiChannel: number;
   acceptGmAny?: boolean;
   preset?: string;
@@ -58,6 +59,7 @@ export interface SessionTrackDef {
   sendBLevel: number;
   /** Per-scene clip ids (null = empty slot). */
   slots: (string | null)[];
+  /** Category accent hex from the active category theme. */
   color: string;
 }
 
@@ -76,12 +78,29 @@ function defaultSlots(engineId: SynthEngineId): (string | null)[] {
   return slots;
 }
 
+function paintTrack(
+  partial: Omit<SessionTrackDef, 'category' | 'color' | 'label'> & {
+    label?: string;
+    index: number;
+    nameStem?: string;
+  },
+): SessionTrackDef {
+  const { index, nameStem, label, ...rest } = partial;
+  return {
+    ...rest,
+    category: categoryForEngine(partial.engineId),
+    color: colorForEngine(partial.engineId),
+    label: label ?? autoTrackLabel(index, partial.engineId, nameStem),
+  };
+}
+
 export function seedTracks(): SessionTrackDef[] {
   return [
-    {
+    paintTrack({
+      index: 1,
+      nameStem: 'Drums',
       engineId: 'drum-machine',
       sourceId: 'source:drum-machine',
-      label: '1 Drums',
       midiChannel: DRUM_MIDI_CH,
       acceptGmAny: true,
       params: {
@@ -100,12 +119,12 @@ export function seedTracks(): SessionTrackDef[] {
       sendALevel: 0.25,
       sendBLevel: 0.05,
       slots: ['kit-groove', 'kit-four', null, null, null, null, null, null],
-      color: TRACK_COLORS[0]!,
-    },
-    {
+    }),
+    paintTrack({
+      index: 2,
+      nameStem: 'Bass',
       engineId: 'bassline',
       sourceId: 'source:bassline',
-      label: '2 Bass',
       midiChannel: 0,
       preset: 'acid',
       insert: 'tape-delay',
@@ -115,12 +134,12 @@ export function seedTracks(): SessionTrackDef[] {
       sendALevel: 0.22,
       sendBLevel: 0,
       slots: ['bass-acid', 'bass-pulse', null, null, null, null, null, null],
-      color: TRACK_COLORS[1]!,
-    },
-    {
+    }),
+    paintTrack({
+      index: 3,
+      nameStem: 'Pad',
       engineId: 'wavetable-synth',
       sourceId: 'source:wavetable-synth',
-      label: '3 Wave',
       midiChannel: 1,
       preset: 'Thin Pulse Pad',
       insert: 'analog-filter',
@@ -130,12 +149,12 @@ export function seedTracks(): SessionTrackDef[] {
       sendALevel: 0.18,
       sendBLevel: 0.1,
       slots: ['pad-pulse', 'pad-wide', null, null, null, null, null, null],
-      color: TRACK_COLORS[2]!,
-    },
-    {
+    }),
+    paintTrack({
+      index: 4,
+      nameStem: 'Pad',
       engineId: 'additive-synth',
       sourceId: 'source:additive-synth',
-      label: '4 Add',
       midiChannel: 2,
       preset: 'Glass Pad',
       insert: 'filter',
@@ -145,12 +164,12 @@ export function seedTracks(): SessionTrackDef[] {
       sendALevel: 0.2,
       sendBLevel: 0,
       slots: ['glass-hits', 'pluck-arp', null, null, null, null, null, null],
-      color: TRACK_COLORS[3]!,
-    },
-    {
+    }),
+    paintTrack({
+      index: 5,
+      nameStem: 'Vox',
       engineId: 'formant-synth',
       sourceId: 'source:formant-synth',
-      label: '5 Vox',
       midiChannel: 3,
       preset: 'choir_pad_aah',
       insert: 'drive-filter',
@@ -160,8 +179,7 @@ export function seedTracks(): SessionTrackDef[] {
       sendALevel: 0.28,
       sendBLevel: 0.08,
       slots: ['choir-swell', null, null, null, null, null, null, null],
-      color: TRACK_COLORS[4]!,
-    },
+    }),
   ];
 }
 
@@ -179,11 +197,10 @@ export function makeRandomTrack(): SessionTrackDef {
     melodicCh = (melodicCh + 1) % 16;
   }
   const n = seq + 1;
-  const short = engineId.replace(/-synth$/, '').replace('drum-machine', 'drums');
-  return {
+  return paintTrack({
+    index: n,
     engineId,
     sourceId: nextSourceId(engineId),
-    label: `${n} ${short}`,
     midiChannel,
     acceptGmAny: isDrum,
     audioTo: isDrum ? 'bus:drums' : 'bus:music',
@@ -192,10 +209,14 @@ export function makeRandomTrack(): SessionTrackDef {
     sendALevel: 0.2,
     sendBLevel: 0,
     slots: defaultSlots(engineId),
-    color: TRACK_COLORS[n % TRACK_COLORS.length]!,
-  };
+  });
 }
 
 export function makeRandomTracks(count: number): SessionTrackDef[] {
   return Array.from({ length: count }, () => makeRandomTrack());
+}
+
+/** Group session tracks by theme category (does not reorder the live grid by itself). */
+export function groupSessionTracks(tracks: readonly SessionTrackDef[]) {
+  return groupByCategory(tracks);
 }

@@ -34,8 +34,17 @@ describe('session graph schema + real sends/buses', () => {
       expect(t.audioTo.startsWith('bus:')).toBe(true);
       expect(t.sendA.startsWith('return:')).toBe(true);
       expect(t.sendB.startsWith('return:')).toBe(true);
-      expect(clipById(t.slots.find((s) => s)!) ).toBeTruthy();
+      expect(clipById(t.slots.find((s) => s)!)).toBeTruthy();
     }
+  });
+
+  test('seed tracks carry category accent + auto labels', () => {
+    const tracks = seedTracks();
+    expect(tracks.map((t) => t.category)).toEqual(['drums', 'bass', 'pad', 'pad', 'vocal']);
+    expect(tracks[0]!.label).toBe('1 Drums');
+    expect(tracks[1]!.label).toBe('2 Bass');
+    expect(tracks[0]!.color).toMatch(/^#[0-9a-fA-F]{6}$/);
+    expect(tracks[1]!.color).not.toBe(tracks[0]!.color);
   });
 
   test('add / clear / Audio To / send retarget', () => {
