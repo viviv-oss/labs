@@ -1,19 +1,26 @@
 {
   "name": "ozo-1.0-engines",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p tsconfig.engines.json --noEmit",
     "typecheck:demo": "tsc -p demo-shell/tsconfig.json --noEmit",
-    "demo": "vite --config demo-shell/vite.config.ts"
+    "demo": "vite --config demo-shell/vite.config.ts",
+    "demo:build": "vite build --config demo-shell/vite.config.ts",
+    "tauri": "tauri --config demo-shell/src-tauri/tauri.conf.json",
+    "tauri:dev": "tauri dev --config demo-shell/src-tauri/tauri.conf.json",
+    "tauri:build": "tauri build --config demo-shell/src-tauri/tauri.conf.json"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2",
     "maia-ui": "link:../../../maia-ui",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "theory": "link:../../../theory"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "typescript": "^5.9.0",

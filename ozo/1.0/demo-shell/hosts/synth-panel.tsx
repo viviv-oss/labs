@@ -93,7 +93,7 @@ export function SynthPanel({
     });
     sinkRef.current = sink;
     nextPipe.registerSource(sink);
-    nextPipe.startAudioDrain(audio);
+    nextPipe.startAudioDrain(audio, 1024); // demo default; Session transport owns live buffer UI
 
     let stopIngress = () => {};
     void attachWebMidiIngress(nextPipe, {

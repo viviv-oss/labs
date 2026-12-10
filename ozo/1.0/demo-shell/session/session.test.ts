@@ -2,10 +2,25 @@ import { describe, expect, test } from 'bun:test';
 import { MidiPipe } from '../../midi/pipe/pipe';
 import { FakeContext, FakeParam } from '../../engines/synths/testing/fake-audio';
 import { BUILTIN_CLIPS, clipById, registerClip } from './clips';
-import { SESSION_SKELETON, SessionMixGraph } from './graph';
+import {
+  SESSION_SKELETON,
+  SessionMixGraph,
+  SOURCE_STRIP_BASE_LEVEL,
+  sourceHeadroomGain,
+} from './graph';
 import { SessionLauncher } from './launcher';
 import { midiBytesToClip } from './midi-parse';
-import { makeRandomTracks, seedTracks, SCENE_COUNT } from './tracks';
+import {
+  MAX_CONCURRENT_PLAYING,
+  SCENE_COUNT,
+  SONG_SCENE_COUNT,
+  SONG_TRACK_COUNT,
+  makeRandomTracks,
+  makeScatteredSongTracks,
+  maxConcurrentFromSlots,
+  sceneFillCounts,
+  seedTracks,
+} from './tracks';
 
 function patchDelay(fake: FakeContext): void {
   (fake as unknown as { createDelay: (max?: number) => unknown }).createDelay = () => ({
@@ -72,6 +87,37 @@ describe('session graph schema + real sends/buses', () => {
     expect(new Set(batch.map((t) => t.sourceId)).size).toBe(10);
   });
 
+  test('makeScatteredSongTracks(20×5) uneven fills ≤15 with some empty strips', () => {
+    const batch = makeScatteredSongTracks(
+      SONG_TRACK_COUNT,
+      SONG_SCENE_COUNT,
+      MAX_CONCURRENT_PLAYING,
+    );
+    expect(batch.length).toBe(20);
+    expect(new Set(batch.map((t) => t.sourceId)).size).toBe(20);
+
+    const songFills = sceneFillCounts(batch, SONG_SCENE_COUNT);
+    expect(songFills).toEqual([14, 5, 11, 2, 9]);
+    expect(songFills.every((n) => n <= MAX_CONCURRENT_PLAYING)).toBe(true);
+    expect(maxConcurrentFromSlots(batch, SONG_SCENE_COUNT)).toBe(14);
+
+    // Trailing session scenes 5…7 stay empty
+    const allFills = sceneFillCounts(batch, SCENE_COUNT);
+    expect(allFills.slice(5)).toEqual([0, 0, 0]);
+
+    // Uneven: some strips have clips, some have none; not every strip has the same count
+    const perTrack = batch.map((t) => t.slots.slice(0, SONG_SCENE_COUNT).filter((c) => c).length);
+    expect(perTrack.some((n) => n === 0)).toBe(true);
+    expect(perTrack.some((n) => n > 0)).toBe(true);
+    expect(new Set(perTrack).size).toBeGreaterThan(2);
+
+    for (const t of batch) {
+      for (const id of t.slots) {
+        if (id) expect(clipById(id)).toBeTruthy();
+      }
+    }
+  });
+
   test('launcher multi scene/track goes through MIDI pipe (no sink.noteOn)', () => {
     const tracks = seedTracks().slice(0, 3);
     const pipe = new MidiPipe(2048);
@@ -121,6 +167,179 @@ describe('session graph schema + real sends/buses', () => {
     graph.setSourceSendTarget('source:a', 'A', 'bus:drums'); // open acceptor
     expect(graph.routingSnapshot().sources[0]!.sendA).toBe('bus:drums');
     graph.dispose();
+  });
+
+  test('master bus limiter sits before destination', () => {
+    const fake = new FakeContext();
+    patchDelay(fake);
+    const graph = new SessionMixGraph(fake as unknown as AudioContext);
+    const { fader, limiter, out } = graph.master;
+    expect(out).toBe(limiter);
+    expect(limiter.threshold.value).toBe(-6);
+    expect(limiter.ratio.value).toBe(16);
+    expect(limiter.attack.value).toBe(0.002);
+    expect((fader as unknown as { connected: unknown[] }).connected).toContain(limiter);
+    expect((limiter as unknown as { connected: unknown[] }).connected).toContain(fake.destination);
+    expect((fader as unknown as { connected: unknown[] }).connected).not.toContain(fake.destination);
+    graph.dispose();
+  });
+
+  test('ensureMasterOut re-asserts limiter → destination after disconnect', () => {
+    const fake = new FakeContext();
+    patchDelay(fake);
+    const graph = new SessionMixGraph(fake as unknown as AudioContext);
+    const lim = graph.master.limiter as unknown as {
+      connected: unknown[];
+      disconnect: () => void;
+    };
+    lim.disconnect();
+    expect(lim.connected).not.toContain(fake.destination);
+    graph.ensureMasterOut();
+    expect(lim.connected).toContain(fake.destination);
+    graph.dispose();
+  });
+
+  test('source headroom scales faders with strip count', () => {
+    expect(sourceHeadroomGain(1)).toBe(1);
+    expect(sourceHeadroomGain(4)).toBe(1);
+    expect(sourceHeadroomGain(16)).toBeCloseTo(0.5, 5);
+
+    const fake = new FakeContext();
+    patchDelay(fake);
+    const graph = new SessionMixGraph(fake as unknown as AudioContext);
+    for (let i = 0; i < 16; i++) {
+      graph.addSource(`source:h${i}`, 'bus:music');
+    }
+    const g = sourceHeadroomGain(16);
+    for (const s of graph.sources.values()) {
+      expect(s.level).toBe(SOURCE_STRIP_BASE_LEVEL);
+      const last = s.fader.gain.events.at(-1);
+      expect(last?.[0]).toBe('target');
+      expect(last?.[1]).toBeCloseTo(SOURCE_STRIP_BASE_LEVEL * g, 5);
+    }
+    graph.dispose();
+  });
+
+  test('launchSceneExclusive + playSong never exceed scatter concurrent cap', () => {
+    const tracks = makeScatteredSongTracks(20, 5, 15);
+    const pipe = new MidiPipe(8192);
+    for (const t of tracks) {
+      pipe.registerSource({
+        sourceId: t.sourceId,
+        midiChannels: [t.midiChannel],
+        noteOn() {},
+        noteOff() {},
+        clipTrigger() {},
+      });
+    }
+    const launcher = new SessionLauncher(pipe, () => tracks);
+    const fills = sceneFillCounts(tracks, SONG_SCENE_COUNT);
+    for (let scene = 0; scene < SONG_SCENE_COUNT; scene++) {
+      launcher.launchSceneExclusive(scene);
+      expect(launcher.playingCount()).toBeLessThanOrEqual(15);
+      expect(launcher.playingCount()).toBe(fills[scene]!);
+    }
+    launcher.stopAll();
+    expect(launcher.playingCount()).toBe(0);
+
+    // playSong always starts at scene 0 and walks all 5 sequentially
+    launcher.playSong({ barsPerScene: 1, sceneCount: 5 });
+    expect(launcher.state.songPlaying).toBe(true);
+    expect(launcher.state.songScene).toBe(0);
+    expect(launcher.playingCount()).toBe(14);
+    expect(launcher.playingCount()).toBeLessThanOrEqual(15);
+    launcher.stopAll();
+    expect(launcher.state.songPlaying).toBe(false);
+  });
+
+  test('master limiter stays wired to destination (meter is pre-limiter tap)', () => {
+    const fake = new FakeContext();
+    patchDelay(fake);
+    const graph = new SessionMixGraph(fake as unknown as AudioContext);
+    expect((graph.master.limiter as unknown as { connected: unknown[] }).connected).toContain(
+      fake.destination,
+    );
+    // Meter taps fader — bouncing meters ≠ proof of post-limiter audible path,
+    // but constructor must keep limiter → destination.
+    expect((graph.master.fader as unknown as { connected: unknown[] }).connected).toContain(
+      graph.master.limiter,
+    );
+    graph.dispose();
+  });
+
+  test('stopTrack uses onStopSource instead of channel-wide noteOff flood', () => {
+    const pipe = new MidiPipe(4096);
+    const tracks = seedTracks().slice(0, 2);
+    const launcher = new SessionLauncher(pipe, () => tracks);
+    const stopped: string[] = [];
+    launcher.onStopSource = (id) => stopped.push(id);
+    launcher.launchClip(tracks[0]!.sourceId, 0);
+    // launchClip stopTrack's any prior clip first — clear that bookkeeping.
+    stopped.length = 0;
+    pipe.pump();
+    const before = pipe.stats().pushed;
+    launcher.stopTrack(tracks[0]!.sourceId);
+    const added = pipe.stats().pushed - before;
+    // clipTrigger off only — not 128 noteOffs
+    expect(added).toBeLessThan(8);
+    expect(stopped).toEqual([tracks[0]!.sourceId]);
+  });
+
+  test('random tracks do not all share drum MIDI ch 9', () => {
+    const batch = makeRandomTracks(30);
+    const drums = batch.filter((t) => t.engineId === 'drum-machine');
+    expect(drums.every((t) => t.acceptGmAny === false)).toBe(true);
+    // Within one batch, kits must not collapse onto a single channel (old DRUM_MIDI_CH pile-up).
+    if (drums.length >= 2) {
+      expect(new Set(drums.map((t) => t.midiChannel)).size).toBeGreaterThan(1);
+    }
+    // Every strip gets its own route key — no wrap back onto 0..15 aliases.
+    expect(new Set(batch.map((t) => t.midiChannel)).size).toBe(batch.length);
+  });
+
+  test('scattered 20 strips keep unique MIDI route keys (no 17/19 channel orphan)', () => {
+    const batch = makeScatteredSongTracks(20, 5, 15);
+    const channels = batch.map((t) => t.midiChannel);
+    expect(new Set(channels).size).toBe(20);
+    // Scene 3 is only strips 16 + 18 (UI labels 17 + 19). Their route keys must not
+    // collide with earlier strips — that was the stuck-additive-after-stop bug.
+    expect(batch[16]!.midiChannel).not.toBe(batch[0]!.midiChannel);
+    expect(batch[18]!.midiChannel).not.toBe(batch[2]!.midiChannel);
+    for (const ti of [16, 18]) {
+      const ch = batch[ti]!.midiChannel;
+      const listeners = batch.filter((t) => t.midiChannel === ch);
+      expect(listeners.map((t) => t.sourceId)).toEqual([batch[ti]!.sourceId]);
+    }
+  });
+
+  test('shared MIDI channel orphans noteOns onto channel-mate (documents the bug class)', () => {
+    const pipe = new MidiPipe(4096);
+    const hits: string[] = [];
+    const live = new Map<string, Set<number>>();
+    const mkSink = (sourceId: string, ch: number) => {
+      live.set(sourceId, new Set());
+      pipe.registerSource({
+        sourceId,
+        midiChannels: [ch],
+        noteOn(note: number) {
+          hits.push(`${sourceId}:on:${note}`);
+          live.get(sourceId)!.add(note);
+        },
+        noteOff(note: number) {
+          live.get(sourceId)!.delete(note);
+        },
+      });
+    };
+    // Same wrap that melodicCh % 16 caused for strips 0 and 16.
+    mkSink('source:early', 4);
+    mkSink('source:late', 4);
+    pipe.injectNoteOn(4, 60, 100);
+    pipe.pump();
+    expect(hits).toEqual(['source:early:on:60', 'source:late:on:60']);
+    // Source-local allOff on the launcher strip only — mate stays live (orphan).
+    live.get('source:late')!.clear();
+    expect([...live.get('source:early')!]).toEqual([60]);
+    expect([...live.get('source:late')!]).toEqual([]);
   });
 });
 
