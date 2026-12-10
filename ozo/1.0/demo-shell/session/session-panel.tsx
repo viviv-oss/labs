@@ -16,6 +16,7 @@ import {
   type MidiPackFile,
   type MidiPacksResponse,
 } from './midi-packs';
+import { SessionPerfOverlay } from './perf-overlay';
 import { PianoRoll } from './piano-roll';
 import { createLiveSession, type LiveSession } from './session';
 import { SCENE_COUNT, type SessionTrackDef } from './tracks';
@@ -157,6 +158,7 @@ export function SessionPanel() {
 
   return (
     <section className="sv-root">
+      <SessionPerfOverlay session={session} />
       <header className="sv-top">
         <div className="sv-top-left">
           <strong>Session</strong>

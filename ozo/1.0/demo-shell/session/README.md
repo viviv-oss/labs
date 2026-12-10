@@ -33,6 +33,7 @@ See `architecture/pipeline.md`. Product channel/group/aux → source/bus/return.
 - Packs browser → `ozo/1.0/midi/clip-library` (+ drop folder)
 - Piano roll for selected MIDI clip
 - Bottom FX insert chain
+- **Perf overlay** (demo-only): draggable nerd HUD — track count, MIDI ring drops, callback/audio load, master peak; **export** downloads a timestamped JSON sample log for ~16-track soaks
 
 Skip: Favorites, tags, OTT clones, full Ableton browser categories, polish chrome.
 
