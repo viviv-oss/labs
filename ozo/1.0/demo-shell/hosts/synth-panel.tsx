@@ -17,6 +17,7 @@ import { DRUM_MIDI_CH, MELODIC_MIDI_CH, MidiPipe } from '../temp/midi-pipe/pipe'
 import { makeSynthMidiSink, type SynthMidiSink } from '../temp/midi-pipe/sink-synth';
 import type { SceneApply } from '../temp/scenes/apply';
 import { PresetsPanel } from '../temp/presets/presets-panel';
+import type { SimplerSynth } from '../../engines/synths/simpler/engine';
 import { makeEffectInsert, type LiveInsert } from './effect-insert';
 import { InsertParams } from './insert-params';
 import { MidiSurface } from './midi-surface';
@@ -49,7 +50,11 @@ export function SynthPanel({
   sceneApply?: SceneApply | null;
 }) {
   const isDrum = engineId === 'drum-machine';
+  const isSimpler = engineId === 'simpler';
   const [phase, setPhase] = useState<AudioPhase>('loading');
+  const [sampleLabel, setSampleLabel] = useState(
+    isSimpler ? (engine as SimplerSynth).loadedSampleName : '',
+  );
   const [ctx, setCtx] = useState<AudioContext | null>(null);
   const [values, setValues] = useState<Record<string, number>>(() =>
     Object.fromEntries(engine.params.map((p) => [p.id, engine.getParam(p.id)])),
@@ -339,6 +344,27 @@ export function SynthPanel({
           ))}
         </select>
       </label>
+
+      {isSimpler && (
+        <label className="preset">
+          Sample ({sampleLabel || 'builtin'})
+          <input
+            type="file"
+            accept="audio/*,.wav,.mp3,.ogg,.flac,.aif,.aiff"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              const audio = engine.context;
+              if (!file || !audio) return;
+              void (async () => {
+                const ab = await file.arrayBuffer();
+                const buf = await audio.decodeAudioData(ab.slice(0));
+                (engine as SimplerSynth).loadSample(buf, file.name);
+                setSampleLabel(file.name);
+              })();
+            }}
+          />
+        </label>
+      )}
 
       {isDrum && pipe ? (
         <DrumPadInjectors pipe={pipe} />

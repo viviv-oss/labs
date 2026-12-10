@@ -41,7 +41,7 @@ See `architecture/pipeline.md`. Product channel/group/aux → source/bus/return.
 - Bottom FX insert chain
 - **Perf overlay** (demo-only): buffer/SP/base/out latency ms, MIDI drops, audio load, master peak, limiter reduction; **export** JSON for soaks
 
-Skip: Favorites, tags, OTT clones, full Ableton browser categories, polish chrome.
+Core instruments include **simpler** as a **source** instrument (sample one-shot/loop). Core effects include **ott** as an **audio insert** on the source chain (3-band up/down) — not a track type. Skip: Favorites, tags, full Ableton browser categories, polish chrome.
 
 ## MIDI library
 

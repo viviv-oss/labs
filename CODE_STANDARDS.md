@@ -17,7 +17,7 @@ Ozo 1.0 **folder layout** (category roots, engines vs modules, freeze): [`ozo/1.
 
 **No mix.** Do not use PascalCase or camelCase filenames. Component file `tracker-page.tsx` may export `TrackerPage`.
 
-**Descriptive folder names (binding).** Name the folder for what the code is. Kebab-case. **Do not use product nicknames as folder names** (`pipip`, `tumut`, `tabat`, `humuh`, `vox`, `vovov`, `rezer`, `dilid`). Labs engines: `chip-tracker`, `drum-machine`, `wavetable-synth`, `additive-synth`, `formant-synth`, `fm-vocal`, `fm-synth`, `three-osc`, `physical-synth`, `pad-synth`, `lead-synth`, `tape-delay`, `analog-filter`, `stretch`, `bassline`. Same rule in [`ozo/1.0/CONVENTIONS.md`](ozo/1.0/CONVENTIONS.md).
+**Descriptive folder names (binding).** Name the folder for what the code is. Kebab-case. **Do not use product nicknames as folder names** (`pipip`, `tumut`, `tabat`, `humuh`, `vox`, `vovov`, `rezer`, `dilid`). Labs engines: `chip-tracker`, `drum-machine`, `wavetable-synth`, `additive-synth`, `formant-synth`, `fm-vocal`, `fm-synth`, `three-osc`, `physical-synth`, `pad-synth`, `lead-synth`, `tape-delay`, `analog-filter`, `stretch`, `bassline`, `simpler`, `ott`. Same rule in [`ozo/1.0/CONVENTIONS.md`](ozo/1.0/CONVENTIONS.md).
 
 **Ports:** copy product names as-is into file contents; **flag** casing violations; **do not rename** files unless the task says so. New folders still follow the descriptive-name rule above.
 

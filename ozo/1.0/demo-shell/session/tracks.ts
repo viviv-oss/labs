@@ -19,6 +19,12 @@ import { randomClipId } from './clips';
 export type SynthEngineId =
   | 'drum-machine'
   | 'bassline'
+  | 'simpler'
+  | 'pad-synth'
+  | 'lead-synth'
+  | 'three-osc'
+  | 'fm-synth'
+  | 'physical-synth'
   | 'wavetable-synth'
   | 'additive-synth'
   | 'formant-synth';
@@ -26,6 +32,12 @@ export type SynthEngineId =
 export const SESSION_ENGINES: readonly SynthEngineId[] = [
   'drum-machine',
   'bassline',
+  'simpler',
+  'pad-synth',
+  'lead-synth',
+  'three-osc',
+  'fm-synth',
+  'physical-synth',
   'wavetable-synth',
   'additive-synth',
   'formant-synth',
@@ -210,8 +222,7 @@ export function seedTracks(): SessionTrackDef[] {
  */
 let melodicCh = 4;
 
-export function makeRandomTrack(): SessionTrackDef {
-  const engineId = SESSION_ENGINES[Math.floor(Math.random() * SESSION_ENGINES.length)]!;
+export function makeTrack(engineId: SynthEngineId): SessionTrackDef {
   const isDrum = engineId === 'drum-machine';
   // Unique route key per strip — never reuse a channel while another strip still listens.
   const midiChannel = melodicCh;
@@ -230,6 +241,11 @@ export function makeRandomTrack(): SessionTrackDef {
     sendBLevel: 0,
     slots: defaultSlots(engineId),
   });
+}
+
+export function makeRandomTrack(): SessionTrackDef {
+  const engineId = SESSION_ENGINES[Math.floor(Math.random() * SESSION_ENGINES.length)]!;
+  return makeTrack(engineId);
 }
 
 export function makeRandomTracks(count: number): SessionTrackDef[] {

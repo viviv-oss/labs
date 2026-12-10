@@ -32,8 +32,10 @@ import {
   SONG_TRACK_COUNT,
   makeRandomTracks,
   makeScatteredSongTracks,
+  makeTrack,
   seedTracks,
   type SessionTrackDef,
+  type SynthEngineId,
 } from './tracks';
 
 type Hostable = SynthEngine & {
@@ -78,6 +80,8 @@ export interface LiveSession {
     count?: number,
     maxConcurrent?: number,
   ): Promise<SessionTrackDef[]>;
+  /** Add one strip for a chosen engine id (instruments browser). */
+  addTrack(engineId: SynthEngineId): Promise<SessionTrackDef>;
   clearAllTracks(): void;
   setAudioTo(sourceId: string, bus: BusId): void;
   setSendTarget(sourceId: string, which: 'A' | 'B', target: SendAcceptorId): void;
@@ -346,6 +350,12 @@ export async function createLiveSession(opts?: CreateLiveSessionOpts): Promise<L
       }
       graph.ensureMasterOut();
       return defs;
+    },
+    async addTrack(engineId) {
+      const def = makeTrack(engineId);
+      tracks.push(def);
+      sources.push(await bootTrack(ctx, graph, pipe, def, bufferSize));
+      return def;
     },
     clearAllTracks() {
       launcher.stopAll();
