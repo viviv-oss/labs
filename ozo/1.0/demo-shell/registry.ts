@@ -31,6 +31,11 @@ export interface InsertChoice {
 
 export const ENGINES: readonly EngineEntry[] = [
   { id: 'bassline', label: 'bassline', kind: 'synth', blurb: 'Saw/square resonant bassline (SynthEngine)' },
+  { id: 'pad-synth', label: 'pad-synth', kind: 'synth', blurb: 'Dual-osc pad (SynthEngine)' },
+  { id: 'lead-synth', label: 'lead-synth', kind: 'synth', blurb: 'Dual-osc lead (SynthEngine)' },
+  { id: 'three-osc', label: 'three-osc', kind: 'synth', blurb: 'Classic 3-osc subtractive (SynthEngine)' },
+  { id: 'fm-synth', label: 'fm-synth', kind: 'synth', blurb: '4-op FM (SynthEngine)' },
+  { id: 'physical-synth', label: 'physical-synth', kind: 'synth', blurb: 'Physical model: string / modal / bow (SynthEngine)' },
   { id: 'chip-tracker', label: 'chip-tracker', kind: 'chip', blurb: 'Chip tracker player (Song → ChipPlayer)' },
   { id: 'drum-machine', label: 'drum-machine', kind: 'synth', blurb: 'Drum machine (SynthEngine + pads)' },
   { id: 'wavetable-synth', label: 'wavetable-synth', kind: 'synth', blurb: 'Wavetable (SynthEngine)' },
@@ -63,6 +68,26 @@ export async function createSynth(id: string): Promise<SynthEngine> {
     case 'bassline': {
       const { BasslineSynth } = await import('../engines/synths/bassline/engine');
       return new BasslineSynth();
+    }
+    case 'pad-synth': {
+      const { PadSynth } = await import('../engines/synths/pad-synth/engine');
+      return new PadSynth();
+    }
+    case 'lead-synth': {
+      const { LeadSynth } = await import('../engines/synths/lead-synth/engine');
+      return new LeadSynth();
+    }
+    case 'three-osc': {
+      const { ThreeOscSynth } = await import('../engines/synths/three-osc/engine');
+      return new ThreeOscSynth();
+    }
+    case 'fm-synth': {
+      const { FmSynth } = await import('../engines/synths/fm-synth/engine');
+      return new FmSynth();
+    }
+    case 'physical-synth': {
+      const { PhysicalSynth } = await import('../engines/synths/physical-synth/engine');
+      return new PhysicalSynth();
     }
     case 'wavetable-synth': {
       const { WavetableSynth } = await import('../engines/synths/wavetable-synth/engine');
