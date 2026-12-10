@@ -1,0 +1,20 @@
+{
+  "schema": "ozo.demo-shell.preset/1",
+  "mark": "TEMP/exportable",
+  "id": "seed-kit-punch",
+  "name": "Kit punch (TEMP scene)",
+  "engineId": "drum-machine",
+  "createdAt": "2026-12-09T22:00:00.000-05:00",
+  "source": "scene-seed",
+  "sceneId": "kit-punch",
+  "params": {
+    "mix.model": 2,
+    "kick.punch": 0.9,
+    "kick.click": 0.55,
+    "kick.decay": 0.42,
+    "snare.snap": 0.75,
+    "snare.decay": 0.22,
+    "mix.drive": 0.25
+  },
+  "notes": "Seeded from TEMP scene kit-punch. drum-machine boom model, punchy kick/snare"
+}

@@ -1,27 +1,41 @@
 import { useEffect, useRef, useState } from 'react';
 import type { EffectDef } from '../../engines/effects/core';
+import type { SceneApply } from '../temp/scenes/apply';
 import { makeProbe, startEffectBridge, type EffectBridge } from './effect-bridge';
 
-export function EffectPanel({ def, title }: { def: EffectDef; title: string }) {
+export function EffectPanel({
+  def,
+  title,
+  sceneApply = null,
+}: {
+  def: EffectDef;
+  title: string;
+  /** TEMP scenes: seed params before / after the probe graph starts. */
+  sceneApply?: SceneApply | null;
+}) {
   const bridge = useRef<EffectBridge | null>(null);
   const [on, setOn] = useState(false);
-  const [values, setValues] = useState<Record<string, number>>(() =>
-    Object.fromEntries(def.params.map((p) => [p.id, p.default])),
-  );
+  const [values, setValues] = useState<Record<string, number>>(() => {
+    const base = Object.fromEntries(def.params.map((p) => [p.id, p.default]));
+    return sceneApply?.params ? { ...base, ...sceneApply.params } : base;
+  });
 
   useEffect(() => {
-    start();
+    const base = Object.fromEntries(def.params.map((p) => [p.id, p.default]));
+    const next = sceneApply?.params ? { ...base, ...sceneApply.params } : base;
+    setValues(next);
+    start(next);
     return () => bridge.current?.stop();
-    // Mount starts the probe graph; start is stable for this def.
+    // Remount when def or TEMP scene token changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [def]);
+  }, [def, sceneApply?.token]);
 
-  const start = () => {
+  const start = (seed: Record<string, number> = values) => {
     bridge.current?.stop();
     const ctx = new AudioContext({ latencyHint: 'interactive' });
     const dsp = def.create(ctx.sampleRate);
     dsp.snap?.();
-    for (const [id, v] of Object.entries(values)) dsp.setParam(id, v);
+    for (const [id, v] of Object.entries(seed)) dsp.setParam(id, v);
     const probe = makeProbe(ctx, 165);
     bridge.current = startEffectBridge(ctx, dsp, probe);
     setOn(true);

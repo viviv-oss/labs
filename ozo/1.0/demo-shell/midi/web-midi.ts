@@ -1,6 +1,7 @@
 /**
- * DEMO-SHELL ONLY. Web MIDI → notes + generic CC→param map + learn.
- * Do not ship into product. No controller brand hardcoding.
+ * DEMO-SHELL ONLY. Legacy direct Web MIDI → engine fanout.
+ * Prefer TEMP `temp/midi-pipe/` (ingress → ring → channel→source) for synth hosts.
+ * Kept for reference / non-pipe callers. Do not ship into product.
  */
 import { fit, fromUnit, type SynthEngine } from '../../engines/synths/engine/types';
 import {

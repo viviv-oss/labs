@@ -3,15 +3,25 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { harnessStressApi } from './vite-harness-api';
+import { midiPacksApi } from './vite-midi-packs-api';
+import { demoPresetsApi } from './vite-presets-api';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const ozo10 = path.resolve(root, '..');
 const engines = path.resolve(ozo10, 'engines');
 const harness = path.resolve(ozo10, 'harness');
+const presetsDir = path.resolve(root, 'temp/presets');
+const midiRoot = path.resolve(ozo10, 'midi');
+const midiDrop = path.resolve(root, 'session/midi-packs-drop');
 
 export default defineConfig({
   root,
-  plugins: [react(), harnessStressApi(harness)],
+  plugins: [
+    react(),
+    harnessStressApi(harness),
+    demoPresetsApi(presetsDir),
+    midiPacksApi({ midiRoot, dropDir: midiDrop }),
+  ],
   server: {
     port: 5190,
     strictPort: false,

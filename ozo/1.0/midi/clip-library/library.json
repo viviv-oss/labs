@@ -1,0 +1,722 @@
+{
+ "about": "Durable MIDI clip library for Ozo 1.0 labs + future theory engine. Organized by key.",
+ "bpm": 140,
+ "runs_on": "script",
+ "layout": "keys/<key-slug>/<nn-progression>/",
+ "entries": [
+  {
+   "n": 1,
+   "key": "B harmonic minor",
+   "key_label": "Bm harm",
+   "progression": "dark-cadence",
+   "name": "Dark cadence (i VI iv V)",
+   "romans": [
+    "i",
+    "bVI",
+    "iv",
+    "V"
+   ],
+   "chords": [
+    "Bm",
+    "G",
+    "Em",
+    "F#"
+   ],
+   "mood": "dark",
+   "tags": [
+    "halftime",
+    "heavy",
+    "menacing"
+   ],
+   "section": "Drop",
+   "feel": "Home key. Bm sinks to G, drops to Em, then the raised F# major (with its A#) pulls hard back home. The classic halftime menace.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 11,
+   "scale": "harmonic-minor",
+   "key_slug": "bm-harm",
+   "folder": "keys/bm-harm/01-dark-cadence",
+   "files": {
+    "chords block": "keys/bm-harm/01-dark-cadence/chords-block.mid",
+    "chords stabs": "keys/bm-harm/01-dark-cadence/chords-stabs.mid",
+    "bass halftime": "keys/bm-harm/01-dark-cadence/bass-halftime.mid",
+    "bass rolling": "keys/bm-harm/01-dark-cadence/bass-rolling.mid",
+    "melody sparse": "keys/bm-harm/01-dark-cadence/melody-sparse.mid",
+    "melody busy": "keys/bm-harm/01-dark-cadence/melody-busy.mid",
+    "arp": "keys/bm-harm/01-dark-cadence/arp.mid"
+   }
+  },
+  {
+   "n": 2,
+   "key": "B harmonic minor",
+   "key_label": "Bm harm",
+   "progression": "harmonic-v",
+   "name": "Harmonic minor turn (i iv V i)",
+   "romans": [
+    "i",
+    "iv",
+    "V7",
+    "i"
+   ],
+   "chords": [
+    "Bm",
+    "Em",
+    "F#7",
+    "Bm"
+   ],
+   "mood": "dark",
+   "tags": [
+    "halftime",
+    "exotic",
+    "dramatic"
+   ],
+   "section": "Half time",
+   "feel": "Bm to Em to F#7 and back: short and exotic, the A# in the F#7 gives it the Eastern bite. Good under a slow, heavy drop.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 11,
+   "scale": "harmonic-minor",
+   "key_slug": "bm-harm",
+   "folder": "keys/bm-harm/02-harmonic-v",
+   "files": {
+    "chords block": "keys/bm-harm/02-harmonic-v/chords-block.mid",
+    "chords stabs": "keys/bm-harm/02-harmonic-v/chords-stabs.mid",
+    "bass halftime": "keys/bm-harm/02-harmonic-v/bass-halftime.mid",
+    "bass rolling": "keys/bm-harm/02-harmonic-v/bass-rolling.mid",
+    "melody sparse": "keys/bm-harm/02-harmonic-v/melody-sparse.mid",
+    "melody busy": "keys/bm-harm/02-harmonic-v/melody-busy.mid",
+    "arp": "keys/bm-harm/02-harmonic-v/arp.mid"
+   }
+  },
+  {
+   "n": 3,
+   "key": "B harmonic minor",
+   "key_label": "Bm harm",
+   "progression": "tension-dim",
+   "name": "Tension (i vii° i VI)",
+   "romans": [
+    "i",
+    "vii°",
+    "i",
+    "bVI"
+   ],
+   "chords": [
+    "Bm",
+    "A#dim",
+    "Bm",
+    "G"
+   ],
+   "mood": "tense",
+   "tags": [
+    "build",
+    "uneasy",
+    "horror"
+   ],
+   "section": "Build",
+   "feel": "Bm and A#dim trade places, then G opens it up. Uneasy and climbing: a build or a pre-drop.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 11,
+   "scale": "harmonic-minor",
+   "key_slug": "bm-harm",
+   "folder": "keys/bm-harm/03-tension-dim",
+   "files": {
+    "chords block": "keys/bm-harm/03-tension-dim/chords-block.mid",
+    "chords stabs": "keys/bm-harm/03-tension-dim/chords-stabs.mid",
+    "bass halftime": "keys/bm-harm/03-tension-dim/bass-halftime.mid",
+    "bass rolling": "keys/bm-harm/03-tension-dim/bass-rolling.mid",
+    "melody sparse": "keys/bm-harm/03-tension-dim/melody-sparse.mid",
+    "melody busy": "keys/bm-harm/03-tension-dim/melody-busy.mid",
+    "arp": "keys/bm-harm/03-tension-dim/arp.mid"
+   }
+  },
+  {
+   "n": 4,
+   "key": "B harmonic minor",
+   "key_label": "Bm harm",
+   "progression": "one-drone",
+   "name": "Drone (i)",
+   "romans": [
+    "i",
+    "i",
+    "i",
+    "i"
+   ],
+   "chords": [
+    "Bm",
+    "Bm",
+    "Bm",
+    "Bm"
+   ],
+   "mood": "hypnotic",
+   "tags": [
+    "drone",
+    "static",
+    "psybass"
+   ],
+   "section": "Half time",
+   "feel": "One chord, Bm, all the way. Nothing moves in the harmony, so the bass, the melody and the sound design carry it. A trip.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 11,
+   "scale": "harmonic-minor",
+   "key_slug": "bm-harm",
+   "folder": "keys/bm-harm/04-one-drone",
+   "files": {
+    "chords block": "keys/bm-harm/04-one-drone/chords-block.mid",
+    "chords stabs": "keys/bm-harm/04-one-drone/chords-stabs.mid",
+    "bass halftime": "keys/bm-harm/04-one-drone/bass-halftime.mid",
+    "bass rolling": "keys/bm-harm/04-one-drone/bass-rolling.mid",
+    "melody sparse": "keys/bm-harm/04-one-drone/melody-sparse.mid",
+    "melody busy": "keys/bm-harm/04-one-drone/melody-busy.mid",
+    "arp": "keys/bm-harm/04-one-drone/arp.mid"
+   }
+  },
+  {
+   "n": 5,
+   "key": "B minor",
+   "key_label": "Bm",
+   "progression": "minor-axis",
+   "name": "Minor axis (i VI III VII)",
+   "romans": [
+    "i",
+    "bVI",
+    "bIII",
+    "bVII"
+   ],
+   "chords": [
+    "Bm7",
+    "Gmaj7",
+    "Dmaj7",
+    "A7"
+   ],
+   "mood": "emotional",
+   "tags": [
+    "epic",
+    "melancholy",
+    "wide"
+   ],
+   "section": "Breakdown",
+   "feel": "Bm7, Gmaj7, Dmaj7, A7: the minor axis with sevenths. Big and bittersweet, the breakdown before the last drop.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 11,
+   "scale": "minor",
+   "key_slug": "bm",
+   "folder": "keys/bm/05-minor-axis",
+   "files": {
+    "chords block": "keys/bm/05-minor-axis/chords-block.mid",
+    "chords stabs": "keys/bm/05-minor-axis/chords-stabs.mid",
+    "bass halftime": "keys/bm/05-minor-axis/bass-halftime.mid",
+    "bass rolling": "keys/bm/05-minor-axis/bass-rolling.mid",
+    "melody sparse": "keys/bm/05-minor-axis/melody-sparse.mid",
+    "melody busy": "keys/bm/05-minor-axis/melody-busy.mid",
+    "arp": "keys/bm/05-minor-axis/arp.mid"
+   }
+  },
+  {
+   "n": 6,
+   "key": "B minor",
+   "key_label": "Bm",
+   "progression": "trap-minor",
+   "name": "Trap (i VI VII i)",
+   "romans": [
+    "i",
+    "bVI",
+    "bVII",
+    "i"
+   ],
+   "chords": [
+    "Bm",
+    "G",
+    "A",
+    "Bm"
+   ],
+   "mood": "dark",
+   "tags": [
+    "halftime",
+    "confident",
+    "heavy"
+   ],
+   "section": "Drop",
+   "feel": "Bm, G, A, Bm: dark but sure of itself. Plain enough to let a big bass sound take the lead.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 11,
+   "scale": "minor",
+   "key_slug": "bm",
+   "folder": "keys/bm/06-trap-minor",
+   "files": {
+    "chords block": "keys/bm/06-trap-minor/chords-block.mid",
+    "chords stabs": "keys/bm/06-trap-minor/chords-stabs.mid",
+    "bass halftime": "keys/bm/06-trap-minor/bass-halftime.mid",
+    "bass rolling": "keys/bm/06-trap-minor/bass-rolling.mid",
+    "melody sparse": "keys/bm/06-trap-minor/melody-sparse.mid",
+    "melody busy": "keys/bm/06-trap-minor/melody-busy.mid",
+    "arp": "keys/bm/06-trap-minor/arp.mid"
+   }
+  },
+  {
+   "n": 7,
+   "key": "F# phrygian",
+   "key_label": "F# phryg",
+   "progression": "phrygian-pulse",
+   "name": "Phrygian pulse (i bII)",
+   "romans": [
+    "i",
+    "bII",
+    "i",
+    "bII"
+   ],
+   "chords": [
+    "F#m",
+    "G",
+    "F#m",
+    "G"
+   ],
+   "mood": "hypnotic",
+   "tags": [
+    "psybass",
+    "menacing",
+    "alien"
+   ],
+   "section": "Half time",
+   "feel": "F#m to G and back: the half step up is the whole sound of phrygian. Hypnotic, alien, made for psybass rolls.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 6,
+   "scale": "phrygian",
+   "key_slug": "f-sharp-phryg",
+   "folder": "keys/f-sharp-phryg/07-phrygian-pulse",
+   "files": {
+    "chords block": "keys/f-sharp-phryg/07-phrygian-pulse/chords-block.mid",
+    "chords stabs": "keys/f-sharp-phryg/07-phrygian-pulse/chords-stabs.mid",
+    "bass halftime": "keys/f-sharp-phryg/07-phrygian-pulse/bass-halftime.mid",
+    "bass rolling": "keys/f-sharp-phryg/07-phrygian-pulse/bass-rolling.mid",
+    "melody sparse": "keys/f-sharp-phryg/07-phrygian-pulse/melody-sparse.mid",
+    "melody busy": "keys/f-sharp-phryg/07-phrygian-pulse/melody-busy.mid",
+    "arp": "keys/f-sharp-phryg/07-phrygian-pulse/arp.mid"
+   }
+  },
+  {
+   "n": 8,
+   "key": "F# phrygian",
+   "key_label": "F# phryg",
+   "progression": "phrygian-drop",
+   "name": "Phrygian drop (i bII bVII i)",
+   "romans": [
+    "i",
+    "bII",
+    "bvii",
+    "i"
+   ],
+   "chords": [
+    "F#m",
+    "G",
+    "Em",
+    "F#m"
+   ],
+   "mood": "dark",
+   "tags": [
+    "psybass",
+    "alien",
+    "menacing"
+   ],
+   "section": "Drop",
+   "feel": "F#m, G, Em, F#m: the half step up, then down through Em. Menacing and strange.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 6,
+   "scale": "phrygian",
+   "key_slug": "f-sharp-phryg",
+   "folder": "keys/f-sharp-phryg/08-phrygian-drop",
+   "files": {
+    "chords block": "keys/f-sharp-phryg/08-phrygian-drop/chords-block.mid",
+    "chords stabs": "keys/f-sharp-phryg/08-phrygian-drop/chords-stabs.mid",
+    "bass halftime": "keys/f-sharp-phryg/08-phrygian-drop/bass-halftime.mid",
+    "bass rolling": "keys/f-sharp-phryg/08-phrygian-drop/bass-rolling.mid",
+    "melody sparse": "keys/f-sharp-phryg/08-phrygian-drop/melody-sparse.mid",
+    "melody busy": "keys/f-sharp-phryg/08-phrygian-drop/melody-busy.mid",
+    "arp": "keys/f-sharp-phryg/08-phrygian-drop/arp.mid"
+   }
+  },
+  {
+   "n": 9,
+   "key": "F# phrygian",
+   "key_label": "F# phryg",
+   "progression": "phrygian-climb",
+   "name": "Phrygian climb (i bII bIII bII)",
+   "romans": [
+    "i",
+    "bII",
+    "bIII",
+    "bII"
+   ],
+   "chords": [
+    "F#m",
+    "G",
+    "A",
+    "G"
+   ],
+   "mood": "hypnotic",
+   "tags": [
+    "psybass",
+    "rising",
+    "dark"
+   ],
+   "section": "Verse",
+   "feel": "F#m, G, A, G: climbs a step at a time and falls back. A hypnotic loop that never quite arrives.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 6,
+   "scale": "phrygian",
+   "key_slug": "f-sharp-phryg",
+   "folder": "keys/f-sharp-phryg/09-phrygian-climb",
+   "files": {
+    "chords block": "keys/f-sharp-phryg/09-phrygian-climb/chords-block.mid",
+    "chords stabs": "keys/f-sharp-phryg/09-phrygian-climb/chords-stabs.mid",
+    "bass halftime": "keys/f-sharp-phryg/09-phrygian-climb/bass-halftime.mid",
+    "bass rolling": "keys/f-sharp-phryg/09-phrygian-climb/bass-rolling.mid",
+    "melody sparse": "keys/f-sharp-phryg/09-phrygian-climb/melody-sparse.mid",
+    "melody busy": "keys/f-sharp-phryg/09-phrygian-climb/melody-busy.mid",
+    "arp": "keys/f-sharp-phryg/09-phrygian-climb/arp.mid"
+   }
+  },
+  {
+   "n": 10,
+   "key": "F# minor",
+   "key_label": "F#m",
+   "progression": "dnb-liquid",
+   "name": "Liquid (i VII VI VII)",
+   "romans": [
+    "i7",
+    "bVII",
+    "bVImaj7",
+    "bVII"
+   ],
+   "chords": [
+    "F#m7",
+    "E",
+    "Dmaj7",
+    "E"
+   ],
+   "mood": "emotional",
+   "tags": [
+    "rolling",
+    "liquid",
+    "warm"
+   ],
+   "section": "Breakdown",
+   "feel": "F#m7, E, Dmaj7, E: warm and rolling, the liquid sound. Emotional without being sweet.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 6,
+   "scale": "minor",
+   "key_slug": "f-sharp-m",
+   "folder": "keys/f-sharp-m/10-dnb-liquid",
+   "files": {
+    "chords block": "keys/f-sharp-m/10-dnb-liquid/chords-block.mid",
+    "chords stabs": "keys/f-sharp-m/10-dnb-liquid/chords-stabs.mid",
+    "bass halftime": "keys/f-sharp-m/10-dnb-liquid/bass-halftime.mid",
+    "bass rolling": "keys/f-sharp-m/10-dnb-liquid/bass-rolling.mid",
+    "melody sparse": "keys/f-sharp-m/10-dnb-liquid/melody-sparse.mid",
+    "melody busy": "keys/f-sharp-m/10-dnb-liquid/melody-busy.mid",
+    "arp": "keys/f-sharp-m/10-dnb-liquid/arp.mid"
+   }
+  },
+  {
+   "n": 11,
+   "key": "F# minor",
+   "key_label": "F#m",
+   "progression": "jungle-roll",
+   "name": "Jungle roll (i iv VII III)",
+   "romans": [
+    "i7",
+    "iv7",
+    "bVII",
+    "bIIImaj7"
+   ],
+   "chords": [
+    "F#m7",
+    "Bm7",
+    "E",
+    "Amaj7"
+   ],
+   "mood": "moody",
+   "tags": [
+    "rolling",
+    "jungle",
+    "dnb"
+   ],
+   "section": "Verse",
+   "feel": "F#m7, Bm7, E, Amaj7: a moody jungle roll with seventh colour. Works at 140 halftime or doubled to 170.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 6,
+   "scale": "minor",
+   "key_slug": "f-sharp-m",
+   "folder": "keys/f-sharp-m/11-jungle-roll",
+   "files": {
+    "chords block": "keys/f-sharp-m/11-jungle-roll/chords-block.mid",
+    "chords stabs": "keys/f-sharp-m/11-jungle-roll/chords-stabs.mid",
+    "bass halftime": "keys/f-sharp-m/11-jungle-roll/bass-halftime.mid",
+    "bass rolling": "keys/f-sharp-m/11-jungle-roll/bass-rolling.mid",
+    "melody sparse": "keys/f-sharp-m/11-jungle-roll/melody-sparse.mid",
+    "melody busy": "keys/f-sharp-m/11-jungle-roll/melody-busy.mid",
+    "arp": "keys/f-sharp-m/11-jungle-roll/arp.mid"
+   }
+  },
+  {
+   "n": 12,
+   "key": "E minor",
+   "key_label": "Em",
+   "progression": "sad-minor",
+   "name": "Sad descent (i v VI iv)",
+   "romans": [
+    "i",
+    "v",
+    "bVI",
+    "iv"
+   ],
+   "chords": [
+    "Em",
+    "Bm",
+    "C",
+    "Am"
+   ],
+   "mood": "emotional",
+   "tags": [
+    "sad",
+    "melancholy",
+    "reflective"
+   ],
+   "section": "Breakdown",
+   "feel": "Em, Bm, C, Am: a slow sad descent. Pads and a lonely lead.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 4,
+   "scale": "minor",
+   "key_slug": "em",
+   "folder": "keys/em/12-sad-minor",
+   "files": {
+    "chords block": "keys/em/12-sad-minor/chords-block.mid",
+    "chords stabs": "keys/em/12-sad-minor/chords-stabs.mid",
+    "bass halftime": "keys/em/12-sad-minor/bass-halftime.mid",
+    "bass rolling": "keys/em/12-sad-minor/bass-rolling.mid",
+    "melody sparse": "keys/em/12-sad-minor/melody-sparse.mid",
+    "melody busy": "keys/em/12-sad-minor/melody-busy.mid",
+    "arp": "keys/em/12-sad-minor/arp.mid"
+   }
+  },
+  {
+   "n": 13,
+   "key": "E minor",
+   "key_label": "Em",
+   "progression": "minor-lift",
+   "name": "Minor lift (i III VII iv)",
+   "romans": [
+    "i",
+    "bIII",
+    "bVII",
+    "iv"
+   ],
+   "chords": [
+    "Em",
+    "G",
+    "D",
+    "Am"
+   ],
+   "mood": "emotional",
+   "tags": [
+    "hopeful",
+    "dramatic",
+    "rising"
+   ],
+   "section": "Chorus",
+   "feel": "Em, G, D, Am: lifts from minor to the bright major chords and sinks back. Hope in a dark song.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 4,
+   "scale": "minor",
+   "key_slug": "em",
+   "folder": "keys/em/13-minor-lift",
+   "files": {
+    "chords block": "keys/em/13-minor-lift/chords-block.mid",
+    "chords stabs": "keys/em/13-minor-lift/chords-stabs.mid",
+    "bass halftime": "keys/em/13-minor-lift/bass-halftime.mid",
+    "bass rolling": "keys/em/13-minor-lift/bass-rolling.mid",
+    "melody sparse": "keys/em/13-minor-lift/melody-sparse.mid",
+    "melody busy": "keys/em/13-minor-lift/melody-busy.mid",
+    "arp": "keys/em/13-minor-lift/arp.mid"
+   }
+  },
+  {
+   "n": 14,
+   "key": "D minor",
+   "key_label": "Dm",
+   "progression": "andalusian",
+   "name": "Andalusian cadence (i VII VI V)",
+   "romans": [
+    "i",
+    "bVII",
+    "bVI",
+    "V"
+   ],
+   "chords": [
+    "Dm",
+    "C",
+    "Bb",
+    "A"
+   ],
+   "mood": "dramatic",
+   "tags": [
+    "dark",
+    "tense",
+    "cinematic"
+   ],
+   "section": "Bridge",
+   "feel": "Dm, C, Bb, A: steps down to the major A, the flamenco cadence. Dramatic and old.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 2,
+   "scale": "minor",
+   "key_slug": "dm",
+   "folder": "keys/dm/14-andalusian",
+   "files": {
+    "chords block": "keys/dm/14-andalusian/chords-block.mid",
+    "chords stabs": "keys/dm/14-andalusian/chords-stabs.mid",
+    "bass halftime": "keys/dm/14-andalusian/bass-halftime.mid",
+    "bass rolling": "keys/dm/14-andalusian/bass-rolling.mid",
+    "melody sparse": "keys/dm/14-andalusian/melody-sparse.mid",
+    "melody busy": "keys/dm/14-andalusian/melody-busy.mid",
+    "arp": "keys/dm/14-andalusian/arp.mid"
+   }
+  },
+  {
+   "n": 15,
+   "key": "E dorian",
+   "key_label": "E dor",
+   "progression": "dorian-vamp",
+   "name": "Dorian vamp (i IV)",
+   "romans": [
+    "i7",
+    "IV7",
+    "i7",
+    "IV7"
+   ],
+   "chords": [
+    "Em7",
+    "A7",
+    "Em7",
+    "A7"
+   ],
+   "mood": "hypnotic",
+   "tags": [
+    "groovy",
+    "cool",
+    "psych"
+   ],
+   "section": "Verse",
+   "feel": "Em7 to A7: the dorian vamp, cool and groovy. The C# in the A7 keeps it from going sad.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 4,
+   "scale": "dorian",
+   "key_slug": "e-dor",
+   "folder": "keys/e-dor/15-dorian-vamp",
+   "files": {
+    "chords block": "keys/e-dor/15-dorian-vamp/chords-block.mid",
+    "chords stabs": "keys/e-dor/15-dorian-vamp/chords-stabs.mid",
+    "bass halftime": "keys/e-dor/15-dorian-vamp/bass-halftime.mid",
+    "bass rolling": "keys/e-dor/15-dorian-vamp/bass-rolling.mid",
+    "melody sparse": "keys/e-dor/15-dorian-vamp/melody-sparse.mid",
+    "melody busy": "keys/e-dor/15-dorian-vamp/melody-busy.mid",
+    "arp": "keys/e-dor/15-dorian-vamp/arp.mid"
+   }
+  },
+  {
+   "n": 16,
+   "key": "C# lydian",
+   "key_label": "C# lyd",
+   "progression": "lydian-float",
+   "name": "Lydian float (I II)",
+   "romans": [
+    "Imaj7",
+    "II",
+    "Imaj7",
+    "II"
+   ],
+   "chords": [
+    "Dbmaj7",
+    "Eb",
+    "Dbmaj7",
+    "Eb"
+   ],
+   "mood": "dreamy",
+   "tags": [
+    "floating",
+    "wonder",
+    "alien"
+   ],
+   "section": "Intro",
+   "feel": "C# major seven to D# (spelled Dbmaj7 and Eb in the clips): the raised fourth floats. Dreamy and a little alien: an intro, or a breath between drops.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 1,
+   "scale": "lydian",
+   "key_slug": "c-sharp-lyd",
+   "folder": "keys/c-sharp-lyd/16-lydian-float",
+   "files": {
+    "chords block": "keys/c-sharp-lyd/16-lydian-float/chords-block.mid",
+    "chords stabs": "keys/c-sharp-lyd/16-lydian-float/chords-stabs.mid",
+    "bass halftime": "keys/c-sharp-lyd/16-lydian-float/bass-halftime.mid",
+    "bass rolling": "keys/c-sharp-lyd/16-lydian-float/bass-rolling.mid",
+    "melody sparse": "keys/c-sharp-lyd/16-lydian-float/melody-sparse.mid",
+    "melody busy": "keys/c-sharp-lyd/16-lydian-float/melody-busy.mid",
+    "arp": "keys/c-sharp-lyd/16-lydian-float/arp.mid"
+   }
+  },
+  {
+   "n": 17,
+   "key": "B melodic minor",
+   "key_label": "Bm mel",
+   "progression": "melodic-lift",
+   "name": "Melodic minor lift (i IV i V)",
+   "romans": [
+    "i",
+    "IV",
+    "i",
+    "V"
+   ],
+   "chords": [
+    "Bm",
+    "E",
+    "Bm",
+    "F#"
+   ],
+   "mood": "emotional",
+   "tags": [
+    "bittersweet",
+    "dark",
+    "rising"
+   ],
+   "section": "Bridge",
+   "feel": "Bm, E, Bm, F#: minor with a major IV, so it is dark and bright at once. Bittersweet, a bridge into the last section.",
+   "beats": 32,
+   "bpm": 140,
+   "tonic": 11,
+   "scale": "melodic-minor",
+   "key_slug": "bm-mel",
+   "folder": "keys/bm-mel/17-melodic-lift",
+   "files": {
+    "chords block": "keys/bm-mel/17-melodic-lift/chords-block.mid",
+    "chords stabs": "keys/bm-mel/17-melodic-lift/chords-stabs.mid",
+    "bass halftime": "keys/bm-mel/17-melodic-lift/bass-halftime.mid",
+    "bass rolling": "keys/bm-mel/17-melodic-lift/bass-rolling.mid",
+    "melody sparse": "keys/bm-mel/17-melodic-lift/melody-sparse.mid",
+    "melody busy": "keys/bm-mel/17-melodic-lift/melody-busy.mid",
+    "arp": "keys/bm-mel/17-melodic-lift/arp.mid"
+   }
+  }
+ ]
+}

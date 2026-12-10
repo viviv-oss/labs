@@ -10,3 +10,6 @@ node_modules/
 # Rust (ozo/1.0/harness)
 **/target/
 
+# Demo-shell live TEMP presets (seeds/ stay committed)
+ozo/1.0/demo-shell/temp/presets/saved/*.json
+
