@@ -343,6 +343,17 @@ describe('session graph schema + real sends/buses', () => {
   });
 });
 
+describe('seed track categories', () => {
+  test('seed tracks carry category accent + auto labels', () => {
+    const tracks = seedTracks();
+    expect(tracks.map((t) => t.category)).toEqual(['drums', 'bass', 'pad', 'pad', 'vocal']);
+    expect(tracks[0]!.label).toBe('1 Drums');
+    expect(tracks[1]!.label).toBe('2 Bass');
+    expect(tracks[0]!.color).toMatch(/^#[0-9a-fA-F]{6}$/);
+    expect(tracks[1]!.color).not.toBe(tracks[0]!.color);
+  });
+});
+
 describe('midi parse', () => {
   test('parses minimal SMF', () => {
     const track = Uint8Array.from([

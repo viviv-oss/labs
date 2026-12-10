@@ -33,8 +33,7 @@ See `architecture/pipeline.md`. Product channel/group/aux → source/bus/return.
 - Meters on strips / buses / returns / master
 - Soft master-bus DynamicsCompressor before destination (many-track headroom)
 - Per-strip `1/√N` headroom (REF=4) so +10/+25 strips don't pile into the limiter
-- **Buffer control** (Ableton-ish 128…4096 + ms): retargets ScriptProcessor drain/inserts/probe live; `latencyHint` on boot. Chrome cannot set CoreAudio device buffer like Live (500R8 · 48k · 128 ≈ 9 ms) — preferred 128 clamps SP to 256
-- **Auto-adapt** (default on): one size step up on xrun/load ≥ 1.25×, step down after ~3 s calm (load ≤ 0.8×); hysteresis cooldowns; manual pick turns auto off
+- **Buffer control** (128…4096 + ms): manual only. Retargets ScriptProcessor drain/inserts/probe live; `latencyHint` on boot. Chrome cannot set the CoreAudio device buffer (500R8 · 48k · 128 ≈ 9 ms) — preferred 128 clamps SP to 256
 - Default buffer 1024 after ~10-track silence dig (256 starved with seed inserts + worklets)
 - Scene stop uses per-source `engine.allOff` (no shared-channel 128× noteOff storms)
 - Packs browser → `ozo/1.0/midi/clip-library` (+ drop folder)

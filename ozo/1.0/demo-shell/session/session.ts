@@ -23,7 +23,6 @@ import {
   spBufferForNode,
   type DemoShellSpBuffer,
 } from '../script-processor-buffer';
-import { SessionBufferAdapter } from './buffer-adapt';
 import { SessionMixGraph, type BusId, type ReturnId, type SendAcceptorId } from './graph';
 import { SessionLauncher, type LaunchState } from './launcher';
 import {
@@ -60,8 +59,6 @@ export interface LiveSession {
   bufferSize: DemoShellSpBuffer;
   /** Effective ScriptProcessor size (128 → 256 in Chrome). */
   spBufferSize: number;
-  /** Smooth auto-adapt (up on xrun/load, down when stable). */
-  bufferAdapt: SessionBufferAdapter;
   resume(): Promise<void>;
   addRandomTracks(count: number): Promise<SessionTrackDef[]>;
   /**
@@ -279,11 +276,6 @@ export async function createLiveSession(opts?: CreateLiveSessionOpts): Promise<L
     for (const fn of bufferListeners) fn(next);
   };
 
-  const bufferAdapt = new SessionBufferAdapter(
-    () => bufferSize,
-    (n) => applyBufferSize(n),
-  );
-
   const session: LiveSession = {
     ctx,
     graph,
@@ -291,7 +283,6 @@ export async function createLiveSession(opts?: CreateLiveSessionOpts): Promise<L
     launcher,
     sources,
     tracks,
-    bufferAdapt,
     get bufferSize() {
       return bufferSize;
     },
@@ -383,8 +374,6 @@ export async function createLiveSession(opts?: CreateLiveSessionOpts): Promise<L
       }
     },
     async setBufferSize(size: number) {
-      // Manual pick pauses auto so the choice sticks until re-enabled.
-      if (bufferAdapt.isEnabled()) bufferAdapt.setEnabled(false);
       await applyBufferSize(size);
     },
     onBufferSizeChange(fn) {

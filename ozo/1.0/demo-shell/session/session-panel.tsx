@@ -6,6 +6,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { InsertParams } from '../hosts/insert-params';
 import { ENGINES, INSERTS } from '../registry';
+import { CATEGORY_LABELS, groupByCategory } from '../theme';
 import { allClips, clipById } from './clips';
 import { BUS_IDS, RETURN_IDS, type BusId, type ReturnId } from './graph';
 import type { LaunchState } from './launcher';
@@ -112,7 +113,6 @@ export function SessionPanel() {
     };
   }, [session]);
 
-  // Keep transport buffer select in sync when auto-adapt steps size.
   useEffect(() => {
     if (!session) return;
     return session.onBufferSizeChange(() => refresh());
@@ -224,8 +224,7 @@ export function SessionPanel() {
               'Ableton-ish callback buffer (128…4096). ' +
               'Chrome Web Audio cannot set the CoreAudio device buffer like Live ' +
               '(500R8 · 48k · 128 ≈ 9 ms overall). 128 clamps ScriptProcessor to 256. ' +
-              'Auto steps one size up on xrun/load, down when stable. ' +
-              'Manual pick turns auto off. latencyHint applies on Session boot.'
+              'latencyHint applies on Session boot.'
             }
           >
             buffer
@@ -249,20 +248,6 @@ export function SessionPanel() {
                 );
               })}
             </select>
-          </label>
-          <label
-            className="sv-buffer-auto"
-            title="Auto-adapt: raise on xrun/load, lower after sustained calm (one step at a time)"
-          >
-            <input
-              type="checkbox"
-              checked={session.bufferAdapt.isEnabled()}
-              onChange={(e) => {
-                session.bufferAdapt.setEnabled(e.target.checked);
-                refresh();
-              }}
-            />
-            auto
           </label>
           <button
             type="button"
@@ -346,49 +331,60 @@ export function SessionPanel() {
           </nav>
           <div className="sv-browser-body">
             {browser === 'instruments' && (
-              <ul>
-                {instruments.map((e) => (
-                  <li key={e.id}>
-                    <button
-                      type="button"
-                      className="linkish"
-                      onClick={() => {
-                        void (async () => {
-                          await session.resume();
-                          await session.addRandomTracks(1);
-                          const last = session.tracks[session.tracks.length - 1];
-                          if (last) {
-                            // retarget last random to chosen engine by adding another — keep simple: just select
-                            setSelectedTrack(last.sourceId);
-                          }
-                          refresh();
-                        })();
-                      }}
-                    >
-                      {e.label}
-                    </button>
-                  </li>
+              <div>
+                {groupByCategory(instruments.map((e) => ({ ...e, engineId: e.id }))).map((g) => (
+                  <div key={g.category} className="sv-cat-group" data-category={g.category}>
+                    <div className="sv-cat-heading">{g.label}</div>
+                    <ul>
+                      {g.items.map((e) => (
+                        <li key={e.id}>
+                          <button
+                            type="button"
+                            className="linkish"
+                            onClick={() => {
+                              void (async () => {
+                                await session.resume();
+                                await session.addRandomTracks(1);
+                                const last = session.tracks[session.tracks.length - 1];
+                                if (last) setSelectedTrack(last.sourceId);
+                                refresh();
+                              })();
+                            }}
+                          >
+                            {e.label}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
             {browser === 'effects' && (
-              <ul>
-                {INSERTS.map((i) => (
-                  <li key={i.id}>
-                    <button
-                      type="button"
-                      className="linkish"
-                      disabled={!selectedTrack}
-                      onClick={() => {
-                        if (!selectedTrack) return;
-                        void session.setInsert(selectedTrack, i.id).then(refresh);
-                      }}
-                    >
-                      {i.label}
-                    </button>
-                  </li>
+              <div>
+                {groupByCategory(INSERTS.map((i) => ({ ...i, engineId: i.effectId }))).map((g) => (
+                  <div key={g.category} className="sv-cat-group" data-category={g.category}>
+                    <div className="sv-cat-heading">{g.label}</div>
+                    <ul>
+                      {g.items.map((i) => (
+                        <li key={i.id}>
+                          <button
+                            type="button"
+                            className="linkish"
+                            disabled={!selectedTrack}
+                            onClick={() => {
+                              if (!selectedTrack) return;
+                              void session.setInsert(selectedTrack, i.id).then(refresh);
+                            }}
+                          >
+                            {i.label}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
             {browser === 'packs' && (
               <div className="sv-packs">
@@ -432,10 +428,12 @@ export function SessionPanel() {
               <div
                 key={t.sourceId}
                 className={`sv-thead ${selectedTrack === t.sourceId ? 'sel' : ''}`}
+                data-category={t.category}
                 style={{ background: t.color }}
                 onClick={() => setSelectedTrack(t.sourceId)}
               >
-                {t.label}
+                <span className="sv-thead-name">{t.label}</span>
+                <span className="sv-thead-cat">{CATEGORY_LABELS[t.category]}</span>
               </div>
             ))}
             <div className="sv-thead master">scenes</div>
@@ -703,7 +701,7 @@ export function SessionPanel() {
       <div className="sv-detail">
         <PianoRoll
           clipId={selectedClip}
-          color={tracks.find((t) => t.sourceId === selectedTrack)?.color ?? '#5ec8d8'}
+          color={tracks.find((t) => t.sourceId === selectedTrack)?.color ?? '#8a8a8a'}
         />
         <div className="sv-fx">
           <div className="sv-fx-head">

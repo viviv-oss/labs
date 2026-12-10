@@ -151,7 +151,7 @@ export class SessionPerfMonitor {
       exportedAt: new Date().toISOString(),
       sampleIntervalMs: this.sampleIntervalMs,
       note:
-        'demo-shell session nerd stats — callback load is interval/quantum from ScriptProcessor probe; bufferSize is Ableton-ish preferred (128…4096), spBufferSize is what Chrome accepts (128→256). Auto-adapt steps one size on xrun/load. WebAudio cannot set CoreAudio device buffer like Live.',
+        'demo-shell session nerd stats — callback load is interval/quantum from ScriptProcessor probe; bufferSize is the preferred size (128…4096), spBufferSize is what Chrome accepts (128→256). WebAudio cannot set the CoreAudio device buffer.',
       samples: [...this.samples],
     };
   }

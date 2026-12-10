@@ -11,6 +11,7 @@ import type { EffectDef } from '../engines/effects/core';
 import type { SceneApply } from './temp/scenes/apply';
 import { sceneToApply, type DemoScene } from './temp/scenes/defs';
 import { SessionPanel } from './session/session-panel';
+import { OZO_MARK } from './theme';
 import { DawPanel } from './temp/daw/daw-panel';
 import { ScenesPanel } from './temp/scenes/scenes-panel';
 
@@ -106,7 +107,10 @@ export function App() {
   return (
     <div className="shell">
       <header className="top">
-        <h1>ozo 0.3.0 · demo shell</h1>
+        <div className="top-brand">
+          <img className="ozo-mark" src={OZO_MARK.small} alt="" width={26} height={26} />
+          <h1>ozo 0.3.0 · demo shell</h1>
+        </div>
         <p>
           Labs throwaway host for descriptive engines. Product pages are not used.
           Polish experiments live under <code>demo-shell/temp/</code> (TEMP).
