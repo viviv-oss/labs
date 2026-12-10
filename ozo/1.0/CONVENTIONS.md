@@ -59,6 +59,9 @@ Some things that look like modules are **engines** — shared building blocks ma
 6. **Ozo FM is its own product — never a parent of engines.**  
    FM is a separate broadcast / generative shell. Engines live under `engines/<type>/`, not under FM.
 
+7. **Ozo FM is frozen — non-negotiable.**  
+   Never modify Ozo FM (`modules/ozo-fm` or any FM product surface) during this port. Port modules and engines into labs only. FM paths and imports are **read-only locate context** — evidence for where something lives or who imports it — not an edit target.
+
 ## Shape
 
 ```
@@ -76,4 +79,4 @@ spectral/<module>/
 streaming/<module>/
 ```
 
-Ozo FM stays outside this tree as a peer product, not a container for these modules.
+Ozo FM stays outside this tree as a peer product, not a container for these modules. It remains frozen for the duration of this port (rule 7).
