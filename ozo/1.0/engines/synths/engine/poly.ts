@@ -82,18 +82,37 @@ export abstract class PolyEngine implements SynthEngine {
       void this.prepare(this.ctx).then(() => {
         this.isReady = true;
         this.resolveReady();
-        for (const [note, vel] of this.waiting) this.noteOn(note, vel);
-        this.waiting.clear();
+        this.flushWaiting();
       }, (err: unknown) => console.error(`${this.name}: could not start`, err));
     }
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume().then(() => this.flushWaiting());
+    }
     return this.ctx;
+  }
+
+  /** Notes queued before the context is running and the engine is ready. */
+  private flushWaiting(): void {
+    if (!this.isReady || !this.ctx || this.ctx.state !== 'running') return;
+    const queued = [...this.waiting];
+    this.waiting.clear();
+    for (const [note, vel] of queued) this.sound(note, vel);
   }
 
   /** `at`: AudioContext time to play at (a lookahead scheduler); never earlier than just after now. */
   noteOn(note: number, velocity = 0.8, at?: number): void {
     const ctx = this.start();
-    if (!this.isReady) { this.waiting.set(note, velocity); return; }
+    // Preload root cause: a note must not enter the graph until the context is running.
+    // Queue it; start()/resume on page load is what makes the context running first.
+    if (!this.isReady || ctx.state !== 'running') {
+      this.waiting.set(note, velocity);
+      return;
+    }
+    this.sound(note, velocity, at);
+  }
+
+  private sound(note: number, velocity = 0.8, at?: number): void {
+    const ctx = this.ctx!;
     const t = Math.max(ctx.currentTime + 0.005, at ?? 0);
     const { slot, steal } = this.alloc.noteOn(note, t);
     if (steal) this.live[slot]?.kill(t);

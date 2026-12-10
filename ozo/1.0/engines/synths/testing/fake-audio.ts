@@ -41,8 +41,29 @@ export class FakeContext {
   destination = new FakeNode();
   gains: FakeGain[] = [];
   audioWorklet = { addModule: async (_url: string) => {} };
-  resume() { return Promise.resolve(); }
+  resume() { this.state = 'running'; return Promise.resolve(); }
   createGain() { const g = new FakeGain(); this.gains.push(g); return g; }
+  createBiquadFilter() {
+    return Object.assign(new FakeNode(), {
+      type: 'lowpass',
+      frequency: new FakeParam(350),
+      Q: new FakeParam(1),
+      detune: new FakeParam(0),
+      gain: new FakeParam(0),
+    });
+  }
+  createOscillator() {
+    return Object.assign(new FakeNode(), {
+      type: 'sawtooth',
+      frequency: new FakeParam(440),
+      detune: new FakeParam(0),
+      start() {},
+      stop() {},
+    });
+  }
+  createStereoPanner() {
+    return Object.assign(new FakeNode(), { pan: new FakeParam(0) });
+  }
   createDynamicsCompressor() {
     return Object.assign(new FakeNode(), { threshold: new FakeParam(), knee: new FakeParam(), ratio: new FakeParam(), attack: new FakeParam(), release: new FakeParam() });
   }

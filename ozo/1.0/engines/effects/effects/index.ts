@@ -1,12 +1,12 @@
 /** Ported kerek effect defs only (delay, rezer family, dilid stretch). Full rack lives in product Ozo. */
 import type { EffectDef } from '../core';
-import { DELAY } from '../delay/delay';
-import { STRETCH } from '../dilid/dsp/stretch';
-import { ANALOGFILTER } from '../rezer/analogfilter';
-import { DISTORT } from '../rezer/distort';
-import { DRIVE } from '../rezer/drive';
-import { DRIVEFILTER } from '../rezer/drivefilter';
-import { FILTER } from '../rezer/filter';
+import { DELAY } from '../tape-delay/delay';
+import { STRETCH } from '../stretch/dsp/stretch';
+import { ANALOGFILTER } from '../analog-filter/analogfilter';
+import { DISTORT } from '../analog-filter/distort';
+import { DRIVE } from '../analog-filter/drive';
+import { DRIVEFILTER } from '../analog-filter/drivefilter';
+import { FILTER } from '../analog-filter/filter';
 
 export const EFFECTS: readonly EffectDef[] = [
   FILTER,

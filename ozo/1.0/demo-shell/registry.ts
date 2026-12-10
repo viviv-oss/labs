@@ -27,19 +27,19 @@ export const ENGINES: readonly EngineEntry[] = [
 export async function createSynth(id: string): Promise<SynthEngine> {
   switch (id) {
     case 'tabat': {
-      const { WavetableSynth } = await import('../engines/synths/tabat/engine');
+      const { WavetableSynth } = await import('../engines/synths/wavetable-synth/engine');
       return new WavetableSynth();
     }
     case 'humuh': {
-      const { AdditiveSynth } = await import('../engines/synths/humuh/engine');
+      const { AdditiveSynth } = await import('../engines/synths/additive-synth/engine');
       return new AdditiveSynth();
     }
     case 'tumut': {
-      const { DrumMachine } = await import('../engines/drums/tumut/dsp/engine');
+      const { DrumMachine } = await import('../engines/drums/drum-machine/dsp/engine');
       return new DrumMachine();
     }
     case 'vox': {
-      const { VoxEngine } = await import('../engines/vocal/vox/engine');
+      const { VoxEngine } = await import('../engines/vocal/formant-synth/engine');
       return new VoxEngine();
     }
     default:
@@ -50,15 +50,15 @@ export async function createSynth(id: string): Promise<SynthEngine> {
 export async function createEffect(id: string): Promise<EffectDef> {
   switch (id) {
     case 'delay': {
-      const { DELAY } = await import('../engines/effects/delay/delay');
+      const { DELAY } = await import('../engines/effects/tape-delay/delay');
       return DELAY;
     }
     case 'rezer': {
-      const { ANALOGFILTER } = await import('../engines/effects/rezer/analogfilter');
+      const { ANALOGFILTER } = await import('../engines/effects/analog-filter/analogfilter');
       return ANALOGFILTER;
     }
     case 'dilid': {
-      const { STRETCH } = await import('../engines/effects/dilid/dsp/stretch');
+      const { STRETCH } = await import('../engines/effects/stretch/dsp/stretch');
       return STRETCH;
     }
     default:

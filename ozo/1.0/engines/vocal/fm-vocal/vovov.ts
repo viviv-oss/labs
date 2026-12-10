@@ -205,7 +205,7 @@ export const VOX_TAME = { air_db: -30, breath_max: 0.25, reverb_max: 0.3 } as co
 /** The timed vovov worklet's host, loaded on first use (styles and DSP stay out of the first Play). */
 type Host = Awaited<ReturnType<typeof loadHost>>;
 async function loadHost(ctx: BaseAudioContext, dest: AudioNode) {
-  const [{ STYLES }, { default: url }] = await Promise.all([import('../vox/data.gen'), import('../../generate/voices/voxTimed.processor.ts?worker&url')]);
+  const [{ STYLES }, { default: url }] = await Promise.all([import('../formant-synth/data.gen'), import('../../generate/voices/voxTimed.processor.ts?worker&url')]);
   await ctx.audioWorklet.addModule(url);
   const node = new AudioWorkletNode(ctx, 'vox-timed', { numberOfInputs: 0, outputChannelCount: [2] });
   node.connect(dest);

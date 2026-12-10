@@ -43,9 +43,9 @@ Ozo 1.0 **folder layout** (category roots, engines vs modules, freeze): [`ozo/1.
 ## Quick examples
 
 ```
-engines/synths/pipip/page/tracker-page.tsx   ✅
-engines/synths/pipip/page/TrackerPage.tsx    ❌ (flag if ported; rename only when asked)
-engines/effects/dilid/dsp/stretch.ts         ✅
+engines/synths/chip-tracker/page/tracker-page.tsx   ✅
+engines/synths/chip-tracker/page/TrackerPage.tsx    ❌ (flag if ported; rename only when asked)
+engines/effects/stretch/dsp/stretch.ts         ✅
 engines/Synths/Tabat/                        ❌ folder casing
 ```
 

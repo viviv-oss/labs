@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { adsrLevel } from '../engine/adsr';
 import { defaults, fit, fromUnit, toUnit } from '../engine/types';
-import { fft } from '../tabat/tables';
+import { fft } from '../wavetable-synth/tables';
 import { installFakeAudio, settle, stats, zeroCrossingHz } from '../testing/fake-audio';
 import { AdditiveSynth, VOICE_PEAK } from './engine';
 import { type AdditivePatch, compilePatch } from './patch';

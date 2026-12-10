@@ -1,8 +1,8 @@
 // vovov for Generate: the same VoxSynth the vox module's worklet runs (modules/vox/dsp/synth.ts), with notes that
 // carry an AudioContext time so they land on Generate's clock to the sample. The block is rendered in pieces split
 // at each timed note. Loaded through Vite's `?worker&url`, so its imports are bundled into one worklet module.
-import { VoxSynth, type SynthControls } from '../../vocal/vox/dsp/synth';
-import type { StyleJson, VoiceParams } from '../../vocal/vox/dsp/types';
+import { VoxSynth, type SynthControls } from '../../vocal/formant-synth/dsp/synth';
+import type { StyleJson, VoiceParams } from '../../vocal/formant-synth/dsp/types';
 
 declare const sampleRate: number;
 declare const currentFrame: number;

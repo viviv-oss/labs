@@ -18,18 +18,19 @@
   },
   "include": [
     "engines/synths/engine/**/*.ts",
-    "engines/synths/tabat/**/*.ts",
-    "engines/synths/humuh/**/*.ts",
-    "engines/synths/pipip/dsp/**/*.ts",
-    "engines/drums/tumut/dsp/**/*.ts",
+    "engines/synths/wavetable-synth/**/*.ts",
+    "engines/synths/bassline/**/*.ts",
+    "engines/synths/additive-synth/**/*.ts",
+    "engines/synths/chip-tracker/dsp/**/*.ts",
+    "engines/drums/drum-machine/dsp/**/*.ts",
     "engines/effects/core.ts",
-    "engines/effects/delay/**/*.ts",
-    "engines/effects/rezer/**/*.ts",
-    "engines/effects/dilid/dsp/**/*.ts",
+    "engines/effects/tape-delay/**/*.ts",
+    "engines/effects/analog-filter/**/*.ts",
+    "engines/effects/stretch/dsp/**/*.ts",
     "engines/effects/effects/**/*.ts",
     "engines/mod/**/*.ts",
-    "engines/vocal/vox/**/*.ts",
-    "engines/vocal/vovov/**/*.ts",
+    "engines/vocal/formant-synth/**/*.ts",
+    "engines/vocal/fm-vocal/**/*.ts",
     "engines/generate/voices/**/*.ts",
     "engines/capture/core/**/*.ts",
     "engines/synths/testing/**/*.ts",
@@ -45,6 +46,6 @@
     "engines/**/shell/**",
     "engines/synths/SynthDemo.tsx",
     "engines/effects/testkit.ts",
-    "engines/effects/dilid/shell/**"
+    "engines/effects/stretch/shell/**"
   ]
 }

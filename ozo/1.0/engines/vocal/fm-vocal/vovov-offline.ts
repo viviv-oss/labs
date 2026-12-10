@@ -1,9 +1,9 @@
 // vovov's fm part rendered offline (tests and tools, never shipped in the page): the same VoxSynth the timed worklet
 // runs, set up as VoxLayer sets it (style with harmony off and the choir cut to the cap, air and breath held down,
 // fm's syllables), fed each phrase's notes on the phrase clock, through the vox bus's de-ess shelf and low-pass.
-import { VoxSynth } from '../vox/dsp/synth';
-import { STYLES } from '../vox/data.gen';
-import type { StyleJson } from '../vox/dsp/types';
+import { VoxSynth } from '../formant-synth/dsp/synth';
+import { STYLES } from '../formant-synth/data.gen';
+import type { StyleJson } from '../formant-synth/dsp/types';
 import { Biquad } from './offline';
 import { ROWS, type Phrase } from './compose';
 import { VOX_BUS, VOX_TAME, writeVox, type VoxOptions, type VoxPart } from './vovov';

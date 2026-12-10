@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 type ChipPlayer = Awaited<ReturnType<typeof loadPlayer>>;
 
 async function loadPlayer() {
-  const { ChipPlayer } = await import('../../engines/synths/pipip/dsp/player');
+  const { ChipPlayer } = await import('../../engines/synths/chip-tracker/dsp/player');
   return new ChipPlayer();
 }
 
@@ -36,7 +36,7 @@ export function ChipPanel() {
   async function play() {
     setStatus('loading');
     const p = player.current ?? (player.current = await loadPlayer());
-    const { TUNES } = await import('../../engines/synths/pipip/dsp/tunes/index');
+    const { TUNES } = await import('../../engines/synths/chip-tracker/dsp/tunes/index');
     const song = TUNES[0];
     if (!song) {
       setStatus('no tunes');

@@ -2,7 +2,7 @@
 // its own transport or follows an outside clock, and original kits. It meets the shared SynthEngine contract, so
 // noteOn plays the GM drum map; `trigger(voice, time, velocity)` is the direct way in for Generate and other hosts.
 import { Master } from '../../../synths/engine/master';
-import { type ParamSpec, type Preset, type SynthEngine, clamp, defaults, fit } from '../../../synths/engine/types';
+import { type AudioInsert, type ParamSpec, type Preset, type SynthEngine, clamp, defaults, fit } from '../../../synths/engine/types';
 import { gmVoice } from './gm';
 import { KITS, type Kit } from './kits';
 import { PARAMS, VOICE_IDS, voiceValues } from './params';
@@ -30,6 +30,7 @@ export class DrumMachine implements SynthEngine {
   private resolveReady!: () => void;
   readonly ready: Promise<void> = new Promise((r) => { this.resolveReady = r; });
   private pending: { voice: VoiceId; time: number | undefined; vel: number }[] = [];
+  private pendingInsert: AudioInsert | null = null;
 
   /** The sequencer: patterns by name, the chain, bpm, swing, accent. Edit it through the methods below. */
   readonly seq: Sequencer;
@@ -58,6 +59,7 @@ export class DrumMachine implements SynthEngine {
     if (!this.ctx) {
       const ctx = (this.ctx = new AudioContext({ latencyHint: 'interactive' }));
       this.master = new Master(ctx, this.volume);
+      if (this.pendingInsert) this.master.setInsert(this.pendingInsert);
       void ctx.audioWorklet.addModule(PROCESSOR_URL.href).then(() => {
         this.node = new AudioWorkletNode(ctx, 'drum-core', { numberOfInputs: 0, outputChannelCount: [2] });
         this.node.connect(this.master!.input);
@@ -92,11 +94,21 @@ export class DrumMachine implements SynthEngine {
     return { type: 'mix', drive: this.values['mix.drive'], crush: this.values['mix.crush'], model: this.values['mix.model'] };
   }
 
+  /** Effects between the voices and the limiter. Kept if called before start(). */
+  setInsert(insert: AudioInsert | null): void {
+    this.pendingInsert = insert;
+    this.master?.setInsert(insert);
+  }
+
   /** Play a voice at AudioContext time `time` (now if left out), velocity 0..1. Works before ready: it waits. */
   trigger(voice: VoiceId | number, time?: number, velocity = 0.8): void {
     const v = typeof voice === 'number' ? VOICE_IDS[voice] : voice;
     if (!v) return;
     const ctx = this.start();
+    if (ctx.state !== 'running') {
+      void ctx.resume().then(() => { if (this.ctx?.state === 'running') this.trigger(v, time, velocity); });
+      return;
+    }
     if (!this.node) { this.pending.push({ voice: v, time, vel: velocity }); return; }
     const at = Math.max(ctx.currentTime + 0.003, time ?? 0);
     this.node.port.postMessage({ type: 'hit', frame: Math.round(at * ctx.sampleRate), voice: VOICE_IDS.indexOf(v), vel: clamp(velocity, 0, 1) });
