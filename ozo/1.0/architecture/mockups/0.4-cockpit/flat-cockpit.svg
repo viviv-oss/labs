@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">Ozo 0.4 flat cockpit — simple-engine rack</title>
+  <desc id="desc">Track-mirrored cockpit with chrome header, piano play strip, and ParamSpec knob groups for Osc, Filter, and Envelope.</desc>
+  <defs>
+    <radialGradient id="bgGlow" cx="12%" cy="-5%" r="70%">
+      <stop offset="0%" stop-color="#1c2433"/>
+      <stop offset="100%" stop-color="#12141a"/>
+    </radialGradient>
+    <style type="text/css"><![CDATA[
+      .fg { fill: #e8e6e1; }
+      .muted { fill: #9a968c; }
+      .accent { fill: #c4a35a; }
+      .label { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; font-size: 11px; }
+      .title { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+      .caption { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; font-size: 10px; }
+      .mono { font-family: ui-monospace, "IBM Plex Mono", monospace; font-size: 10px; }
+    ]]></style>
+  </defs>
+
+  <!-- page -->
+  <rect width="960" height="420" fill="url(#bgGlow)"/>
+
+  <!-- caption -->
+  <text x="24" y="28" class="caption muted">ozo 0.4 · flat cockpit · simple engines (no routing)</text>
+
+  <!-- cockpit panel -->
+  <rect x="24" y="40" width="912" height="356" fill="#1a1e28" stroke="#2a2e38" stroke-width="1"/>
+
+  <!-- header / chrome -->
+  <rect x="24" y="40" width="912" height="48" fill="#161a22" stroke="#2a2e38" stroke-width="1"/>
+  <text x="40" y="69" class="title fg">bassline</text>
+
+  <!-- preset -->
+  <rect x="140" y="52" width="110" height="24" fill="#12161f" stroke="#2a2e38"/>
+  <text x="150" y="68" class="label muted">preset ▾  default</text>
+
+  <!-- insert -->
+  <rect x="260" y="52" width="100" height="24" fill="#12161f" stroke="#2a2e38"/>
+  <text x="270" y="68" class="label muted">insert ▾  none</text>
+
+  <!-- volume -->
+  <text x="380" y="68" class="label muted">vol</text>
+  <rect x="404" y="60" width="120" height="6" rx="1" fill="#0c0e14" stroke="#2a2e38"/>
+  <rect x="404" y="60" width="78" height="6" rx="1" fill="#c4a35a"/>
+  <circle cx="482" cy="63" r="5" fill="#e8e6e1"/>
+
+  <!-- MIDI -->
+  <text x="560" y="68" class="label" fill="#8fbf8f">MIDI listening · CC learn armed</text>
+  <text x="820" y="68" class="caption muted">track 03 · source</text>
+
+  <!-- play strip -->
+  <rect x="24" y="88" width="912" height="70" fill="#141820"/>
+  <text x="40" y="108" class="caption muted">play strip</text>
+  <!-- white keys -->
+  <g transform="translate(40,116)">
+    <rect x="0" y="0" width="36" height="32" fill="#2a3140" stroke="#2a2e38"/>
+    <rect x="40" y="0" width="36" height="32" fill="#c4a35a"/><!-- on -->
+    <rect x="80" y="0" width="36" height="32" fill="#2a3140" stroke="#2a2e38"/>
+    <rect x="120" y="0" width="36" height="32" fill="#2a3140" stroke="#2a2e38"/>
+    <rect x="160" y="0" width="36" height="32" fill="#2a3140" stroke="#2a2e38"/>
+    <rect x="200" y="0" width="36" height="32" fill="#2a3140" stroke="#2a2e38"/>
+    <rect x="240" y="0" width="36" height="32" fill="#2a3140" stroke="#2a2e38"/>
+    <rect x="280" y="0" width="36" height="32" fill="#2a3140" stroke="#2a2e38"/>
+    <rect x="320" y="0" width="36" height="32" fill="#2a3140" stroke="#2a2e38"/>
+    <rect x="360" y="0" width="36" height="32" fill="#2a3140" stroke="#2a2e38"/>
+    <rect x="400" y="0" width="36" height="32" fill="#2a3140" stroke="#2a2e38"/>
+    <rect x="440" y="0" width="36" height="32" fill="#2a3140" stroke="#2a2e38"/>
+    <text x="12" y="21" class="caption fg">C</text>
+    <text x="52" y="21" class="caption" fill="#111">D</text>
+    <text x="92" y="21" class="caption muted">E</text>
+    <text x="132" y="21" class="caption muted">F</text>
+    <text x="172" y="21" class="caption muted">G</text>
+    <text x="212" y="21" class="caption muted">A</text>
+    <text x="252" y="21" class="caption muted">B</text>
+    <text x="288" y="21" class="caption muted">C</text>
+    <text x="328" y="21" class="caption muted">D</text>
+    <text x="368" y="21" class="caption muted">E</text>
+    <text x="408" y="21" class="caption muted">F</text>
+    <text x="448" y="21" class="caption muted">G</text>
+  </g>
+  <text x="560" y="136" class="caption muted">MidiSurface · re-binds with selectedTrack</text>
+
+  <!-- knob rack groups -->
+  <!-- Osc / Tone -->
+  <rect x="40" y="174" width="280" height="200" fill="#161a22" stroke="#2a2e38"/>
+  <text x="54" y="196" class="label muted">Osc / Tone</text>
+  <!-- knobs as param rows -->
+  <g transform="translate(54,210)" class="label">
+    <text x="0" y="14" class="muted">cutoff</text>
+    <rect x="90" y="6" width="120" height="6" fill="#0c0e14" stroke="#2a2e38"/>
+    <rect x="90" y="6" width="72" height="6" fill="#c4a35a"/>
+    <circle cx="162" cy="9" r="4.5" fill="#e8e6e1"/>
+    <text x="220" y="14" class="mono muted">0.62</text>
+    <rect x="248" y="2" width="22" height="16" fill="transparent" stroke="#2a2e38"/>
+    <text x="252" y="14" class="caption muted">L</text>
+
+    <text x="0" y="46" class="muted">resonance</text>
+    <rect x="90" y="38" width="120" height="6" fill="#0c0e14" stroke="#2a2e38"/>
+    <rect x="90" y="38" width="40" height="6" fill="#c4a35a"/>
+    <circle cx="130" cy="41" r="4.5" fill="#e8e6e1"/>
+    <text x="220" y="46" class="mono muted">0.28</text>
+    <rect x="248" y="34" width="22" height="16" fill="transparent" stroke="#2a2e38"/>
+    <text x="252" y="46" class="caption muted">L</text>
+
+    <text x="0" y="78" class="muted">wave</text>
+    <rect x="90" y="66" width="120" height="20" fill="#12161f" stroke="#2a2e38"/>
+    <text x="100" y="80" class="muted">saw ▾</text>
+    <rect x="248" y="66" width="22" height="16" fill="transparent" stroke="#2a2e38"/>
+    <text x="252" y="78" class="caption muted">L</text>
+
+    <text x="0" y="110" class="muted">drive</text>
+    <rect x="90" y="102" width="120" height="6" fill="#0c0e14" stroke="#2a2e38"/>
+    <rect x="90" y="102" width="55" height="6" fill="#c4a35a"/>
+    <circle cx="145" cy="105" r="4.5" fill="#e8e6e1"/>
+    <text x="220" y="110" class="mono muted">0.40</text>
+  </g>
+
+  <!-- Filter -->
+  <rect x="340" y="174" width="280" height="200" fill="#161a22" stroke="#2a2e38"/>
+  <text x="354" y="196" class="label muted">Filter</text>
+  <g transform="translate(354,210)">
+    <text x="0" y="14" class="label muted">env amt</text>
+    <rect x="90" y="6" width="120" height="6" fill="#0c0e14" stroke="#2a2e38"/>
+    <rect x="90" y="6" width="90" height="6" fill="#c4a35a"/>
+    <circle cx="180" cy="9" r="4.5" fill="#e8e6e1"/>
+    <text x="220" y="14" class="mono muted">0.75</text>
+
+    <text x="0" y="46" class="label muted">type</text>
+    <rect x="90" y="34" width="120" height="20" fill="#12161f" stroke="#2a2e38"/>
+    <text x="100" y="48" class="label muted">lowpass ▾</text>
+
+    <text x="0" y="78" class="label muted">key track</text>
+    <rect x="90" y="70" width="120" height="6" fill="#0c0e14" stroke="#2a2e38"/>
+    <rect x="90" y="70" width="48" height="6" fill="#c4a35a"/>
+    <circle cx="138" cy="73" r="4.5" fill="#e8e6e1"/>
+    <text x="220" y="78" class="mono muted">0.35</text>
+  </g>
+
+  <!-- Envelope / Amp -->
+  <rect x="640" y="174" width="280" height="200" fill="#161a22" stroke="#2a2e38"/>
+  <text x="654" y="196" class="label muted">Envelope / Amp</text>
+  <g transform="translate(654,210)">
+    <text x="0" y="14" class="label muted">attack</text>
+    <rect x="90" y="6" width="120" height="6" fill="#0c0e14" stroke="#2a2e38"/>
+    <rect x="90" y="6" width="24" height="6" fill="#c4a35a"/>
+    <circle cx="114" cy="9" r="4.5" fill="#e8e6e1"/>
+    <text x="220" y="14" class="mono muted">12ms</text>
+
+    <text x="0" y="46" class="label muted">decay</text>
+    <rect x="90" y="38" width="120" height="6" fill="#0c0e14" stroke="#2a2e38"/>
+    <rect x="90" y="38" width="64" height="6" fill="#c4a35a"/>
+    <circle cx="154" cy="41" r="4.5" fill="#e8e6e1"/>
+    <text x="220" y="46" class="mono muted">180ms</text>
+
+    <text x="0" y="78" class="label muted">sustain</text>
+    <rect x="90" y="70" width="120" height="6" fill="#0c0e14" stroke="#2a2e38"/>
+    <rect x="90" y="70" width="84" height="6" fill="#c4a35a"/>
+    <circle cx="174" cy="73" r="4.5" fill="#e8e6e1"/>
+    <text x="220" y="78" class="mono muted">0.70</text>
+
+    <text x="0" y="110" class="label muted">release</text>
+    <rect x="90" y="102" width="120" height="6" fill="#0c0e14" stroke="#2a2e38"/>
+    <rect x="90" y="102" width="50" height="6" fill="#c4a35a"/>
+    <circle cx="140" cy="105" r="4.5" fill="#e8e6e1"/>
+    <text x="220" y="110" class="mono muted">90ms</text>
+  </g>
+
+  <text x="40" y="392" class="caption muted">KnobRack ← engine.params grouped by ParamSpec.group · L = MIDI learn</text>
+</svg>

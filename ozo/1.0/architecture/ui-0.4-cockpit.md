@@ -75,6 +75,8 @@ Single composition under the shell’s bottom/device region (session already has
 
 Groups come from ParamSpec only — bassline’s few groups stay compact; three-osc / FM grow more fieldsets. No cards for decoration; fieldsets are interaction containers.
 
+**Mockup:** [flat-cockpit.svg](mockups/0.4-cockpit/flat-cockpit.svg) — header, play strip, ParamSpec knob groups (demo-shell chrome).
+
 ---
 
 ## 2. Modular patch-bay (routing-capable engines only)
@@ -128,6 +130,8 @@ Interaction model:
 - Patch changes call `setPatch`; any jack with `paramId` still mirrors through the flat knobs (single source of truth = engine params + patch graph).
 
 Normalling: show factory connections as ghost cables; user cables override. No audio graph surgery in the mock layer — patch state is data.
+
+**Mockup:** [cockpit-patch-bay.svg](mockups/0.4-cockpit/cockpit-patch-bay.svg) — flat rack plus Moog patch-bay (jacks, cables, ghost normals, editable cable list).
 
 ---
 
@@ -192,6 +196,18 @@ Shell layout (unchanged topology):
 ```
 
 `engines` mode keeps the current solo `SynthPanel` for single-engine debug; Session/Arrangement are the product-shaped path where universal cockpit matters.
+
+**Mockup:** [daw-shell.svg](mockups/0.4-cockpit/daw-shell.svg) — full shell: instrument/file browsers left, session (or arrangement) center, cockpit bottom.
+
+### Visual mockups (index)
+
+| File | Shows |
+|---|---|
+| [mockups/0.4-cockpit/flat-cockpit.svg](mockups/0.4-cockpit/flat-cockpit.svg) | Simple-engine flat rack |
+| [mockups/0.4-cockpit/cockpit-patch-bay.svg](mockups/0.4-cockpit/cockpit-patch-bay.svg) | Flat + routing patch-bay |
+| [mockups/0.4-cockpit/daw-shell.svg](mockups/0.4-cockpit/daw-shell.svg) | Shell + cockpit placement |
+
+Chrome tokens match `demo-shell/styles.css` (`--bg` `#12141a`, `--panel` `#1a1e28`, `--accent` `#c4a35a`, `--line` `#2a2e38`, `--fg` / `--muted`).
 
 ---
 
@@ -272,6 +288,7 @@ Helpers already used: `fit`, `fromUnit`, `toUnit`, `defaults`. Log knobs should 
 ## Related
 
 - Index: [`README.md`](README.md)
+- Mockups: [`mockups/0.4-cockpit/`](mockups/0.4-cockpit/)
 - Session skeleton: [`../demo-shell/session/README.md`](../demo-shell/session/README.md)
 - Instruments hosting: [`instruments.md`](instruments.md)
 - Registry: [`../demo-shell/registry.ts`](../demo-shell/registry.ts)
