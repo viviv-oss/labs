@@ -75,7 +75,7 @@ export async function createDawSession(): Promise<DawSession> {
   const ctx = new AudioContext({ latencyHint: 'interactive' });
   const graph = new DemoMixGraph(ctx);
   const pipe = new MidiPipe();
-  pipe.startAudioDrain(ctx);
+  pipe.startAudioDrain(ctx, 1024);
 
   const sources: DawSourceRuntime[] = [];
   const readyParts: Promise<void>[] = [];

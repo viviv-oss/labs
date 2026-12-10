@@ -5,6 +5,11 @@
  */
 
 import type { MidiPipe } from '../../midi/pipe/pipe';
+import {
+  DEMO_SHELL_SP_BUFFER,
+  spBufferForNode,
+  spBufferMs,
+} from '../script-processor-buffer';
 import { readMeter } from './meter';
 
 export interface SessionPerfSample {
@@ -24,8 +29,16 @@ export interface SessionPerfSample {
   ctxState: string;
   baseLatencyMs: number | null;
   outputLatencyMs: number | null;
-  /** Optional master peak 0..1. */
+  /** Preferred Ableton-ish buffer (may be 128). */
+  bufferSize: number;
+  /** Effective ScriptProcessor size (128 → 256). */
+  spBufferSize: number;
+  /** Preferred buffer length in ms at ctx.sampleRate. */
+  bufferMs: number;
+  /** Optional master peak 0..1 (pre-limiter tap). */
   masterPeak: number | null;
+  /** DynamicsCompressor.reduction in dB (0 = idle; more negative = harder squash). */
+  limiterReductionDb: number | null;
 }
 
 export interface SessionPerfExport {
@@ -77,17 +90,39 @@ export class SessionPerfMonitor {
   private callbackDrops = 0;
   private timer: ReturnType<typeof setInterval> | null = null;
   private live: SessionPerfSample | null = null;
+  private readonly getLimiterReductionDb: () => number | null;
+  private bufferSize: number;
+  private spSize: number;
 
   constructor(
     private readonly ctx: AudioContext,
     private readonly pipe: MidiPipe,
     private readonly getTrackCount: () => number,
     private readonly getMasterAnalyser: () => AnalyserNode | null,
-    opts?: { maxSamples?: number; sampleIntervalMs?: number },
+    opts?: {
+      maxSamples?: number;
+      sampleIntervalMs?: number;
+      /** Preferred buffer 128/256/512/1024. */
+      bufferSize?: number;
+      /** Optional live DynamicsCompressor.reduction (dB). */
+      getLimiterReductionDb?: () => number | null;
+    },
   ) {
     this.startedAt = new Date().toISOString();
     this.maxSamples = opts?.maxSamples ?? 2400; // ~10 min @ 250ms
     this.sampleIntervalMs = opts?.sampleIntervalMs ?? 250;
+    this.getLimiterReductionDb = opts?.getLimiterReductionDb ?? (() => null);
+    this.bufferSize = opts?.bufferSize ?? DEMO_SHELL_SP_BUFFER;
+    this.spSize = spBufferForNode(this.bufferSize);
+  }
+
+  /** Retarget probe quantum after Session.setBufferSize (no full remount needed). */
+  setBufferSize(preferred: number): void {
+    this.bufferSize = preferred;
+    this.spSize = spBufferForNode(preferred);
+    if (this.timer) {
+      this.attachProbe();
+    }
   }
 
   get latest(): SessionPerfSample | null {
@@ -115,7 +150,8 @@ export class SessionPerfMonitor {
       startedAt: this.startedAt,
       exportedAt: new Date().toISOString(),
       sampleIntervalMs: this.sampleIntervalMs,
-      note: 'demo-shell session nerd stats — callback load is interval/quantum from ScriptProcessor probe',
+      note:
+        'demo-shell session nerd stats — callback load is interval/quantum from ScriptProcessor probe; bufferSize is Ableton-ish preferred (128…4096), spBufferSize is what Chrome accepts (128→256). Auto-adapt steps one size on xrun/load. WebAudio cannot set CoreAudio device buffer like Live.',
       samples: [...this.samples],
     };
   }
@@ -143,7 +179,7 @@ export class SessionPerfMonitor {
   private attachProbe(): void {
     this.detachProbe();
     if (typeof this.ctx.createScriptProcessor !== 'function') return;
-    const sp = this.ctx.createScriptProcessor(256, 1, 1);
+    const sp = this.ctx.createScriptProcessor(this.spSize, 1, 1);
     const sink = this.ctx.createGain();
     sink.gain.value = 0;
     const dummy = this.ctx.createGain();
@@ -151,7 +187,7 @@ export class SessionPerfMonitor {
     dummy.connect(sp);
     sp.connect(sink);
     sink.connect(this.ctx.destination);
-    const quantum = (256 / this.ctx.sampleRate) * 1000;
+    const quantum = (this.spSize / this.ctx.sampleRate) * 1000;
     this.lastCb = performance.now();
     sp.onaudioprocess = () => {
       const now = performance.now();
@@ -197,6 +233,7 @@ export class SessionPerfMonitor {
         ? (this.ctx as AudioContext & { outputLatency: number }).outputLatency * 1000
         : null;
 
+    const limRaw = this.getLimiterReductionDb();
     const row: SessionPerfSample = {
       t: new Date().toISOString(),
       monoMs: Math.round(performance.now() * 100) / 100,
@@ -211,7 +248,12 @@ export class SessionPerfMonitor {
       ctxState: this.ctx.state,
       baseLatencyMs: base == null ? null : Math.round(base * 100) / 100,
       outputLatencyMs: out == null ? null : Math.round(out * 100) / 100,
+      bufferSize: this.bufferSize,
+      spBufferSize: this.spSize,
+      bufferMs: spBufferMs(this.bufferSize, this.ctx.sampleRate),
       masterPeak: masterPeak == null ? null : Math.round(masterPeak * 1000) / 1000,
+      limiterReductionDb:
+        limRaw == null || !Number.isFinite(limRaw) ? null : Math.round(limRaw * 100) / 100,
     };
     this.live = row;
     this.samples.push(row);

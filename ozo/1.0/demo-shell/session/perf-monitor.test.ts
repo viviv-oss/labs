@@ -29,12 +29,19 @@ describe('SessionPerfMonitor', () => {
     expect(latest!.t).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(typeof latest!.monoMs).toBe('number');
     expect(latest!.masterPeak).toBeNull();
+    expect(latest!.limiterReductionDb).toBeNull();
+    expect(latest!.bufferSize).toBe(1024);
+    expect(latest!.spBufferSize).toBe(1024);
+    expect(typeof latest!.bufferMs).toBe('number');
 
     const exp = mon.exportJson();
     expect(exp.kind).toBe('ozo-1.0-demo-shell-session-perf');
     expect(exp.version).toBe(1);
     expect(exp.samples.length).toBeGreaterThanOrEqual(1);
     expect(exp.samples[0]!.tracks).toBe(15);
+    expect(exp.samples[0]!).toHaveProperty('limiterReductionDb');
+    expect(exp.samples[0]!).toHaveProperty('bufferSize');
+    expect(exp.samples[0]!).toHaveProperty('spBufferSize');
     expect(exp.startedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(exp.exportedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     mon.stop();

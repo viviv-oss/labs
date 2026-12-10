@@ -2,7 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import { MidiPipe } from '../../midi/pipe/pipe';
 import { FakeContext, FakeParam } from '../../engines/synths/testing/fake-audio';
 import { BUILTIN_CLIPS, clipById, registerClip } from './clips';
-import { SESSION_SKELETON, SessionMixGraph } from './graph';
+import {
+  SESSION_SKELETON,
+  SessionMixGraph,
+  SOURCE_STRIP_BASE_LEVEL,
+  sourceHeadroomGain,
+} from './graph';
 import { SessionLauncher } from './launcher';
 import { midiBytesToClip } from './midi-parse';
 import { makeRandomTracks, seedTracks, SCENE_COUNT } from './tracks';
@@ -136,6 +141,57 @@ describe('session graph schema + real sends/buses', () => {
     expect((limiter as unknown as { connected: unknown[] }).connected).toContain(fake.destination);
     expect((fader as unknown as { connected: unknown[] }).connected).not.toContain(fake.destination);
     graph.dispose();
+  });
+
+  test('source headroom scales faders with strip count', () => {
+    expect(sourceHeadroomGain(1)).toBe(1);
+    expect(sourceHeadroomGain(4)).toBe(1);
+    expect(sourceHeadroomGain(16)).toBeCloseTo(0.5, 5);
+
+    const fake = new FakeContext();
+    patchDelay(fake);
+    const graph = new SessionMixGraph(fake as unknown as AudioContext);
+    for (let i = 0; i < 16; i++) {
+      graph.addSource(`source:h${i}`, 'bus:music');
+    }
+    const g = sourceHeadroomGain(16);
+    for (const s of graph.sources.values()) {
+      expect(s.level).toBe(SOURCE_STRIP_BASE_LEVEL);
+      const last = s.fader.gain.events.at(-1);
+      expect(last?.[0]).toBe('target');
+      expect(last?.[1]).toBeCloseTo(SOURCE_STRIP_BASE_LEVEL * g, 5);
+    }
+    graph.dispose();
+  });
+
+  test('stopTrack uses onStopSource instead of channel-wide noteOff flood', () => {
+    const pipe = new MidiPipe(4096);
+    const tracks = seedTracks().slice(0, 2);
+    const launcher = new SessionLauncher(pipe, () => tracks);
+    const stopped: string[] = [];
+    launcher.onStopSource = (id) => stopped.push(id);
+    launcher.launchClip(tracks[0]!.sourceId, 0);
+    // launchClip stopTrack's any prior clip first — clear that bookkeeping.
+    stopped.length = 0;
+    pipe.pump();
+    const before = pipe.stats().pushed;
+    launcher.stopTrack(tracks[0]!.sourceId);
+    const added = pipe.stats().pushed - before;
+    // clipTrigger off only — not 128 noteOffs
+    expect(added).toBeLessThan(8);
+    expect(stopped).toEqual([tracks[0]!.sourceId]);
+  });
+
+  test('random tracks do not all share drum MIDI ch 9', () => {
+    const batch = makeRandomTracks(30);
+    const drums = batch.filter((t) => t.engineId === 'drum-machine');
+    expect(drums.every((t) => t.acceptGmAny === false)).toBe(true);
+    // Within one batch, kits must not collapse onto a single channel (old DRUM_MIDI_CH pile-up).
+    if (drums.length >= 2) {
+      expect(new Set(drums.map((t) => t.midiChannel)).size).toBeGreaterThan(1);
+    }
+    // First 16 random strips get distinct channels (allocator cycles 0–15 once).
+    expect(new Set(batch.slice(0, 16).map((t) => t.midiChannel)).size).toBe(16);
   });
 });
 

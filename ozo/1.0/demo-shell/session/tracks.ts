@@ -170,14 +170,11 @@ let melodicCh = 4;
 export function makeRandomTrack(): SessionTrackDef {
   const engineId = SESSION_ENGINES[Math.floor(Math.random() * SESSION_ENGINES.length)]!;
   const isDrum = engineId === 'drum-machine';
-  let midiChannel: number;
-  if (isDrum) {
-    midiChannel = DRUM_MIDI_CH;
-  } else {
-    if (melodicCh === DRUM_MIDI_CH) melodicCh = (melodicCh + 1) % 16;
-    midiChannel = melodicCh;
-    melodicCh = (melodicCh + 1) % 16;
-  }
+  // Unique channel per strip (cycle 0–15). Do not pile every random kit onto ch 9 —
+  // scene launch + shared-channel noteOffs silenced sibling drums around ~10+ tracks.
+  // Seed drums keep acceptGmAny + DRUM_MIDI_CH for hardware GM ingress.
+  const midiChannel = melodicCh;
+  melodicCh = (melodicCh + 1) % 16;
   const n = seq + 1;
   const short = engineId.replace(/-synth$/, '').replace('drum-machine', 'drums');
   return {
@@ -185,7 +182,7 @@ export function makeRandomTrack(): SessionTrackDef {
     sourceId: nextSourceId(engineId),
     label: `${n} ${short}`,
     midiChannel,
-    acceptGmAny: isDrum,
+    acceptGmAny: false,
     audioTo: isDrum ? 'bus:drums' : 'bus:music',
     sendA: isDrum ? 'return:reverb' : 'return:delay',
     sendB: isDrum ? 'return:delay' : 'return:reverb',

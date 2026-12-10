@@ -4,6 +4,7 @@
  */
 import type { AudioInsert } from '../../engines/synths/engine/types';
 import type { EffectDef, EffectDsp } from '../../engines/effects/core';
+import { DEMO_SHELL_SP_BUFFER, spBufferForNode } from '../script-processor-buffer';
 
 export interface LiveInsert extends AudioInsert {
   dsp: EffectDsp;
@@ -12,15 +13,21 @@ export interface LiveInsert extends AudioInsert {
   stop(): void;
 }
 
-export function makeEffectInsert(ctx: AudioContext, def: EffectDef, mode?: number): LiveInsert {
+export function makeEffectInsert(
+  ctx: AudioContext,
+  def: EffectDef,
+  mode?: number,
+  bufferSize: number = DEMO_SHELL_SP_BUFFER,
+): LiveInsert {
   const dsp = def.create(ctx.sampleRate);
   dsp.snap?.();
   if (mode !== undefined) dsp.setParam('mode', mode);
   const input = ctx.createGain();
   const output = ctx.createGain();
-  const sp = ctx.createScriptProcessor(256, 2, 2);
-  const tmpL = new Float32Array(256);
-  const tmpR = new Float32Array(256);
+  const size = spBufferForNode(bufferSize);
+  const sp = ctx.createScriptProcessor(size, 2, 2);
+  const tmpL = new Float32Array(size);
+  const tmpR = new Float32Array(size);
   sp.onaudioprocess = (ev) => {
     const n = ev.inputBuffer.length;
     const iL = ev.inputBuffer.getChannelData(0);

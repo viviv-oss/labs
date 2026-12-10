@@ -30,6 +30,11 @@ export class SessionLauncher {
   private globalStep = 0;
   private clock: ReturnType<typeof setInterval> | null = null;
   onChange: ((s: LaunchState) => void) | null = null;
+  /**
+   * Per-source silence (engine.allOff). Prefer this over spraying 128 noteOffs on a
+   * shared MIDI channel — that killed sibling strips once ~10+ tracks reused ch 9 / wraps.
+   */
+  onStopSource: ((sourceId: string) => void) | null = null;
 
   constructor(pipe: MidiPipe, tracks: TrackLookup) {
     this.pipe = pipe;
@@ -113,8 +118,8 @@ export class SessionLauncher {
     delete this.playing[sourceId];
     const track = this.tracks().find((t) => t.sourceId === sourceId);
     const ch = track?.midiChannel ?? 0;
-    // All-notes-off via pipe (not sink.noteOff bypass).
-    for (let n = 0; n < 128; n++) this.pipe.injectNoteOff(ch, n);
+    // Source-local allOff — never channel-wide noteOff storms (shared ch kills siblings).
+    this.onStopSource?.(sourceId);
     this.pipe.injectClipTrigger(ch, scene, false);
     if (Object.keys(this.playing).length === 0) this.clearClock();
     if (emit) this.emit();

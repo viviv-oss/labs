@@ -117,10 +117,12 @@ export class MidiPipe {
   /**
    * Attach a silent ScriptProcessor so try_pop runs on the audio quantum
    * (web stand-in for harness audio-callback drain).
+   * `bufferSize` defaults to 1024 — 256 was too hot under many-engine Session hosts.
    */
-  startAudioDrain(ctx: AudioContext): void {
+  startAudioDrain(ctx: AudioContext, bufferSize = 1024): void {
     this.stopDrain();
-    const sp = ctx.createScriptProcessor(256, 1, 1);
+    const size = Math.max(256, bufferSize);
+    const sp = ctx.createScriptProcessor(size, 1, 1);
     const mute = ctx.createGain();
     mute.gain.value = 0;
     sp.onaudioprocess = () => {

@@ -16,6 +16,11 @@ import {
   type MidiPackFile,
   type MidiPacksResponse,
 } from './midi-packs';
+import {
+  DEMO_SHELL_SP_BUFFERS,
+  spBufferForNode,
+  spBufferMs,
+} from '../script-processor-buffer';
 import { SessionPerfOverlay } from './perf-overlay';
 import { PianoRoll } from './piano-roll';
 import { createLiveSession, type LiveSession } from './session';
@@ -96,6 +101,12 @@ export function SessionPanel() {
       window.removeEventListener('pointerdown', resume);
       window.clearInterval(t);
     };
+  }, [session]);
+
+  // Keep transport buffer select in sync when auto-adapt steps size.
+  useEffect(() => {
+    if (!session) return;
+    return session.onBufferSizeChange(() => refresh());
   }, [session]);
 
   useEffect(() => {
@@ -186,6 +197,51 @@ export function SessionPanel() {
               onChange={(e) => session.launcher.setBpm(Number(e.target.value) || 120)}
             />
           </label>
+          <label
+            title={
+              'Ableton-ish callback buffer (128…4096). ' +
+              'Chrome Web Audio cannot set the CoreAudio device buffer like Live ' +
+              '(500R8 · 48k · 128 ≈ 9 ms overall). 128 clamps ScriptProcessor to 256. ' +
+              'Auto steps one size up on xrun/load, down when stable. ' +
+              'Manual pick turns auto off. latencyHint applies on Session boot.'
+            }
+          >
+            buffer
+            <select
+              value={session.bufferSize}
+              onChange={(e) => {
+                void (async () => {
+                  await session.setBufferSize(Number(e.target.value));
+                  refresh();
+                })();
+              }}
+            >
+              {DEMO_SHELL_SP_BUFFERS.map((n) => {
+                const ms = spBufferMs(n, session.ctx.sampleRate);
+                const sp = spBufferForNode(n);
+                const spNote = sp !== n ? ` · SP ${sp}` : '';
+                return (
+                  <option key={n} value={n}>
+                    {n} · {ms} ms{spNote}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
+          <label
+            className="sv-buffer-auto"
+            title="Auto-adapt: raise on xrun/load, lower after sustained calm (one step at a time)"
+          >
+            <input
+              type="checkbox"
+              checked={session.bufferAdapt.isEnabled()}
+              onChange={(e) => {
+                session.bufferAdapt.setEnabled(e.target.checked);
+                refresh();
+              }}
+            />
+            auto
+          </label>
           <button
             type="button"
             onClick={() => {
@@ -211,7 +267,9 @@ export function SessionPanel() {
             clear strips
           </button>
           <span className="hint">
-            {tracks.length} tracks · step {(launch.step % 16) + 1}/16
+            {tracks.length} tracks · step {(launch.step % 16) + 1}/16 · buf{' '}
+            {session.bufferSize}/{session.spBufferSize} ·{' '}
+            {spBufferMs(session.bufferSize, session.ctx.sampleRate)} ms
           </span>
         </div>
       </header>

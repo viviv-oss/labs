@@ -100,6 +100,19 @@ function ramp(g: AudioParam, v: number, ctx: AudioContext, t = 0.02): void {
   g.setTargetAtTime(v, ctx.currentTime, t);
 }
 
+/** User-facing strip level before N-track headroom (matches historical default). */
+export const SOURCE_STRIP_BASE_LEVEL = 0.75;
+/**
+ * Keep incoherent sum roughly stable as strips are added.
+ * REF=4 → no cut until 5th source; at 16 strips ≈ −6 dB per strip vs solo.
+ */
+export const SOURCE_HEADROOM_REF = 4;
+
+export function sourceHeadroomGain(sourceCount: number): number {
+  const n = Math.max(1, sourceCount);
+  return Math.min(1, Math.sqrt(SOURCE_HEADROOM_REF / n));
+}
+
 function makeMeter(ctx: AudioContext, from: AudioNode): AnalyserNode {
   const meter = ctx.createAnalyser();
   meter.fftSize = 256;
@@ -313,7 +326,7 @@ export class SessionMixGraph {
     const fader = this.ctx.createGain();
     const out = this.ctx.createGain();
     muteSolo.gain.value = 1;
-    fader.gain.value = 0.75;
+    fader.gain.value = SOURCE_STRIP_BASE_LEVEL;
     pan.pan.value = 0;
 
     input.connect(muteSolo);
@@ -339,12 +352,13 @@ export class SessionMixGraph {
       sendB,
       muted: false,
       solo: false,
-      level: 0.75,
+      level: SOURCE_STRIP_BASE_LEVEL,
       panValue: 0,
       audioTo,
     };
     this.sources.set(id, strip);
     this.applySoloMute();
+    this.applySourceHeadroom();
     return strip;
   }
 
@@ -365,6 +379,7 @@ export class SessionMixGraph {
     }
     this.sources.delete(id);
     this.applySoloMute();
+    this.applySourceHeadroom();
   }
 
   clearSources(): void {
@@ -436,12 +451,24 @@ export class SessionMixGraph {
     return s.input;
   }
 
+  /**
+   * Scale every source fader by 1/√N headroom so ~10–25 strips don't pile into
+   * the master limiter / clip the bus (perceived as sudden silence under load).
+   * Preserves each strip's user `level`; only the audible fader moves.
+   */
+  applySourceHeadroom(): void {
+    const g = sourceHeadroomGain(this.sources.size);
+    for (const s of this.sources.values()) {
+      ramp(s.fader.gain, s.level * g, this.ctx, 0.03);
+    }
+  }
+
   setLevel(id: string, level: number): void {
     const v = Math.min(1, Math.max(0, level));
     const src = this.sources.get(id);
     if (src) {
       src.level = v;
-      ramp(src.fader.gain, v, this.ctx);
+      ramp(src.fader.gain, v * sourceHeadroomGain(this.sources.size), this.ctx);
       return;
     }
     const bus = this.buses.get(id as BusId);

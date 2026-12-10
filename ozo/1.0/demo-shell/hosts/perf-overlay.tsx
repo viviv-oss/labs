@@ -3,6 +3,7 @@
  * Callback timing, rough render load, and late-callback drops. Not a product meter.
  */
 import { useEffect, useState } from 'react';
+import { DEMO_SHELL_SP_BUFFER, spBufferForNode } from '../script-processor-buffer';
 
 export function PerfOverlay({ ctx }: { ctx: AudioContext | null }) {
   const [row, setRow] = useState('audio idle');
@@ -12,7 +13,8 @@ export function PerfOverlay({ ctx }: { ctx: AudioContext | null }) {
       setRow(ctx ? `state ${ctx.state}` : 'audio idle');
       return;
     }
-    const sp = ctx.createScriptProcessor(256, 1, 1);
+    const size = spBufferForNode(DEMO_SHELL_SP_BUFFER);
+    const sp = ctx.createScriptProcessor(size, 1, 1);
     const sink = ctx.createGain();
     sink.gain.value = 0;
     const dummy = ctx.createGain();
@@ -25,7 +27,7 @@ export function PerfOverlay({ ctx }: { ctx: AudioContext | null }) {
     let drops = 0;
     let callbackMs = 0;
     let load = 0;
-    const quantum = (256 / ctx.sampleRate) * 1000;
+    const quantum = (size / ctx.sampleRate) * 1000;
     sp.onaudioprocess = () => {
       const now = performance.now();
       const dt = now - last;
