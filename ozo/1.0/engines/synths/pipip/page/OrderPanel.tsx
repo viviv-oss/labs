@@ -2,9 +2,9 @@
 // move frames and set the loop point, and the current frame's patterns per channel (pick another, rest, a new one,
 // or make a shared one unique). Song settings sit under it.
 import { PickList, PillButton, Select, Stepper, TextField, TrackerStack } from 'maia-ui';
-import { deleteFrame, duplicateFrame, insertFrame, moveFrame, newPattern, setFramePattern, setLoop, uniqueAt } from '../synths/chip/arrange';
-import { REST, type TrackerSong, hex } from '../synths/chip/song';
-import { songBpm } from '../synths/chip/sequencer';
+import { deleteFrame, duplicateFrame, insertFrame, moveFrame, newPattern, setFramePattern, setLoop, uniqueAt } from '../dsp/arrange';
+import { REST, type TrackerSong, hex } from '../dsp/song';
+import { songBpm } from '../dsp/sequencer';
 
 export function OrderPanel({ song, frame, ch, onFrame, edit, names }: {
   song: TrackerSong; frame: number; ch: number; onFrame: (f: number) => void;

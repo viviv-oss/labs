@@ -1,7 +1,7 @@
 // dilid's own AudioWorklet ('dilid-pop'): one StretchDsp (modules/fx/effects/stretch.ts, the same DSP as kerek's
 // Stretch slot) on a stereo in/out, plus a buffer load (a capture or a file as the held source) that the rack's slot has
 // no message for. Loaded by node.ts through Vite's `?worker&url`.
-import { StretchDsp } from '../fx/effects/stretch';
+import { StretchDsp } from '../dsp/stretch';
 
 declare const sampleRate: number;
 declare class AudioWorkletProcessor { readonly port: MessagePort; constructor(options?: unknown); }

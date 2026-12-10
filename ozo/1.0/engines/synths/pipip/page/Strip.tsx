@@ -3,8 +3,8 @@
 // strip re-renders as levels move. Under Reduce Motion the scope and meter change once per row.
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Meter, PillButton } from 'maia-ui';
-import { WAVES } from '../synths/chip/format';
-import type { ChanOut } from '../synths/chip/sequencer';
+import { WAVES } from '../dsp/format';
+import type { ChanOut } from '../dsp/sequencer';
 
 /** What the page publishes each animation frame: the sounding tick's channel states, and its row. */
 class LiveStore {

@@ -1,6 +1,6 @@
 // A tumut chain (or one pattern) as a Standard MIDI File: GM drum notes on channel 10, swing, accents, chance and
 // ratchets as they play (chance steps drawn from a fixed seed, so the same chain exports the same file).
-import { encodeMidi } from '../../capture/core/midi';
+import { encodeMidi } from '../../../capture/core/midi';
 import { breakMidiEvents } from './breaks';
 import { type Hit, type Pattern, type SeqSettings, Sequencer, stepSeconds } from './sequencer';
 

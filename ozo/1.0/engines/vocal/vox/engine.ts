@@ -3,8 +3,8 @@
 // own nodes, while vox runs every voice, the chop effects and the limiter inside one AudioWorklet (VoxSynth), so
 // the choir copies, stutter, gate and mono legato can see each other. It reuses the core's Master (volume, safety
 // limiter, analyser) and the param schema. Presets are the 51 styles.
-import { Master } from '../synths/engine/master';
-import { type ParamSpec, type Preset, type SynthEngine, clamp, defaults, fit } from '../synths/engine/types';
+import { Master } from '../../synths/engine/master';
+import { type ParamSpec, type Preset, type SynthEngine, clamp, defaults, fit } from '../../synths/engine/types';
 import { STYLES } from './data.gen';
 import type { VoxMessage } from './processor';
 import { PARAMS, controlValue, isVoiceParam, styleValues, voiceValue } from './params';

@@ -1,8 +1,8 @@
 // Plays a chip Song live: the sequencer runs on the main thread about 150 ms ahead and posts each tick to the
 // AudioWorklet (processor.js) with its exact frame. Start and stop fade the output with the shared envelope helpers
 // (engine/adsr.ts: the release holds the current level, so stopping mid-note never clicks).
-import { type Adsr, releaseTail, scheduleAttack, scheduleRelease } from '../engine/adsr';
-import { Master } from '../engine/master';
+import { type Adsr, releaseTail, scheduleAttack, scheduleRelease } from '../../engine/adsr';
+import { Master } from '../../engine/master';
 import { CHIPS } from './chips';
 import type { Song } from './format';
 import { SAMPLES, tableFrom } from './samples';

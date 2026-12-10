@@ -2,10 +2,10 @@
 // (the chosen voice, the cursor, the view). Every view reads this and edits through it, so all four show the same kit
 // and pattern. Plain TypeScript; React reads it with useSyncExternalStore (useTumut).
 import { useSyncExternalStore } from 'react';
-import { DrumMachine, type StepEvent } from '../synths/drums/engine';
-import { QWERTY, gmVoice } from '../synths/drums/gm';
-import { MODEL_NAMES, PARAMS } from '../synths/drums/params';
-import { type Pattern, stepSeconds } from '../synths/drums/sequencer';
+import { DrumMachine, type StepEvent } from '../dsp/engine';
+import { QWERTY, gmVoice } from '../dsp/gm';
+import { MODEL_NAMES, PARAMS } from '../dsp/params';
+import { type Pattern, stepSeconds } from '../dsp/sequencer';
 import { fromUnit, levelOf, patternToText, textToPattern, toUnit, velLevel, VOICE_IDS, withChance, withLevel, withRatchet, type VoiceId } from './model';
 
 export { MODEL_NAMES, PARAMS, QWERTY, fromUnit, toUnit };

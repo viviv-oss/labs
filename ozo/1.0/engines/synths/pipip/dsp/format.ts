@@ -12,7 +12,7 @@
 //   fx    a letter or digit plus two hex digits; up to two per cell ("..." for none). See EFFECTS.
 //
 // Everything is original: songs are written for this format, never converted from someone else's module.
-import type { Adsr } from '../engine/adsr';
+import type { Adsr } from '../../engine/adsr';
 
 export type Wave = 'pulse' | 'triangle' | 'tri' | 'saw' | 'noise' | 'wave' | 'sample';
 /** Index order of waves on the wire (the tick plan carries the index). */

@@ -1,9 +1,9 @@
 // What the three views draw, worked out from the song: grid text, the song map's heat, the arrangement's clips, and
 // where the playhead is in the song for whatever the transport is playing. Pure, so it is tested.
-import { type ClipRun, clipRuns, frameStarts } from '../synths/chip/arrange';
-import type { Cell } from '../synths/chip/format';
-import { REST, type TrackerSong, cellAt, frameRows, hex } from '../synths/chip/song';
-import { noteName } from '../synths/chip/format';
+import { type ClipRun, clipRuns, frameStarts } from '../dsp/arrange';
+import type { Cell } from '../dsp/format';
+import { REST, type TrackerSong, cellAt, frameRows, hex } from '../dsp/song';
+import { noteName } from '../dsp/format';
 
 /** A cell as the grid's five fields: note, instrument, volume, two effects. */
 export function cellFields(c: Cell): string[] {

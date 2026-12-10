@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { encodeMidi, readMidi } from '../../capture/core/midi';
+import { encodeMidi, readMidi } from '../../../capture/core/midi';
 import { BREAKS, CELLS, STYLES, applyGrit, arrange, arrangedHits, breakMidiEvents, cellVoices, identityCells, initialBreak, loopSeconds, randomiseInStyle, rechop, renderBreak, renderSource, sourceHits } from './breaks';
 import { KITS } from './kits';
 import { MODELS } from './processor.js';

@@ -34,7 +34,11 @@ export const releaseTail = (env: Adsr): number => Math.max(MIN_STAGE, env.releas
 /** Note-on: param goes base -> base + depth over the attack, then decays to base + depth * sustain. */
 export function scheduleAttack(param: AudioParam, env: Adsr, t0: number, depth: number, base = 0): void {
   const a = Math.max(MIN_STAGE, env.attack);
-  param.cancelScheduledValues(t0);
+  // PolyEngine note-on uses t0 ≈ currentTime+5ms. cancel/set only at t0 leaves the param at its
+  // intrinsic default until then (GainNode.gain = 1) — a discontinuity into the bus, then a snap
+  // to base at t0. Pin base from time 0 (clamped to now) and hold through t0 so lookahead is silent.
+  param.cancelScheduledValues(0);
+  param.setValueAtTime(base, 0);
   param.setValueAtTime(base, t0);
   param.linearRampToValueAtTime(base + depth, t0 + a);
   param.setTargetAtTime(base + depth * env.sustain, t0 + a, Math.max(MIN_STAGE, env.decay) / TAU);

@@ -1,7 +1,7 @@
 // Small pieces the crusher effects share (crush, chipcrush, fold, glitch): a seeded random source, a
 // retunable state-variable low-pass, a 2x halfband pair for oversampling, and the two's-complement quantiser.
 // Plain TypeScript, no allocation per sample.
-import { flush } from '../core';
+import { flush } from '../../core';
 
 /** xorshift32 in 0..1. Seeded, so a glitch pattern is the same every time for the same seed. */
 export class Rng {

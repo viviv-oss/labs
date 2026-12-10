@@ -1,13 +1,13 @@
 // pipip's tracker state: the song with its undo history, the cursor, selection, edit mode, octave and step, the
 // clipboard and the view. One reducer, pure, so every key and click is testable without a browser. The three views
 // (grid, map, arrangement) share it, so switching keeps the cursor, selection and playhead.
-import { CHIPS } from '../synths/chip/chips';
-import { EFFECTS, type Cell } from '../synths/chip/format';
+import { CHIPS } from '../dsp/chips';
+import { EFFECTS, type Cell } from '../dsp/format';
 import {
   type Block, type Clip, type History, apply, clearBlock, copyBlock, deleteRow, history, insertRow, interpolate,
   normBlock, pasteBlock, redo, setCell, setNote, transposeBlock, undo,
-} from '../synths/chip/edit';
-import { type TrackerSong, cellAt, frameRows } from '../synths/chip/song';
+} from '../dsp/edit';
+import { type TrackerSong, cellAt, frameRows } from '../dsp/song';
 
 /** Fields of a cell, left to right. */
 export const FIELDS = ['note', 'inst', 'vol', 'fx1', 'fx2'] as const;

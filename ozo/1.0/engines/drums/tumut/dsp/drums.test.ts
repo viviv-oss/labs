@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { defaults } from '../engine/types';
+import { defaults } from '../../../synths/engine/types';
 import { GM_NOTES, QWERTY, VOICE_NOTE, gmVoice } from './gm';
 import { KITS } from './kits';
 import { DEFAULT_DECAY, PARAMS, VOICE_IDS, voiceValues } from './params';

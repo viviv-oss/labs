@@ -21,7 +21,7 @@
 //
 // `StretchReader` (WSOLA and Granular over any `Tape`) is exported: the looper's Keep pitch mode reads its loop with
 // it. Fully wet. Seeded randomness (scatter, smear phases), so a seed always gives the same output.
-import { type EffectDef, type EffectDsp, type ParamSpec, Smoother, smoothers, snapAll } from '../core';
+import { type EffectDef, type EffectDsp, type ParamSpec, Smoother, smoothers, snapAll } from '../../core';
 import { Rng } from './crushkit';
 import { Glide } from './glide';
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
-import { DrumMachine } from '../synths/drums/engine';
-import { KITS } from '../synths/drums/kits';
-import { type Step, formatPattern, parsePattern } from '../synths/drums/sequencer';
+import { DrumMachine } from '../dsp/engine';
+import { KITS } from '../dsp/kits';
+import { type Step, formatPattern, parsePattern } from '../dsp/sequencer';
 import { renderHit } from './hitShape';
 import { GLYPHS, cellChars, chanceDigit, levelOf, patternToText, stepWeights, stepWords, swingShare, textToPattern, velLevel, withChance, withLevel, withRatchet } from './model';
 import { TumutStore, VIEWS, fromUnit, toUnit } from './store';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
-import { midiToHz } from '../engine/types';
+import { midiToHz } from '../../engine/types';
 import { CHIPS, snapDuty, snapVol, validate } from './chips';
 import { type Song, parseCell, parseNote } from './format';
 import { ChipCore, blep, crush, lfsrSequence, tri4 } from './processor.js';

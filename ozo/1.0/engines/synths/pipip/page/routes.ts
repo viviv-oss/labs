@@ -15,11 +15,11 @@ import { join, relative } from 'node:path';
 import { body, fail, json, type Ctx } from '../../server/http';
 import { SANDBOX, STAGING } from '../library';
 import { loopback } from '../mode';
-import { CHIPS } from '../synths/chip/chips';
-import { midiFile } from '../synths/chip/midi';
-import { renderSong, renderStems, wav } from '../synths/chip/render';
-import { songBpm } from '../synths/chip/sequencer';
-import { load, save, toEngine } from '../synths/chip/song';
+import { CHIPS } from '../dsp/chips';
+import { midiFile } from '../dsp/midi';
+import { renderSong, renderStems, wav } from '../dsp/render';
+import { songBpm } from '../dsp/sequencer';
+import { load, save, toEngine } from '../dsp/song';
 
 const DIR = () => process.env.OZO_PIPIP_DIR ?? join(STAGING, 'ozo', 'pipip');
 const SONGS = () => join(DIR(), 'songs');

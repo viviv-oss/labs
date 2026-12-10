@@ -1,6 +1,6 @@
 // The drum machine's param schema: six controls on every voice (tune, decay, tone, level, pan, drive), a few voice
 // extras (the kick's punch and click, the snare's snap) and the kit's mix (drive, crush). Ids are `<voice>.<param>`.
-import type { ParamSpec } from '../engine/types';
+import type { ParamSpec } from '../../../synths/engine/types';
 import type { VoiceId, VoiceParams } from './processor.js';
 
 export const VOICE_IDS: readonly VoiceId[] = ['kick', 'snare', 'clap', 'rim', 'chh', 'ohh', 'tomL', 'tomM', 'tomH', 'cow', 'crash', 'ride', 'tex'];

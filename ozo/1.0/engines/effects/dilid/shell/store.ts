@@ -5,7 +5,7 @@
 //     or a dropped audio file, decoded in memory only. Nothing is saved or sent.
 // Settings are shared by every dilid node (node.ts dilidValues), so the mixer's own dilid inserts follow them too.
 import { MASTER, routing, routingStarted } from '../bus';
-import { STRETCH_PRESETS } from '../fx/effects/stretch';
+import { STRETCH_PRESETS } from '../dsp/stretch';
 import { decodeAudio, takeCapture, type Taken } from '../pops/capture';
 import { createDilidNode, dilidMix, dilidValues, setDilid, setDilidMix, setDilidTempo, type DilidNode, type DilidReport } from './node';
 

@@ -1,6 +1,6 @@
 // The vox engine's controls as ParamSpecs (the shared synth schema: every value a number, choices are indexes).
 // Voice params keep their SPEC.md ids and ranges; the live engine's own controls are under "chop.".
-import type { ParamSpec } from '../synths/engine/types';
+import type { ParamSpec } from '../../synths/engine/types';
 import { VOICE_DEFAULTS } from './dsp/data';
 import type { PlayMode, SynthControls } from './dsp/synth';
 import type { SizeName, SourceMode, StyleJson, VoiceParams } from './dsp/types';

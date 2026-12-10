@@ -1,8 +1,8 @@
 // tumut, the drum machine (code name drums): thirteen synthesized voices in one AudioWorklet (processor.js), a step sequencer that runs on
 // its own transport or follows an outside clock, and original kits. It meets the shared SynthEngine contract, so
 // noteOn plays the GM drum map; `trigger(voice, time, velocity)` is the direct way in for Generate and other hosts.
-import { Master } from '../engine/master';
-import { type ParamSpec, type Preset, type SynthEngine, clamp, defaults, fit } from '../engine/types';
+import { Master } from '../../../synths/engine/master';
+import { type ParamSpec, type Preset, type SynthEngine, clamp, defaults, fit } from '../../../synths/engine/types';
 import { gmVoice } from './gm';
 import { KITS, type Kit } from './kits';
 import { PARAMS, VOICE_IDS, voiceValues } from './params';

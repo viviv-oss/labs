@@ -2,7 +2,7 @@
 // A plain one-pole smoother starts moving at full speed the instant a knob turns, so a read point riding it gets a
 // kink (a sudden change of playback speed) that clicks on pure tones. Two one-poles in series start from rest and
 // settle smoothly, which makes a time change sound like tape speeding up and slowing down instead of a click.
-import { smoothCoef } from '../core';
+import { smoothCoef } from '../../core';
 
 export class Glide {
   private a: number; private b: number; private target: number; private coef: number;

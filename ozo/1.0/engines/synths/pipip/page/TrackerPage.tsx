@@ -10,14 +10,14 @@ import {
   ClipLanes, Help, Keycap, PillButton, PlayButton, Select, SongMap, Stepper, Tabs, Toggle, ToastStack, TrackerBar,
   TrackerGrid, TrackerStack, useReducedMotion, useToasts, type GridSel,
 } from 'maia-ui';
-import { type ClipRun, duplicateClip, deleteClip, frameAtRow, frameStarts, moveClip, resizeClip } from '../synths/chip/arrange';
-import { CHIPS, CHIP_IDS } from '../synths/chip/chips';
-import type { ChipId, Song } from '../synths/chip/format';
-import { ChipPlayer } from '../synths/chip/player';
-import { songBpm } from '../synths/chip/sequencer';
-import { type TrackerSong, cellAt, frameRows, fromEngine, hex, load, newSong, save, toEngine } from '../synths/chip/song';
-import { type PlayMode, muteMask, playRequest, previewRequest, toggleSolo } from '../synths/chip/transport';
-import { TUNES } from '../synths/chip/tunes';
+import { type ClipRun, duplicateClip, deleteClip, frameAtRow, frameStarts, moveClip, resizeClip } from '../dsp/arrange';
+import { CHIPS, CHIP_IDS } from '../dsp/chips';
+import type { ChipId, Song } from '../dsp/format';
+import { ChipPlayer } from '../dsp/player';
+import { songBpm } from '../dsp/sequencer';
+import { type TrackerSong, cellAt, frameRows, fromEngine, hex, load, newSong, save, toEngine } from '../dsp/song';
+import { type PlayMode, muteMask, playRequest, previewRequest, toggleSolo } from '../dsp/transport';
+import { TUNES } from '../dsp/tunes';
 import { useMidiInput } from '../keys/useMidiInput';
 import { MidiChip } from '../keys/MidiChip';
 import { liveLink } from '../livelink/client';

@@ -6,8 +6,8 @@
 //   - a portable Playground node (Patchable): in, out, and a mix input.
 // Every live node follows the pop's settings (`dilidValues`), so a node the mixer rebuilds starts where the pop is.
 import { registerInsert, type LiveInsert } from '../bus/inserts';
-import { STRETCH_PARAMS } from '../fx/effects/stretch';
-import { fit } from '../synths/engine/types';
+import { STRETCH_PARAMS } from '../dsp/stretch';
+import { fit } from '../../../synths/engine/types';
 import type { Patchable, PortSpec, PortTarget } from '../synths/wasm-dsp/ports';
 import type { DilidMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';

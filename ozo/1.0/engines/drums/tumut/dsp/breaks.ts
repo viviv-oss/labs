@@ -9,7 +9,7 @@ import { DrumCore, ceiling } from './processor.js';
 import type { VoiceId } from './processor.js';
 import { VOICE_NOTE } from './gm';
 import { type Hit, type PatternText, parsePattern, seeded, stepHits, stepSeconds } from './sequencer';
-import { defaults, fit } from '../engine/types';
+import { defaults, fit } from '../../../synths/engine/types';
 
 /** Two bars of 16ths. */
 export const BREAK_STEPS = 32;

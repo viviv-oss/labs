@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
-import { fit } from '../../synths/engine/types';
-import { BLOCK, SR, effectContract, finite, maxed, mean, noise, peak, rms, run, sine } from '../testkit';
+import { fit } from '../../../synths/engine/types';
+import { BLOCK, SR, effectContract, finite, maxed, mean, noise, peak, rms, run, sine } from '../../testkit';
 import { tone, zeroCrossHz } from './crushmeasure';
 import { STRETCH, STRETCH_PRESETS, SmearEngine, StretchDsp, barsToSamples } from './stretch';
 

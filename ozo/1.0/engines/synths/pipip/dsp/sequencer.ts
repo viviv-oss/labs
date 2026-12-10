@@ -1,8 +1,8 @@
 // The tracker sequencer: turns a Song into ticks, each tick saying what every channel sounds like (wave, pitch,
 // level, width…). Pure TypeScript, no audio: the AudioWorklet (processor.js), the numpy renderer and the tests all
 // read the same ticks, so the timing and effect maths live in one place.
-import { type Adsr, adsrLevel } from '../engine/adsr';
-import { midiToHz } from '../engine/types';
+import { type Adsr, adsrLevel } from '../../engine/adsr';
+import { midiToHz } from '../../engine/types';
 import { CHIPS, type Chip, snapDuty, snapVol } from './chips';
 import { type Cell, type Instrument, type Macro, type Song, WAVES, parseRow } from './format';
 import { SAMPLE_NAMES } from './samples';

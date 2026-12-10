@@ -5,7 +5,7 @@ import {
   Chip, ChipRow, ControlGrid, Keycap, NumberField, Param, PillButton, PlayButton, Segmented, Select, Slider, StepPads, Toggle,
   type StepLane,
 } from 'maia-ui';
-import { KEY_FOR } from '../synths/drums/gm';
+import { KEY_FOR } from '../dsp/gm';
 import { fmtParam, GLYPHS, levelOf, LEVEL_NAMES, stepWords, VOICE_IDS, VOICE_LABELS, VOICE_SHORT, chanceDigit, type VoiceId } from './model';
 import { MODEL_NAMES, PARAMS, fromUnit, toUnit, type TumutStore, useTumut } from './store';
 

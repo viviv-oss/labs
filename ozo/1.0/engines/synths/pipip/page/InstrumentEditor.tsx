@@ -2,11 +2,11 @@
 // and a drawn graph per macro (volume, arpeggio, pitch, width) with loop and release markers. A keyboard under it
 // previews notes. Every change is one undoable song edit.
 import { BarDraw, MacroGraph, PickList, PillButton, Segmented, Select, Slider, Stepper, TextField, Toggle, TrackerStack } from 'maia-ui';
-import { CHIPS } from '../synths/chip/chips';
-import { DEFAULT_ENV } from '../synths/chip/sequencer';
-import type { Instrument, Macro, Macros, Wave } from '../synths/chip/format';
-import { SAMPLE_NAMES } from '../synths/chip/samples';
-import { type TrackerSong, hex } from '../synths/chip/song';
+import { CHIPS } from '../dsp/chips';
+import { DEFAULT_ENV } from '../dsp/sequencer';
+import type { Instrument, Macro, Macros, Wave } from '../dsp/format';
+import { SAMPLE_NAMES } from '../dsp/samples';
+import { type TrackerSong, hex } from '../dsp/song';
 import { Piano } from '../keys/Piano';
 
 const KINDS: { id: keyof Macros; label: string; min: number; max: number; bipolar?: boolean; init: number; help: string }[] = [

@@ -3,7 +3,7 @@
 // the pop takes dilid off the master and stops its buffer. Nothing is on until a click. maia-ui controls only.
 import { useState, useSyncExternalStore } from 'react';
 import { ComfortControls, Dropzone, Help, PillButton, PrimaryButton, Segmented, Select, Slider, TabPanel, Tabs, Toggle, XYPad } from 'maia-ui';
-import { STRETCH_MODES, STRETCH_PRESETS } from '../fx/effects/stretch';
+import { STRETCH_MODES, STRETCH_PRESETS } from '../dsp/stretch';
 import { pad } from './pad';
 import { dilid } from './store';
 import './dilid.css';

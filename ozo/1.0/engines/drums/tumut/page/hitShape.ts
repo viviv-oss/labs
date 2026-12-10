@@ -1,8 +1,8 @@
 // What one hit of a voice looks like, rendered offline from the real voice core (processor.js, the same code the
 // worklet runs): peak envelope in time, so Hit Anatomy draws the actual sound and not a sketch. Nothing is played.
-import { DrumCore, VOICES } from '../synths/drums/processor.js';
-import { voiceValues } from '../synths/drums/params';
-import type { VoiceId } from '../synths/drums/processor.js';
+import { DrumCore, VOICES } from '../dsp/processor.js';
+import { voiceValues } from '../dsp/params';
+import type { VoiceId } from '../dsp/processor.js';
 
 export interface HitShape {
   /** Seconds the drawing spans. */

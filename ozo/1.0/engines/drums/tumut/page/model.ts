@@ -1,9 +1,9 @@
 // tumut's drum model, pure (no audio, no React): the five step levels (. g o x X), chance and ratchet as the
 // characters they are written with, the pattern as text and back, and the numbers the views draw from (weight, swing).
 // Every view of the page reads these over the same engine pattern, so a change in one is the same change in all.
-import { PARAMS, VOICE_IDS, VOICE_LABELS, VOICE_SHORT } from '../synths/drums/params';
-import type { VoiceId } from '../synths/drums/processor.js';
-import { type Pattern, type PatternText, type Step, formatPattern, parsePattern } from '../synths/drums/sequencer';
+import { PARAMS, VOICE_IDS, VOICE_LABELS, VOICE_SHORT } from '../dsp/params';
+import type { VoiceId } from '../dsp/processor.js';
+import { type Pattern, type PatternText, type Step, formatPattern, parsePattern } from '../dsp/sequencer';
 
 export { VOICE_IDS, VOICE_LABELS, VOICE_SHORT };
 export type { VoiceId };

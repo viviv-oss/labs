@@ -29,6 +29,8 @@ export function filterAmpVoice(
   filter.frequency.setValueAtTime(s.cutoff, t);
   filter.Q.setValueAtTime(s.res, t);
   const amp = ctx.createGain();
+  // Default gain is 1; zero before the node is live (same pattern as physical / chip player).
+  amp.gain.value = 0;
   filter.connect(amp).connect(dest);
   const peak = VOICE_PEAK * (0.35 + 0.65 * s.velocity);
   scheduleAttack(amp.gain, s.amp, t, peak);

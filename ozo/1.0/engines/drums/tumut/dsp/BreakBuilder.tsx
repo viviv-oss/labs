@@ -5,11 +5,11 @@
 // Every hit is tumut's own synthesis: no sampled breaks. Every control is maia-ui's.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ClipView, ControlGrid, PaneGroup, Param, PillButton, PlayButton, Segmented, Select } from 'maia-ui';
-import { CaptureBar } from '../../capture/CaptureBar';
+import { CaptureBar } from '../../../capture/CaptureBar';
 import { HOLO_CLIP, Scope } from '../../instruments/Scope';
-import { useCapture } from '../../capture/useCapture';
-import { encodeWav } from '../../capture/core/audio';
-import { encodeMidi } from '../../capture/core/midi';
+import { useCapture } from '../../../capture/useCapture';
+import { encodeWav } from '../../../capture/core/audio';
+import { encodeMidi } from '../../../capture/core/midi';
 import { BreakPlayer } from './breakPlayer';
 import {
   BREAKS, type BreakState, type BreakStyle, CELLS, type Cell, MAX_BPM, MIN_BPM, STYLES, type Stereo, applyGrit, applyStyle, arrange,

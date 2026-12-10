@@ -1,6 +1,6 @@
 // Plays a rendered break as a seamless loop. A new render (an edit) takes over at the next loop boundary, so the
 // groove never stutters while you chop; tempo changes take over at the boundary too.
-import { Master } from '../engine/master';
+import { Master } from '../../../synths/engine/master';
 import type { Stereo } from './breaks';
 
 export class BreakPlayer {
