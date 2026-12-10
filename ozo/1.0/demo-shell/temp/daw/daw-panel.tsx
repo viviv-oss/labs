@@ -155,8 +155,13 @@ export function DawPanel() {
                     max={1}
                     step={0.01}
                     value={s.panValue}
+                    title="double-click to centre"
                     onChange={(e) => {
                       graph.setPan(s.id, Number(e.target.value));
+                      refresh();
+                    }}
+                    onDoubleClick={() => {
+                      graph.setPan(s.id, 0);
                       refresh();
                     }}
                   />

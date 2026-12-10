@@ -73,8 +73,19 @@ export const DEMO_GRAPH: readonly GraphNodeSpec[] = [
   { id: 'master', type: 'master', label: 'master', out: null },
 ] as const;
 
-function ramp(g: AudioParam, v: number, ctx: AudioContext, t = 0.02): void {
-  g.setTargetAtTime(v, ctx.currentTime, t);
+/** Click-free AudioParam glide (product bus laws: cancel+hold, then linear ramp over RAMP_S). */
+const RAMP_S = 0.02;
+
+function ramp(g: AudioParam, v: number, ctx: AudioContext, s = RAMP_S): void {
+  const t = ctx.currentTime;
+  // Interrupting mid-ramp: cancelAndHoldAtTime keeps the value reached (plain cancel jumps back).
+  const h = g as AudioParam & { cancelAndHoldAtTime?(at: number): AudioParam };
+  if (typeof h.cancelAndHoldAtTime === 'function') h.cancelAndHoldAtTime(t);
+  else {
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(g.value, t);
+  }
+  g.linearRampToValueAtTime(v, t + s);
 }
 
 /**
