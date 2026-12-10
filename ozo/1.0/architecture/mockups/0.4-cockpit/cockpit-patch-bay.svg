@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">Ozo 0.4 cockpit with Moog-style patch bay</title>
+  <desc id="desc">Same flat cockpit plus expanded patch-bay section for routing-capable engines, with jacks and cables.</desc>
+  <defs>
+    <radialGradient id="bgGlow" cx="12%" cy="-5%" r="70%">
+      <stop offset="0%" stop-color="#1c2433"/>
+      <stop offset="100%" stop-color="#12141a"/>
+    </radialGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#c4a35a"/>
+    </marker>
+    <marker id="arrowGhost" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#2a2e38"/>
+    </marker>
+    <style type="text/css"><![CDATA[
+      .fg { fill: #e8e6e1; }
+      .muted { fill: #9a968c; }
+      .accent { fill: #c4a35a; }
+      .label { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; font-size: 11px; }
+      .title { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+      .caption { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; font-size: 10px; }
+      .mono { font-family: ui-monospace, "IBM Plex Mono", monospace; font-size: 10px; }
+      .jack-label { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; font-size: 9px; }
+    ]]></style>
+  </defs>
+
+  <rect width="960" height="560" fill="url(#bgGlow)"/>
+  <text x="24" y="28" class="caption muted">ozo 0.4 · cockpit + patch bay · engine.routing present</text>
+
+  <!-- cockpit panel -->
+  <rect x="24" y="40" width="912" height="500" fill="#1a1e28" stroke="#2a2e38"/>
+
+  <!-- header -->
+  <rect x="24" y="40" width="912" height="44" fill="#161a22" stroke="#2a2e38"/>
+  <text x="40" y="67" class="title fg">three-osc</text>
+  <rect x="148" y="50" width="120" height="22" fill="#12161f" stroke="#2a2e38"/>
+  <text x="158" y="65" class="label muted">preset ▾  semi-mod</text>
+  <rect x="280" y="50" width="90" height="22" fill="#12161f" stroke="#2a2e38"/>
+  <text x="290" y="65" class="label muted">insert ▾  —</text>
+  <text x="390" y="65" class="label muted">vol</text>
+  <rect x="414" y="58" width="100" height="6" fill="#0c0e14" stroke="#2a2e38"/>
+  <rect x="414" y="58" width="70" height="6" fill="#c4a35a"/>
+  <circle cx="484" cy="61" r="4.5" fill="#e8e6e1"/>
+  <text x="540" y="65" class="label" fill="#8fbf8f">routing · 3 cables</text>
+  <text x="780" y="65" class="caption muted">track 07 · mock:routable</text>
+
+  <!-- play strip compact -->
+  <rect x="24" y="84" width="912" height="44" fill="#141820"/>
+  <g transform="translate(40,96)">
+    <rect x="0" y="0" width="28" height="22" fill="#2a3140" stroke="#2a2e38"/>
+    <rect x="32" y="0" width="28" height="22" fill="#c4a35a"/>
+    <rect x="64" y="0" width="28" height="22" fill="#2a3140" stroke="#2a2e38"/>
+    <rect x="96" y="0" width="28" height="22" fill="#2a3140" stroke="#2a2e38"/>
+    <rect x="128" y="0" width="28" height="22" fill="#2a3140" stroke="#2a2e38"/>
+    <rect x="160" y="0" width="28" height="22" fill="#2a3140" stroke="#2a2e38"/>
+    <rect x="192" y="0" width="28" height="22" fill="#2a3140" stroke="#2a2e38"/>
+    <rect x="224" y="0" width="28" height="22" fill="#2a3140" stroke="#2a2e38"/>
+  </g>
+  <text x="300" y="112" class="caption muted">play strip</text>
+
+  <!-- compact knob rack row -->
+  <rect x="40" y="140" width="280" height="100" fill="#161a22" stroke="#2a2e38"/>
+  <text x="52" y="158" class="label muted">Osc</text>
+  <g transform="translate(52,170)">
+    <text x="0" y="12" class="caption muted">osc1 level</text>
+    <rect x="80" y="5" width="100" height="5" fill="#0c0e14" stroke="#2a2e38"/>
+    <rect x="80" y="5" width="70" height="5" fill="#c4a35a"/>
+    <text x="0" y="36" class="caption muted">osc2 detune</text>
+    <rect x="80" y="29" width="100" height="5" fill="#0c0e14" stroke="#2a2e38"/>
+    <rect x="80" y="29" width="45" height="5" fill="#c4a35a"/>
+    <text x="0" y="60" class="caption muted">osc3 wave</text>
+    <rect x="80" y="48" width="100" height="16" fill="#12161f" stroke="#2a2e38"/>
+    <text x="88" y="60" class="caption muted">square ▾</text>
+  </g>
+
+  <rect x="340" y="140" width="280" height="100" fill="#161a22" stroke="#2a2e38"/>
+  <text x="352" y="158" class="label muted">Filter</text>
+  <g transform="translate(352,170)">
+    <text x="0" y="12" class="caption muted">cutoff</text>
+    <rect x="80" y="5" width="100" height="5" fill="#0c0e14" stroke="#2a2e38"/>
+    <rect x="80" y="5" width="62" height="5" fill="#c4a35a"/>
+    <text x="0" y="36" class="caption muted">reso</text>
+    <rect x="80" y="29" width="100" height="5" fill="#0c0e14" stroke="#2a2e38"/>
+    <rect x="80" y="29" width="38" height="5" fill="#c4a35a"/>
+    <text x="0" y="60" class="caption muted">env→filt</text>
+    <rect x="80" y="53" width="100" height="5" fill="#0c0e14" stroke="#2a2e38"/>
+    <rect x="80" y="53" width="80" height="5" fill="#c4a35a"/>
+  </g>
+
+  <rect x="640" y="140" width="280" height="100" fill="#161a22" stroke="#2a2e38"/>
+  <text x="652" y="158" class="label muted">Envelope / Amp</text>
+  <g transform="translate(652,170)">
+    <text x="0" y="12" class="caption muted">A  D  S  R</text>
+    <rect x="0" y="24" width="40" height="5" fill="#c4a35a"/>
+    <rect x="50" y="24" width="55" height="5" fill="#c4a35a"/>
+    <rect x="115" y="24" width="70" height="5" fill="#c4a35a"/>
+    <rect x="195" y="24" width="45" height="5" fill="#c4a35a"/>
+    <text x="0" y="56" class="caption muted">VCA level</text>
+    <rect x="80" y="49" width="100" height="5" fill="#0c0e14" stroke="#2a2e38"/>
+    <rect x="80" y="49" width="88" height="5" fill="#c4a35a"/>
+  </g>
+
+  <!-- PATCH BAY -->
+  <rect x="40" y="256" width="880" height="260" fill="#12161f" stroke="#c4a35a" stroke-width="1"/>
+  <text x="54" y="278" class="label accent">Patch bay</text>
+  <text x="140" y="278" class="caption muted">Moog-style · out → in only · ghost = factory normalling</text>
+
+  <!-- Source column -->
+  <text x="70" y="310" class="caption muted">sources (out)</text>
+  <!-- Osc1 out -->
+  <rect x="54" y="320" width="100" height="28" fill="#1a1e28" stroke="#2a2e38"/>
+  <circle cx="70" cy="334" r="7" fill="#0c0e14" stroke="#c4a35a" stroke-width="2"/>
+  <circle cx="70" cy="334" r="2.5" fill="#c4a35a"/>
+  <text x="84" y="338" class="jack-label fg">Osc1 out</text>
+
+  <!-- Osc2 out -->
+  <rect x="54" y="358" width="100" height="28" fill="#1a1e28" stroke="#2a2e38"/>
+  <circle cx="70" cy="372" r="7" fill="#0c0e14" stroke="#c4a35a" stroke-width="2"/>
+  <circle cx="70" cy="372" r="2.5" fill="#c4a35a"/>
+  <text x="84" y="376" class="jack-label fg">Osc2 out</text>
+
+  <!-- LFO out -->
+  <rect x="54" y="396" width="100" height="28" fill="#1a1e28" stroke="#2a2e38"/>
+  <circle cx="70" cy="410" r="7" fill="#0c0e14" stroke="#9a968c" stroke-width="2"/>
+  <circle cx="70" cy="410" r="2.5" fill="#9a968c"/>
+  <text x="84" y="414" class="jack-label muted">LFO out</text>
+
+  <!-- Env out -->
+  <rect x="54" y="434" width="100" height="28" fill="#1a1e28" stroke="#2a2e38"/>
+  <circle cx="70" cy="448" r="7" fill="#0c0e14" stroke="#c4a35a" stroke-width="2"/>
+  <circle cx="70" cy="448" r="2.5" fill="#c4a35a"/>
+  <text x="84" y="452" class="jack-label fg">Env out</text>
+
+  <!-- Processors / sinks -->
+  <text x="380" y="310" class="caption muted">processors / sinks (in)</text>
+
+  <!-- Filter in -->
+  <rect x="360" y="340" width="110" height="28" fill="#1a1e28" stroke="#2a2e38"/>
+  <circle cx="378" cy="354" r="7" fill="#0c0e14" stroke="#e8e6e1" stroke-width="2"/>
+  <circle cx="378" cy="354" r="2.5" fill="#e8e6e1"/>
+  <text x="392" y="358" class="jack-label fg">Filter in</text>
+
+  <!-- VCA in -->
+  <rect x="560" y="340" width="100" height="28" fill="#1a1e28" stroke="#2a2e38"/>
+  <circle cx="578" cy="354" r="7" fill="#0c0e14" stroke="#e8e6e1" stroke-width="2"/>
+  <circle cx="578" cy="354" r="2.5" fill="#e8e6e1"/>
+  <text x="592" y="358" class="jack-label fg">VCA in</text>
+
+  <!-- Out -->
+  <rect x="740" y="340" width="90" height="28" fill="#1a1e28" stroke="#2a2e38"/>
+  <circle cx="758" cy="354" r="7" fill="#0c0e14" stroke="#8fbf8f" stroke-width="2"/>
+  <circle cx="758" cy="354" r="2.5" fill="#8fbf8f"/>
+  <text x="772" y="358" class="jack-label fg">Out</text>
+
+  <!-- Filter CV in -->
+  <rect x="360" y="420" width="110" height="28" fill="#1a1e28" stroke="#2a2e38"/>
+  <circle cx="378" cy="434" r="7" fill="#0c0e14" stroke="#e8e6e1" stroke-width="2"/>
+  <circle cx="378" cy="434" r="2.5" fill="#e8e6e1"/>
+  <text x="392" y="438" class="jack-label fg">Filter CV</text>
+
+  <!-- cables: active (accent) -->
+  <!-- Osc1 → Filter -->
+  <path d="M154,334 C240,334 280,354 360,354" fill="none" stroke="#c4a35a" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- Osc2 → Filter (merged) -->
+  <path d="M154,372 C230,372 280,360 360,354" fill="none" stroke="#c4a35a" stroke-width="2" opacity="0.85"/>
+  <!-- Filter → VCA -->
+  <path d="M470,354 L560,354" fill="none" stroke="#c4a35a" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- VCA → Out -->
+  <path d="M660,354 L740,354" fill="none" stroke="#c4a35a" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- Env → Filter CV -->
+  <path d="M154,448 C250,448 300,434 360,434" fill="none" stroke="#c4a35a" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ghost normal: LFO → Filter CV (dim) -->
+  <path d="M154,410 C220,410 280,440 360,434" fill="none" stroke="#2a2e38" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.9"/>
+  <text x="220" y="428" class="jack-label muted">ghost normal</text>
+
+  <!-- cable list -->
+  <rect x="560" y="400" width="280" height="96" fill="#0c0e14" stroke="#2a2e38"/>
+  <text x="572" y="418" class="caption muted">cables (editable)</text>
+  <text x="572" y="438" class="mono fg">osc1.out → filter.in</text>
+  <text x="572" y="454" class="mono fg">osc2.out → filter.in</text>
+  <text x="572" y="470" class="mono fg">env.out  → filter.cv</text>
+  <text x="572" y="486" class="mono muted"># lfo.out → filter.cv  (normal)</text>
+
+  <text x="54" y="500" class="caption muted">PatchBay mounts only when engine.routing is set · setPatch / getPatch · paramId jacks still mirror KnobRack</text>
+</svg>
