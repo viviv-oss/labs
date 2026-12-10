@@ -2,9 +2,14 @@
  * Ableton-style clip + scene launcher.
  * All note fire goes through the live MIDI pipe (architecture/midi.md) —
  * never sink.noteOn directly (plan adherence D7).
+ *
+ * Launch timing goes through the 1-bar quantizer in `sync/launch-quantize`.
+ * This class is the gate: one armed launch, replaced by the next request,
+ * cancelled by stopAll. Scene, clip, exclusive, song, and MIDI share it.
  */
 
 import type { MidiPipe } from '../../midi/pipe/pipe';
+import { oneBarQuantizer, type LaunchQuantizer } from '../../sync/launch-quantize';
 import { clipById, type SessionClip } from './clips';
 import { SCENE_COUNT, SONG_SCENE_COUNT, type SessionTrackDef } from './tracks';
 
@@ -49,6 +54,9 @@ export class SessionLauncher {
   private songScenes: number[] = [];
   private songCursor = 0;
   private songBarsPerScene = 2;
+  /** Next launch, held until the transport downbeat. Latest request wins. */
+  private armed: (() => void) | null = null;
+  private readonly quantizer: LaunchQuantizer = oneBarQuantizer();
   onChange: ((s: LaunchState) => void) | null = null;
   /**
    * Per-source silence (engine.allOff). Prefer this over spraying 128 noteOffs on a
@@ -84,31 +92,8 @@ export class SessionLauncher {
 
   /** Launch one clip slot on a track (stops prior clip on that track). */
   launchClip(sourceId: string, sceneIndex: number): void {
-    const track = this.tracks().find((t) => t.sourceId === sourceId);
-    if (!track) return;
-    const clipId = track.slots[sceneIndex];
-    if (!clipId) return;
-    const clip = clipById(clipId);
-    if (!clip) return;
-
-    this.stopTrack(sourceId, false);
-    this.playing[sourceId] = sceneIndex;
-    this.localStep.set(sourceId, 0);
-    this.ensureClock();
-
-    // Clip trigger as first-class pipe kind, then note events via ring.
-    this.pipe.injectClipTrigger(track.midiChannel, sceneIndex, true);
-
-    const stepMs = 60_000 / this.bpm / 4;
-    const timer = setInterval(() => {
-      const step = this.localStep.get(sourceId) ?? 0;
-      this.fireStep(track.midiChannel, clip, step % clip.steps);
-      this.localStep.set(sourceId, step + 1);
-    }, stepMs);
-    this.timers.set(sourceId, timer);
-    this.fireStep(track.midiChannel, clip, 0);
-    this.localStep.set(sourceId, 1);
-    this.emit();
+    if (!this.clipReady(sourceId, sceneIndex)) return;
+    this.enqueue(() => this.startClip(sourceId, sceneIndex));
   }
 
   /** Launch a whole scene row across every track that has a clip in that slot. */
@@ -117,26 +102,22 @@ export class SessionLauncher {
     this.songPlaying = false;
     this.songScene = -1;
     if (sceneIndex < 0 || sceneIndex >= SCENE_COUNT) return;
-    for (const t of this.tracks()) {
-      if (t.slots[sceneIndex]) this.launchClip(t.sourceId, sceneIndex);
-    }
+    this.enqueue(() => {
+      for (const t of this.tracks()) {
+        if (t.slots[sceneIndex]) this.startClip(t.sourceId, sceneIndex);
+      }
+    });
   }
 
   /**
    * Stop everything, then launch only this scene's filled clips.
    * Needed for song scatter: advancing scenes must not leave prior columns running
    * (launchScene alone would stack concurrent play past the ≤15 cap).
+   * The stop waits with the start, so a running loop keeps sounding until the bar.
    */
   launchSceneExclusive(sceneIndex: number): void {
     if (sceneIndex < 0 || sceneIndex >= SCENE_COUNT) return;
-    for (const id of [...this.timers.keys()]) this.stopTrack(id, false);
-    for (const t of this.offTimers) clearTimeout(t);
-    this.offTimers = [];
-    for (const t of this.tracks()) {
-      if (t.slots[sceneIndex]) this.launchClip(t.sourceId, sceneIndex);
-    }
-    this.songScene = sceneIndex;
-    this.emit();
+    this.enqueue(() => this.commitSceneExclusive(sceneIndex));
   }
 
   /**
@@ -191,6 +172,7 @@ export class SessionLauncher {
   }
 
   stopAll(): void {
+    this.armed = null;
     this.clearSongTimer();
     this.songPlaying = false;
     this.songScene = -1;
@@ -204,6 +186,17 @@ export class SessionLauncher {
     this.emit();
   }
 
+  /**
+   * One sixteenth of the shared transport.
+   * The clock calls this. Armed launches fire when the step wraps to 0.
+   */
+  advanceTransport(): void {
+    const tick = this.quantizer.advance(this.globalStep);
+    this.globalStep = tick.step;
+    if (tick.boundary) this.flushArmed();
+    this.emit();
+  }
+
   private advanceSongScene(): void {
     if (!this.songPlaying) return;
     if (this.songCursor >= this.songScenes.length) {
@@ -213,13 +206,20 @@ export class SessionLauncher {
       return;
     }
     const scene = this.songScenes[this.songCursor]!;
-    this.songScene = scene;
-    this.launchSceneExclusive(scene);
     this.songCursor += 1;
+    // Hold starts when the scene actually fires, measured from that downbeat.
+    this.enqueue(() => {
+      if (!this.songPlaying) return;
+      this.commitSceneExclusive(scene);
+      this.armSongHold();
+    });
+  }
+
+  private armSongHold(): void {
+    this.clearSongTimer();
     const stepMs = 60_000 / this.bpm / 4;
     const holdMs = this.songBarsPerScene * 16 * stepMs;
     this.songTimer = setTimeout(() => this.advanceSongScene(), holdMs);
-    this.emit();
   }
 
   private clearSongTimer(): void {
@@ -231,11 +231,80 @@ export class SessionLauncher {
 
   private ensureClock(): void {
     if (this.clock) return;
+    this.globalStep = 0;
     const stepMs = 60_000 / this.bpm / 4;
-    this.clock = setInterval(() => {
-      this.globalStep = (this.globalStep + 1) % 16;
-      this.emit();
+    this.clock = setInterval(() => this.advanceTransport(), stepMs);
+  }
+
+  /**
+   * Fire now when the clock is stopped or already on the downbeat.
+   * Otherwise replace the single armed launch.
+   */
+  private enqueue(fire: () => void): void {
+    const timing = this.quantizer.decide({
+      running: this.clock !== null,
+      step: this.globalStep,
+    });
+    if (timing === 'now') {
+      this.armed = null;
+      fire();
+      return;
+    }
+    this.armed = fire;
+  }
+
+  private flushArmed(): void {
+    const fire = this.armed;
+    if (!fire) return;
+    this.armed = null;
+    fire();
+  }
+
+  private clipReady(sourceId: string, sceneIndex: number): boolean {
+    const track = this.tracks().find((t) => t.sourceId === sourceId);
+    if (!track) return false;
+    const clipId = track.slots[sceneIndex];
+    return clipId != null && clipById(clipId) != null;
+  }
+
+  /** Start a clip immediately. Caller has already passed the quantizer. */
+  private startClip(sourceId: string, sceneIndex: number): void {
+    const track = this.tracks().find((t) => t.sourceId === sourceId);
+    if (!track) return;
+    const clipId = track.slots[sceneIndex];
+    if (!clipId) return;
+    const clip = clipById(clipId);
+    if (!clip) return;
+
+    this.stopTrack(sourceId, false);
+    this.playing[sourceId] = sceneIndex;
+    this.localStep.set(sourceId, 0);
+    this.ensureClock();
+
+    // Clip trigger as first-class pipe kind, then note events via ring.
+    this.pipe.injectClipTrigger(track.midiChannel, sceneIndex, true);
+
+    const stepMs = 60_000 / this.bpm / 4;
+    const timer = setInterval(() => {
+      const step = this.localStep.get(sourceId) ?? 0;
+      this.fireStep(track.midiChannel, clip, step % clip.steps);
+      this.localStep.set(sourceId, step + 1);
     }, stepMs);
+    this.timers.set(sourceId, timer);
+    this.fireStep(track.midiChannel, clip, 0);
+    this.localStep.set(sourceId, 1);
+    this.emit();
+  }
+
+  private commitSceneExclusive(sceneIndex: number): void {
+    for (const id of [...this.timers.keys()]) this.stopTrack(id, false);
+    for (const t of this.offTimers) clearTimeout(t);
+    this.offTimers = [];
+    for (const t of this.tracks()) {
+      if (t.slots[sceneIndex]) this.startClip(t.sourceId, sceneIndex);
+    }
+    this.songScene = sceneIndex;
+    this.emit();
   }
 
   private clearClock(): void {

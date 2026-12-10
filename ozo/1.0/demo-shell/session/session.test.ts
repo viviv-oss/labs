@@ -149,6 +149,109 @@ describe('session graph schema + real sends/buses', () => {
     expect(launcher.state.running).toBe(false);
   });
 
+  test('1-bar gate waits, replaces, and stopAll cancels', () => {
+    const tracks = seedTracks();
+    const pipe = new MidiPipe(8192);
+    for (const t of tracks) {
+      pipe.registerSource({
+        sourceId: t.sourceId,
+        midiChannels: [t.midiChannel],
+        noteOn() {},
+        noteOff() {},
+        clipTrigger() {},
+      });
+    }
+    const launcher = new SessionLauncher(pipe, () => tracks);
+    const drums = tracks[0]!.sourceId;
+    const vocal = tracks[4]!.sourceId;
+    const wrap = () => {
+      let guard = 0;
+      while (launcher.state.step !== 0) {
+        launcher.advanceTransport();
+        if (++guard > 16) throw new Error('transport did not reach the downbeat');
+      }
+    };
+    try {
+      launcher.launchScene(0);
+      expect(launcher.state.playing[drums]).toBe(0);
+      expect(launcher.state.playing[vocal]).toBe(0);
+
+      launcher.advanceTransport();
+      expect(launcher.state.step).toBe(1);
+      const pushed = pipe.stats().pushed;
+
+      launcher.launchClip(drums, 1);
+      expect(launcher.state.playing[drums]).toBe(0);
+      expect(pipe.stats().pushed).toBe(pushed);
+
+      // Latest request replaces the armed clip launch.
+      launcher.launchScene(1);
+      expect(launcher.state.playing[drums]).toBe(0);
+      expect(pipe.stats().pushed).toBe(pushed);
+
+      wrap();
+      expect(launcher.state.step).toBe(0);
+      expect(launcher.state.playing[drums]).toBe(1);
+      // Scene launch leaves tracks with an empty slot in that row running.
+      expect(launcher.state.playing[vocal]).toBe(0);
+      expect(pipe.stats().pushed).toBeGreaterThan(pushed);
+
+      launcher.advanceTransport();
+      const beforeExclusive = pipe.stats().pushed;
+      launcher.launchSceneExclusive(0);
+      expect(launcher.state.playing[drums]).toBe(1);
+      expect(pipe.stats().pushed).toBe(beforeExclusive);
+      wrap();
+      expect(launcher.state.playing[drums]).toBe(0);
+      expect(launcher.state.playing[vocal]).toBe(0);
+
+      launcher.advanceTransport();
+      launcher.launchScene(1);
+      launcher.stopAll();
+      expect(launcher.state.running).toBe(false);
+      expect(launcher.state.playing[drums]).toBeUndefined();
+      for (let i = 0; i < 16; i++) launcher.advanceTransport();
+      expect(launcher.state.playing[drums]).toBeUndefined();
+      expect(launcher.state.running).toBe(false);
+    } finally {
+      launcher.stopAll();
+    }
+  });
+
+  test('song hold starts when the exclusive scene fires', () => {
+    const tracks = seedTracks().slice(0, 2);
+    const pipe = new MidiPipe(4096);
+    for (const t of tracks) {
+      pipe.registerSource({
+        sourceId: t.sourceId,
+        midiChannels: [t.midiChannel],
+        noteOn() {},
+        noteOff() {},
+        clipTrigger() {},
+      });
+    }
+    const launcher = new SessionLauncher(pipe, () => tracks);
+    const id = tracks[0]!.sourceId;
+    try {
+      launcher.launchScene(1);
+      launcher.advanceTransport();
+      launcher.playSong({ barsPerScene: 1, sceneCount: 2 });
+      expect(launcher.state.songPlaying).toBe(true);
+      expect(launcher.state.playing[id]).toBe(1);
+      expect(launcher.state.songScene).toBe(-1);
+      let guard = 0;
+      while (launcher.state.step !== 0) {
+        launcher.advanceTransport();
+        if (++guard > 16) throw new Error('transport did not reach the downbeat');
+      }
+      expect(launcher.state.songScene).toBe(0);
+      expect(launcher.state.playing[id]).toBe(0);
+      expect(launcher.state.songPlaying).toBe(true);
+    } finally {
+      launcher.stopAll();
+    }
+  });
+
   test('pre/post sends + real bus.lock', () => {
     const fake = new FakeContext();
     patchDelay(fake);

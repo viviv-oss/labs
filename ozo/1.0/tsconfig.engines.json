@@ -42,10 +42,12 @@
     "engines/synths/testing/**/*.ts",
     "engines/vite-env.d.ts",
     "routing/graph/**/*.ts",
-    "midi/pipe/**/*.ts"
+    "midi/pipe/**/*.ts",
+    "sync/launch-quantize/**/*.ts"
   ],
   "exclude": [
     "engines/**/*.test.ts",
+    "sync/**/*.test.ts",
     "engines/**/demo.tsx",
     "engines/**/*Demo.tsx",
     "engines/**/BreakBuilder.tsx",
