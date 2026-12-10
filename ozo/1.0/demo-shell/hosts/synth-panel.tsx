@@ -10,6 +10,7 @@ import { attachWebMidi, type MidiAttach } from '../midi/web-midi';
 import { contextReadyForNote, soloContext } from '../session-checks';
 import { INSERTS, createEffect } from '../registry';
 import type { SceneApply } from '../temp/scenes/apply';
+import { PresetsPanel } from '../temp/presets/presets-panel';
 import { makeEffectInsert, type LiveInsert } from './effect-insert';
 import { MidiSurface } from './midi-surface';
 import { PerfOverlay } from './perf-overlay';
@@ -26,10 +27,13 @@ type AudioPhase = 'loading' | 'suspended' | 'ready';
 export function SynthPanel({
   engine,
   title,
+  engineId,
   sceneApply = null,
 }: {
   engine: SynthEngine;
   title: string;
+  /** Registry engine id (e.g. drum-machine) for TEMP/exportable presets. */
+  engineId: string;
   /** TEMP scenes: apply preset/params/insert once ready. */
   sceneApply?: SceneApply | null;
 }) {
@@ -285,6 +289,15 @@ export function SynthPanel({
           </select>
         </label>
       )}
+
+      <PresetsPanel
+        engine={engine}
+        engineId={engineId}
+        insertId={insertId}
+        onApplied={() => {
+          setValues(Object.fromEntries(engine.params.map((p) => [p.id, engine.getParam(p.id)])));
+        }}
+      />
 
       <div className="knob-rack" data-demo-shell-only="true">
         {[...groups.entries()].map(([group, specs]) => (

@@ -3,15 +3,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { harnessStressApi } from './vite-harness-api';
+import { demoPresetsApi } from './vite-presets-api';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const ozo10 = path.resolve(root, '..');
 const engines = path.resolve(ozo10, 'engines');
 const harness = path.resolve(ozo10, 'harness');
+const presetsDir = path.resolve(root, 'temp/presets');
 
 export default defineConfig({
   root,
-  plugins: [react(), harnessStressApi(harness)],
+  plugins: [react(), harnessStressApi(harness), demoPresetsApi(presetsDir)],
   server: {
     port: 5190,
     strictPort: false,

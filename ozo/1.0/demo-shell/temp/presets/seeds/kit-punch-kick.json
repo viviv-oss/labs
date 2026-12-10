@@ -1,0 +1,28 @@
+{
+  "schema": "ozo.demo-shell.preset/1",
+  "mark": "TEMP/exportable",
+  "id": "seed-kit-punch-kick",
+  "name": "Kit punch · Kick",
+  "engineId": "drum-machine",
+  "createdAt": "2026-12-09T22:00:00.000-05:00",
+  "source": "scene-seed",
+  "sceneId": "kit-punch",
+  "params": {
+    "mix.model": 2,
+    "kick.punch": 0.9,
+    "kick.click": 0.55,
+    "kick.decay": 0.42,
+    "mix.drive": 0.25
+  },
+  "voiceSlice": {
+    "voice": "kick",
+    "params": {
+      "mix.model": 2,
+      "kick.punch": 0.9,
+      "kick.click": 0.55,
+      "kick.decay": 0.42,
+      "mix.drive": 0.25
+    }
+  },
+  "notes": "Kick-scoped slice from TEMP Kit punch (mix.model B · Punch + kick.*). Exportable into drum-machine main engine kits later."
+}

@@ -153,7 +153,13 @@ export function App() {
             </p>
           )}
           {entry.kind === 'synth' && synth && (
-            <SynthPanel key={entry.id} engine={synth} title={entry.label} sceneApply={sceneApply} />
+            <SynthPanel
+              key={entry.id}
+              engine={synth}
+              title={entry.label}
+              engineId={entry.id}
+              sceneApply={sceneApply}
+            />
           )}
           {entry.kind === 'effect' && effect && (
             <EffectPanel key={entry.id} def={effect} title={entry.label} sceneApply={sceneApply} />

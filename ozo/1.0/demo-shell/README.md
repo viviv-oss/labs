@@ -25,6 +25,10 @@ Follow `../CONVENTIONS.md` + `../../CODE_STANDARDS.md`. Do **not** land polish U
 
 Mode tab **TEMP scenes** → cards under `temp/scenes/`. Each card binds one engine (+ optional preset, params, insert). Research notes: `temp/scenes/README.md`.
 
+## TEMP presets (exportable)
+
+On synth / drum panels: **Save preset** captures live params (Kick-scoped on `drum-machine`) to durable JSON under `temp/presets/` (`seeds/` committed, `saved/` from the demo Vite API). Marked TEMP/exportable — not product Ozo. How to import into main engines later: `temp/presets/README.md`.
+
 ## Run
 
 ```bash
