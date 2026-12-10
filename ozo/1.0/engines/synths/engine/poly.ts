@@ -59,6 +59,26 @@ export abstract class PolyEngine implements SynthEngine {
   /** Voices sounding now, release tails included (the performance HUD reads it). */
   activeVoices(): number { return this.alloc.active(this.ctx?.currentTime ?? 0); }
 
+  /**
+   * Read-only view of the nodes this engine still holds.
+   * Diagnostic only: does not kill voices or disconnect the graph.
+   */
+  holderSnapshot(): {
+    liveOccupied: number;
+    liveSlots: number;
+    pans: number;
+    master: { input: boolean; limiter: boolean; analyser: boolean } | null;
+  } {
+    let liveOccupied = 0;
+    for (const v of this.live) if (v) liveOccupied += 1;
+    return {
+      liveOccupied,
+      liveSlots: this.live.length,
+      pans: this.pans.length,
+      master: this.master ? this.master.pieces() : null,
+    };
+  }
+
   private host: { ctx: AudioContext; dest: AudioNode } | null = null;
 
   /**

@@ -36,6 +36,11 @@ export class ChannelRoute {
     this.byId.delete(sourceId);
   }
 
+  /** Read-only ids still registered. Does not unregister. */
+  sourceIds(): readonly string[] {
+    return [...this.byId.keys()];
+  }
+
   get(sourceId: string): SourceMidiSink | undefined {
     return this.byId.get(sourceId);
   }

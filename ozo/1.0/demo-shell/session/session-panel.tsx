@@ -22,6 +22,7 @@ import {
   spBufferForNode,
   spBufferMs,
 } from '../script-processor-buffer';
+import { GraphDiagnostic } from './graph-diagnostic-panel';
 import { SessionPerfOverlay } from './perf-overlay';
 import { PianoRoll } from './piano-roll';
 import { startSessionApiBridge } from './api-bridge';
@@ -57,6 +58,10 @@ export function SessionPanel() {
   const [packs, setPacks] = useState<MidiPacksResponse | null>(null);
   const [packStatus, setPackStatus] = useState('');
   const [rev, setRev] = useState(0);
+  const [graphOpen, setGraphOpen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('graph') === '1';
+  });
   const refresh = () => setRev((n) => n + 1);
 
   useEffect(() => {
@@ -179,6 +184,7 @@ export function SessionPanel() {
   return (
     <section className="sv-root">
       <SessionPerfOverlay session={session} />
+      {graphOpen ? <GraphDiagnostic session={session} launch={launch} /> : null}
       <header className="sv-top">
         <div className="sv-top-left">
           <strong>Session</strong>
@@ -208,6 +214,9 @@ export function SessionPanel() {
             }}
           >
             {launch.songPlaying ? '■ stop song' : '▶ song'}
+          </button>
+          <button type="button" onClick={() => setGraphOpen((open) => !open)}>
+            {graphOpen ? 'hide graph' : 'graph'}
           </button>
           <label>
             bpm
