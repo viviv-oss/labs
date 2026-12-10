@@ -1,0 +1,9 @@
+/* The chip demo page's layout. Controls are maia-ui's; this is only the tracker view and spacing. */
+.chip-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin: 6px 0 16px; }
+.chip-about { color: var(--ink-dim); margin: 0 0 12px; }
+.chip-pattern { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12.5px; border: 1px solid var(--line, rgba(255,255,255,.1)); border-radius: 10px; padding: 8px 10px; overflow-x: auto; margin-top: 14px; }
+.chip-row { display: grid; grid-template-columns: 2.6em repeat(var(--chip-ch, 4), minmax(13em, 1fr)); gap: 0 14px; padding: 1px 4px; border-radius: 4px; white-space: pre; color: var(--ink-dim); }
+.chip-row.is-bar { color: var(--ink); }
+.chip-row.is-now { background: color-mix(in srgb, var(--accent, #8af) 22%, transparent); color: var(--ink); }
+.chip-head { color: var(--ink); font-weight: 600; margin-bottom: 4px; }
+.chip-num { opacity: 0.6; }

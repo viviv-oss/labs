@@ -1,0 +1,9 @@
+/* The drum demo page's layout. Controls are maia-ui's; this is only spacing. */
+.drm-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin: 6px 0 14px; }
+.drm-bar .drm-slider { width: 170px; }
+.drm-about { color: var(--ink-dim); margin: 0 0 12px; max-width: 760px; }
+.drm-pads { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.drm-pads .outline-pill { display: inline-flex; align-items: center; gap: 8px; }
+.drm-grid { overflow-x: auto; padding-bottom: 6px; }
+.drm-edit { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
+.drm-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; font-size: 12.5px; }

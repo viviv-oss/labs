@@ -59,13 +59,9 @@ Some things that look like modules are **engines** — shared building blocks ma
 6. **Ozo FM is its own product — never a parent of engines.**  
    FM is a separate broadcast / generative shell. Engines live under `engines/<type>/`, not under FM.
 
-7. **Three edit-frozen surfaces — non-negotiable; copies into labs are allowed.**  
-   These are **read-only sources** (never edit existing code in place):
-   1. **Ozo Studio** — product Ozo itself (the studio app / `viviv-io/ozo` tree: synths, effects, dilid, instruments, Generate, bus, …).
-   2. **Starfield FM broadcasting layer** — the FM broadcast path **inside Starfield**, including its circular deps with studio/FM air paths.
-   3. **Ozo FM** — generative FM product (`modules/ozo-fm` and related FM surfaces).  
-   **Allowed:** **copying from** any of the three **into labs** (engines, effects, consumer layers) when that is the real home of the code to port. Synths and effects (e.g. Pipip/Tumut/Tabat/Vovov, delay, rezer / analogfilter, dilid smear/granular via stretch) follow the same rule: read those sources → write only under labs.  
-   **Work only on a labs branch.** Sole outside exception: high-level org / agent markdowns (e.g. this CONVENTIONS file and Project store docs).
+7. **Starfield, Ozo, and Ozo FM are edit-frozen — non-negotiable; copies into labs are allowed.**  
+   **Blanket:** all of **Starfield**, all of **Ozo**, and all of **Ozo FM** are **read-only products**. Never edit existing code in those trees. **Allowed:** **copying from** them **into labs** (engines, effects, consumers). Synths and effects (Pipip/Tumut/Tabat/Vovov, delay, rezer, dilid, …) follow: read product → write only under labs.  
+   **Read any `viviv-io` repo** for research and locate is OK. **Writes only on a labs branch** (plus high-level org / agent markdowns such as this CONVENTIONS file and Project store docs — the sole outside exception).
 
 ## Shape
 
@@ -84,4 +80,4 @@ spectral/<module>/
 streaming/<module>/
 ```
 
-Ozo FM stays outside this tree as a peer product, not a container for these modules. **Ozo Studio, Starfield’s FM broadcasting layer, and Ozo FM** remain **edit-frozen** (rule 7); labs may still **copy from** them.
+Ozo FM stays outside this tree as a peer product, not a container for these modules. **Starfield, Ozo, and Ozo FM** remain **edit-frozen** (rule 7); labs may still **copy from** them. Read any viviv-io repo; write only in labs (+ org markdowns).
