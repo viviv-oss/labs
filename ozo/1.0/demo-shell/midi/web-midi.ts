@@ -1,5 +1,15 @@
-/** Web MIDI → SynthEngine notes + optional CC→setParam. Labs-native; no product imports. */
-import { fit, type SynthEngine } from '../../engines/synths/engine/types';
+/**
+ * DEMO-SHELL ONLY. Web MIDI → notes + generic CC→param map + learn.
+ * Do not ship into product. No controller brand hardcoding.
+ */
+import { fit, fromUnit, type SynthEngine } from '../../engines/synths/engine/types';
+import {
+  bindCc,
+  loadCcMap,
+  saveCcMap,
+  sequentialParamId,
+  type CcMap,
+} from './cc-map';
 
 export type MidiStatus = 'unsupported' | 'denied' | 'idle' | 'listening' | 'error';
 
@@ -7,21 +17,58 @@ export interface MidiAttach {
   status: MidiStatus;
   detail: string;
   stop: () => void;
+  /** Current CC → paramId map (learned + persisted). */
+  getMap: () => CcMap;
+  /** Arm learn for a param; next CC binds it. Pass null to cancel. */
+  armLearn: (paramId: string | null) => void;
+  /** Which param is armed for learn, or null. */
+  getLearning: () => string | null;
+  /** Drop every learned binding for this engine. */
+  clearMap: () => void;
 }
 
-function scaleCc(engine: SynthEngine, paramIndex: number, value: number): void {
-  const spec = engine.params[paramIndex];
-  if (!spec) return;
+export interface MidiHooks {
+  onStatus?: (s: MidiAttach) => void;
+  /** Fired when a param value changes from a CC (UI sync). */
+  onParam?: (paramId: string, value: number) => void;
+  /** Fired when learn arms/disarms or a binding is written. */
+  onMap?: (map: CcMap, learning: string | null) => void;
+}
+
+function applyCc(engine: SynthEngine, paramId: string, value: number): number | null {
+  const spec = engine.params.find((p) => p.id === paramId);
+  if (!spec) return null;
   const u = value / 127;
-  const raw = spec.min + u * (spec.max - spec.min);
-  engine.setParam(spec.id, fit(spec, raw));
+  const raw = fromUnit(spec, u);
+  const v = fit(spec, raw);
+  engine.setParam(paramId, v);
+  return v;
 }
 
-/** Attach all inputs. Returns a disposer. Starts audio on first note. */
-export async function attachWebMidi(engine: SynthEngine, onStatus?: (s: MidiAttach) => void): Promise<MidiAttach> {
+/** Attach all inputs. Notes + CC map. Starts / resumes audio on first note. */
+export async function attachWebMidi(engine: SynthEngine, hooks: MidiHooks = {}): Promise<MidiAttach> {
+  let map = loadCcMap(engine.id);
+  let learning: string | null = null;
+  const paramIds = engine.params.map((p) => p.id);
+
   const report = (status: MidiStatus, detail: string, stop: () => void): MidiAttach => {
-    const a = { status, detail, stop };
-    onStatus?.(a);
+    const a: MidiAttach = {
+      status,
+      detail,
+      stop,
+      getMap: () => ({ ...map }),
+      armLearn: (paramId) => {
+        learning = paramId;
+        hooks.onMap?.(map, learning);
+      },
+      getLearning: () => learning,
+      clearMap: () => {
+        map = {};
+        saveCcMap(engine.id, map);
+        hooks.onMap?.(map, learning);
+      },
+    };
+    hooks.onStatus?.(a);
     return a;
   };
 
@@ -37,6 +84,8 @@ export async function attachWebMidi(engine: SynthEngine, onStatus?: (s: MidiAtta
   }
 
   const held = new Set<number>();
+  let attach: MidiAttach | null = null;
+
   const onMessage = (ev: MIDIMessageEvent) => {
     const d = ev.data;
     if (!d || d.length < 2) return;
@@ -57,13 +106,26 @@ export async function attachWebMidi(engine: SynthEngine, onStatus?: (s: MidiAtta
       return;
     }
     if (cmd === 0xb0) {
-      // CC7 = volume; other CCs map round-robin onto ParamSpec list.
+      if (learning) {
+        // Learn: bind this CC to the armed param (any controller).
+        map = bindCc(map, a, learning);
+        saveCcMap(engine.id, map);
+        const armed = learning;
+        learning = null;
+        hooks.onMap?.(map, null);
+        const v = applyCc(engine, armed, b);
+        if (v !== null) hooks.onParam?.(armed, v);
+        return;
+      }
       if (a === 7) {
         engine.setVolume(b / 127);
         return;
       }
-      if (engine.params.length === 0) return;
-      scaleCc(engine, a % engine.params.length, b);
+      const learned = map[String(a)];
+      const paramId = learned ?? sequentialParamId(paramIds, a);
+      if (!paramId) return;
+      const v = applyCc(engine, paramId, b);
+      if (v !== null) hooks.onParam?.(paramId, v);
     }
   };
 
@@ -87,9 +149,13 @@ export async function attachWebMidi(engine: SynthEngine, onStatus?: (s: MidiAtta
     held.clear();
   };
 
-  return report(
+  attach = report(
     'listening',
-    names.length ? `listening: ${names.join(', ')}` : 'listening (no inputs yet — plug in a controller)',
+    names.length
+      ? `listening: ${names.join(', ')} · learn or sequential CC map`
+      : 'listening (no inputs yet — plug in a controller)',
     stop,
   );
+  hooks.onMap?.(map, learning);
+  return attach;
 }

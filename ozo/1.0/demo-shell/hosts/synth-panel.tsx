@@ -1,10 +1,11 @@
 /**
  * DEMO-SHELL ONLY. Throwaway host: page-load audio, knob rack for every setParam,
- * effect insert, drum pads + note keys. Do not ship into product.
+ * effect insert, drum pads + note keys, generic MIDI learn. Do not ship into product.
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { ParamSpec, SynthEngine } from '../../engines/synths/engine/types';
 import { qwertyNote } from '../keys/qwerty';
+import { ccForParam, type CcMap } from '../midi/cc-map';
 import { attachWebMidi, type MidiAttach } from '../midi/web-midi';
 import { contextReadyForNote, soloContext } from '../session-checks';
 import { INSERTS, createEffect } from '../registry';
@@ -29,6 +30,10 @@ export function SynthPanel({ engine, title }: { engine: SynthEngine; title: stri
   );
   const [held, setHeld] = useState<Set<number>>(() => new Set());
   const [midi, setMidi] = useState<MidiAttach | null>(null);
+  const [ccMap, setCcMap] = useState<CcMap>({});
+  const [learning, setLearning] = useState<string | null>(null);
+  /** Click sticks until the next CC; hover is temporary and cleared on leave. */
+  const [stickyLearn, setStickyLearn] = useState(false);
   const [insertId, setInsertId] = useState('');
 
   // Graph + Web MIDI on mount (page load for the selected engine), not on the first key.
@@ -60,11 +65,26 @@ export function SynthPanel({ engine, title }: { engine: SynthEngine; title: stri
   useEffect(() => {
     let alive = true;
     let stop = () => {};
-    void attachWebMidi(engine, (s) => {
-      if (alive) setMidi(s);
+    void attachWebMidi(engine, {
+      onStatus: (s) => {
+        if (alive) setMidi(s);
+      },
+      onParam: (paramId, value) => {
+        if (alive) setValues((s) => ({ ...s, [paramId]: value }));
+      },
+      onMap: (map, arm) => {
+        if (!alive) return;
+        setCcMap(map);
+        setLearning(arm);
+        if (!arm) setStickyLearn(false);
+      },
     }).then((a) => {
       stop = a.stop;
-      if (alive) setMidi(a);
+      if (alive) {
+        setMidi(a);
+        setCcMap(a.getMap());
+        setLearning(a.getLearning());
+      }
     });
     return () => {
       alive = false;
@@ -149,6 +169,17 @@ export function SynthPanel({ engine, title }: { engine: SynthEngine; title: stri
   const status =
     phase === 'ready' ? 'audio ready' : phase === 'suspended' ? 'audio suspended — click the page' : 'audio loading';
 
+  const armClick = (paramId: string) => {
+    if (!midi) return;
+    if (learning === paramId && stickyLearn) {
+      midi.armLearn(null);
+      setStickyLearn(false);
+      return;
+    }
+    midi.armLearn(paramId);
+    setStickyLearn(true);
+  };
+
   return (
     <section className="panel" data-demo-shell-only="true">
       <header className="panel-head">
@@ -165,9 +196,17 @@ export function SynthPanel({ engine, title }: { engine: SynthEngine; title: stri
             onChange={(e) => engine.setVolume(Number(e.target.value))}
           />
         </label>
-        <span className={`midi-status ${midi?.status ?? ''}`} title="Web MIDI → noteOn/Off; CC7 volume; other CC → params">
+        <span
+          className={`midi-status ${midi?.status ?? ''}`}
+          title="Any controller: notes + CC. Learn binds the next CC to a param. Unlearned CCs use sequential param order (CC7 = volume)."
+        >
           MIDI: {midi?.detail ?? '…'}
         </span>
+        {midi && Object.keys(ccMap).length > 0 && (
+          <button type="button" className="learn-clear" onClick={() => midi.clearMap()}>
+            clear CC map
+          </button>
+        )}
       </header>
 
       <PerfOverlay ctx={ctx} />
@@ -183,7 +222,10 @@ export function SynthPanel({ engine, title }: { engine: SynthEngine; title: stri
       </label>
 
       <MidiSurface engine={engine} held={held} onNote={noteOn} offNote={noteOff} />
-      <p className="hint">Keys A–K (and black-key row W E T Y U). Drum pads show on drum-machine.</p>
+      <p className="hint">
+        Keys A–K (and black-key row W E T Y U). Drum pads show on drum-machine. Learn: click or hover a Learn
+        button, then turn any controller knob.
+      </p>
 
       {engine.presets.length > 0 && (
         <label className="preset">
@@ -208,42 +250,64 @@ export function SynthPanel({ engine, title }: { engine: SynthEngine; title: stri
         {[...groups.entries()].map(([group, specs]) => (
           <fieldset key={group}>
             <legend>{group}</legend>
-            {specs.map((spec) => (
-              <label key={spec.id} className="param knob">
-                <span>
-                  {spec.label}
-                  <em>{formatValue(spec, values[spec.id] ?? spec.default)}</em>
-                </span>
-                {spec.options ? (
-                  <select
-                    value={String(values[spec.id] ?? spec.default)}
-                    onChange={(e) => {
-                      const v = Number(e.target.value);
-                      engine.setParam(spec.id, v);
-                      setValues((s) => ({ ...s, [spec.id]: engine.getParam(spec.id) }));
+            {specs.map((spec) => {
+              const bound = ccForParam(ccMap, spec.id);
+              const armed = learning === spec.id;
+              return (
+                <label key={spec.id} className="param knob">
+                  <span>
+                    {spec.label}
+                    <em>{formatValue(spec, values[spec.id] ?? spec.default)}</em>
+                    {bound !== null && <em className="cc-tag">CC{bound}</em>}
+                  </span>
+                  {spec.options ? (
+                    <select
+                      value={String(values[spec.id] ?? spec.default)}
+                      onChange={(e) => {
+                        const v = Number(e.target.value);
+                        engine.setParam(spec.id, v);
+                        setValues((s) => ({ ...s, [spec.id]: engine.getParam(spec.id) }));
+                      }}
+                    >
+                      {spec.options.map((label, i) => (
+                        <option key={label} value={i}>{label}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type="range"
+                      aria-label={spec.label}
+                      min={spec.min}
+                      max={spec.max}
+                      step={spec.step}
+                      value={values[spec.id] ?? spec.default}
+                      onChange={(e) => {
+                        const v = Number(e.target.value);
+                        engine.setParam(spec.id, v);
+                        setValues((s) => ({ ...s, [spec.id]: engine.getParam(spec.id) }));
+                      }}
+                    />
+                  )}
+                  <button
+                    type="button"
+                    className={armed ? 'learn on' : 'learn'}
+                    title="Arm learn — next MIDI CC from any controller binds this param (stored in localStorage)"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      armClick(spec.id);
+                    }}
+                    onPointerEnter={() => {
+                      if (!stickyLearn && midi) midi.armLearn(spec.id);
+                    }}
+                    onPointerLeave={() => {
+                      if (!stickyLearn && learning === spec.id && midi) midi.armLearn(null);
                     }}
                   >
-                    {spec.options.map((label, i) => (
-                      <option key={label} value={i}>{label}</option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    type="range"
-                    aria-label={spec.label}
-                    min={spec.min}
-                    max={spec.max}
-                    step={spec.step}
-                    value={values[spec.id] ?? spec.default}
-                    onChange={(e) => {
-                      const v = Number(e.target.value);
-                      engine.setParam(spec.id, v);
-                      setValues((s) => ({ ...s, [spec.id]: engine.getParam(spec.id) }));
-                    }}
-                  />
-                )}
-              </label>
-            ))}
+                    {armed ? 'listening…' : 'Learn'}
+                  </button>
+                </label>
+              );
+            })}
           </fieldset>
         ))}
       </div>

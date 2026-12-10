@@ -88,3 +88,27 @@ legend { padding: 0 0.35rem; color: var(--muted); }
 .pads { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.5rem; }
 .pad { min-width: 2.6rem; padding: 0.55rem 0.4rem; background: #243044; }
 .knob-rack { margin-top: 0.5rem; }
+.param.knob {
+  grid-template-columns: 1fr 1.2fr auto;
+  gap: 0.4rem;
+}
+.cc-tag {
+  margin-left: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+button.learn {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  background: transparent;
+  border-color: var(--line);
+  color: var(--muted);
+}
+button.learn.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+button.learn-clear {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.55rem;
+}
