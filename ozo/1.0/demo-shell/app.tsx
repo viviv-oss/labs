@@ -10,9 +10,10 @@ import type { SynthEngine } from '../engines/synths/engine/types';
 import type { EffectDef } from '../engines/effects/core';
 import type { SceneApply } from './temp/scenes/apply';
 import { sceneToApply, type DemoScene } from './temp/scenes/defs';
+import { DawPanel } from './temp/daw/daw-panel';
 import { ScenesPanel } from './temp/scenes/scenes-panel';
 
-type ShellMode = 'engines' | 'scenes' | 'stress';
+type ShellMode = 'engines' | 'scenes' | 'daw' | 'stress';
 
 export function App() {
   const [mode, setMode] = useState<ShellMode>('engines');
@@ -25,8 +26,8 @@ export function App() {
   const [sceneApply, setSceneApply] = useState<SceneApply | null>(null);
   const sceneToken = useRef(0);
 
-  // Only the selected engine host may own an AudioContext → destination. Leaving engines
-  // mode (or switching tabs) disposes the previous synth; chip/effect panels tear down on unmount.
+  // Engines mode: only the selected host may own a context. TEMP DAW hosts many sources on one
+  // shared context instead — leave engines mode (or open DAW) so solo-host graphs dispose first.
   useEffect(() => {
     if (mode !== 'engines' || entry.kind !== 'synth') {
       setSynth(null);
@@ -115,6 +116,13 @@ export function App() {
           </button>
           <button
             type="button"
+            className={mode === 'daw' ? 'tab on' : 'tab'}
+            onClick={() => setMode('daw')}
+          >
+            TEMP DAW
+          </button>
+          <button
+            type="button"
             className={mode === 'stress' ? 'tab on' : 'tab'}
             onClick={() => setMode('stress')}
           >
@@ -142,6 +150,8 @@ export function App() {
       </header>
       {mode === 'stress' ? (
         <StressPanel />
+      ) : mode === 'daw' ? (
+        <DawPanel />
       ) : mode === 'scenes' ? (
         <ScenesPanel activeId={sceneId} onPick={pickScene} />
       ) : (

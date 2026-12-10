@@ -46,11 +46,22 @@ export class VoxEngine implements SynthEngine {
   get context(): AudioContext | null { return this.ctx; }
   get currentStyle(): StyleJson { return this.style; }
 
+  private host: { ctx: AudioContext; dest: AudioNode } | null = null;
+
+  /**
+   * Play inside a shared AudioContext into `dest` (channel strip / bus), matching PolyEngine.hostIn.
+   * Labs demo DAW / multi-source hosts call this before start().
+   */
+  hostIn(ctx: AudioContext, dest: AudioNode): void {
+    if (this.ctx) throw new Error(`${this.name}: already started; host it before start()`);
+    this.host = { ctx, dest };
+  }
+
   start(): AudioContext {
     if (!this.ctx) {
-      const ctx = new AudioContext({ latencyHint: 'interactive' });
+      const ctx = this.host?.ctx ?? new AudioContext({ latencyHint: 'interactive' });
       this.ctx = ctx;
-      this.master = new Master(ctx, this.volume);
+      this.master = new Master(ctx, this.volume, this.host?.dest);
       void ctx.audioWorklet.addModule(processorUrl).then(() => {
         const node = new AudioWorkletNode(ctx, 'vox-synth', { numberOfInputs: 0, outputChannelCount: [2] });
         node.port.onmessage = (e: MessageEvent) => {

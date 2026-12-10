@@ -78,6 +78,29 @@ describe('TEMP midi-pipe channel→source', () => {
     expect(drums).toEqual([]);
   });
 
+  test('bass low notes on melodic channel are not stripped as GM', () => {
+    const pipe = new MidiPipe(64);
+    const melodic: number[] = [];
+    pipe.registerSource({
+      sourceId: 'source:drum-machine',
+      midiChannels: [DRUM_MIDI_CH],
+      acceptGmAny: true,
+      noteOn() {},
+      noteOff() {},
+    });
+    pipe.registerSource({
+      sourceId: 'source:bassline',
+      midiChannels: [MELODIC_MIDI_CH],
+      noteOn(note) {
+        melodic.push(note);
+      },
+      noteOff() {},
+    });
+    pipe.injectNoteOn(MELODIC_MIDI_CH, 36, 100);
+    pipe.pump();
+    expect(melodic).toEqual([36]);
+  });
+
   test('MIDI inserts run before route', () => {
     const pipe = new MidiPipe(64);
     const seen: number[] = [];

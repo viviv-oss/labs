@@ -173,10 +173,12 @@ export class MidiPipe {
           this.deliver(sink, ev);
         }
       }
-      // Channel listeners (skip GM drum notes so melodic sources aren't kicked by 36).
+      // Channel listeners. Skip GM kit notes only on the drum channel so pads/ch10
+      // don't also hit melodic sources — but melodic channels may play low note
+      // numbers as pitched notes (bassline 36–43). That was silencing non-drums.
       for (const sink of this.route.forChannel(ev.channel)) {
         if (sink.acceptGmAny) continue; // already delivered above
-        if (isGm && note != null && note < 60) continue;
+        if (isGm && note != null && note < 60 && ev.channel === DRUM_MIDI_CH) continue;
         this.deliver(sink, ev);
       }
       return;

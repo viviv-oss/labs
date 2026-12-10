@@ -6,7 +6,7 @@
 demo-shell/           # throwaway host scaffolding (this folder)
   hosts/              # per-kind panels (synth / chip / effect / stress)
   midi/ keys/         # demo-only input helpers
-  temp/               # TEMP polish experiments (scenes, …) — delete freely
+  temp/               # TEMP polish experiments (scenes, daw, …) — delete freely
 engines/              # durable DSP ports (sibling) — not polish UI
 ```
 
@@ -33,6 +33,10 @@ On synth / drum panels: **Save preset** captures live params (Kick-scoped on `dr
 
 Synth hosts feed a live **MIDI pipe** (`temp/midi-pipe/`): ingress / pads → ring → inserts → **channel→source** → engine. Drum pads inject GM notes (Kick=36) toward `source:drum-machine` (architecture/midi.md shape; not product hub fanout). Insert knobs expose the selected effect’s `EffectDef.params` via `setParam`.
 
+## TEMP DAW
+
+Mode tab **TEMP DAW** → shared-context multi-source mixer (`temp/daw/`): every descriptive synth as a **source** strip (level/pan/mute/solo/send), **bus:drums** (locked) + **bus:music**, **return:reverb** / **return:delay**, **master**, plus a multi-track clip sequencer that injects into the same MIDI pipe. Presets + inserts from TEMP scenes/seeds. Bussing vs 1.0 plan: `temp/daw/README.md`.
+
 ## Run
 
 ```bash
@@ -41,9 +45,10 @@ bun install
 bun run demo
 ```
 
-Open the printed URL (Vite HMR; `../engines` is fs-allowed + watched). Modes: **engines** / **TEMP scenes** / **stress**.
+Open the printed URL (Vite HMR; `../engines` is fs-allowed + watched). Modes: **engines** / **TEMP scenes** / **TEMP DAW** / **stress**.
 
 - **Engines:** pick one tab. Only that host may reach the speakers — switching tabs (or leaving engines mode) disposes the previous AudioContext (allOff + disconnect + close). Chip/effect panels tear down on unmount.
 - **TEMP scenes:** pick a card → jumps to engines and applies the binding.
+- **TEMP DAW:** hear all instruments at once; mixers, sends, buses, full MIDI track.
 - **MIDI:** Web MIDI on SynthEngine tabs — notes → `noteOn`/`noteOff`; CC learn + sequential fallback (CC7 → volume).
 - **Stress:** separate mode. POSTs `/api/harness-stress` → `harness/harness-stress.sh` (local only); does not share the Web Audio graph.

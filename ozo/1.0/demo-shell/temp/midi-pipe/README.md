@@ -31,7 +31,7 @@ pad / key / Web MIDI ingress
 
 1. Ingress / pads **never** call `engine.noteOn` directly — only `pipe.push` / `inject*`.
 2. Drum pads inject **GM notes** (Kick=36) on ch10; `acceptGmAny` drum source mirrors harness Tama.
-3. Melodic sources listen on their channel and **skip** GM drum notes.
+3. Melodic sources listen on their channel; GM kit notes are skipped **only on the drum channel** (so pads/ch10 do not pitch-trigger bass). Low note numbers on melodic channels stay pitched (bassline 36–43).
 4. Durable DSP stays in `engines/`; this folder is throwaway polish.
 
 ## Tests
