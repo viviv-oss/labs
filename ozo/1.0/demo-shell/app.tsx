@@ -10,10 +10,11 @@ import type { SynthEngine } from '../engines/synths/engine/types';
 import type { EffectDef } from '../engines/effects/core';
 import type { SceneApply } from './temp/scenes/apply';
 import { sceneToApply, type DemoScene } from './temp/scenes/defs';
+import { SessionPanel } from './session/session-panel';
 import { DawPanel } from './temp/daw/daw-panel';
 import { ScenesPanel } from './temp/scenes/scenes-panel';
 
-type ShellMode = 'engines' | 'scenes' | 'daw' | 'stress';
+type ShellMode = 'engines' | 'scenes' | 'session' | 'daw' | 'stress';
 
 export function App() {
   const [mode, setMode] = useState<ShellMode>('engines');
@@ -116,6 +117,13 @@ export function App() {
           </button>
           <button
             type="button"
+            className={mode === 'session' ? 'tab on' : 'tab'}
+            onClick={() => setMode('session')}
+          >
+            session
+          </button>
+          <button
+            type="button"
             className={mode === 'daw' ? 'tab on' : 'tab'}
             onClick={() => setMode('daw')}
           >
@@ -150,6 +158,8 @@ export function App() {
       </header>
       {mode === 'stress' ? (
         <StressPanel />
+      ) : mode === 'session' ? (
+        <SessionPanel />
       ) : mode === 'daw' ? (
         <DawPanel />
       ) : mode === 'scenes' ? (
