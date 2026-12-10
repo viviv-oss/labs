@@ -8,3 +8,7 @@ Ozo 1.0 is a **direct collaboration between Grok (viviv) and Cursor only**.
 - Do **not** delete harness code or close labs PR #2.
 
 Harness, gap analysis, stress testing, and architecture work go through the Cursor Project on the call — not through other agent systems.
+
+## Code standards
+
+Before labs changes: read [`../../CODE_STANDARDS.md`](../../CODE_STANDARDS.md) (binding; same weight as CONVENTIONS).
