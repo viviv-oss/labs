@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1680" width="1440" height="1680" role="img" aria-labelledby="title desc">
+  <title id="title">Ozo concept 01 — Orbital Score</title>
+  <desc id="desc">Forward-looking dual-monitor DAW: radial arrangement orbits above a gravity-well session with curved cockpit HUD.</desc>
+
+  <defs>
+    <filter id="c1-soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="b"/>
+      <feOffset dy="6" result="o"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.45"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="c1-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6" result="g"/>
+      <feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="c1-inset">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+      <feOffset dy="1"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.5"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    
+    <radialGradient id="c1-void" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#122038"/><stop offset="100%" stop-color="#060810"/>
+    </radialGradient>
+    <radialGradient id="c1-well" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1a3050"/><stop offset="70%" stop-color="#0a1528" stop-opacity="0.9"/><stop offset="100%" stop-color="#060810" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="knobFace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2a3848"/><stop offset="100%" stop-color="#101820"/>
+    </linearGradient>
+    <style><![CDATA[
+      .t { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; }
+      .m { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+    ]]></style>
+  </defs><rect width="1440" height="1680" fill="#060810"/><text x="48" y="36" class="t" fill="#e8f4f8" font-size="18" font-weight="600" letter-spacing="0.04em">OZO · CONCEPT 01 · ORBITAL SCORE</text><text x="420" y="36" class="t" fill="#6a8490" font-size="12">dual-monitor · radial arrangement above · gravity-well session below</text>
+  <!-- monitor MONITOR A · ARRANGEMENT ORBIT -->
+  <rect x="38" y="46" width="1364" height="780" rx="18" fill="#050608" stroke="#1a1a1e" stroke-width="1"/>
+  <rect x="48" y="56" width="1344" height="760" rx="8" fill="#0c1220"/>
+  <text x="64" y="38" fill="#666" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="11" letter-spacing="0.08em">MONITOR A · ARRANGEMENT ORBIT</text><circle cx="720" cy="446" r="340" fill="url(#c1-void)"/><circle cx="720" cy="446" r="120" fill="none" stroke="#ff8f8f" stroke-width="1.2" opacity="0.35"/><circle cx="720" cy="446" r="120" fill="none" stroke="#ff8f8f" stroke-width="6" stroke-dasharray="28 180" stroke-linecap="round" opacity="0.85" transform="rotate(48 720 446)"/><circle cx="763.4829305372008" cy="557.8446903160672" r="7" fill="#ff8f8f" filter="url(#c1-glow)" opacity="0.9"/><circle cx="627.0663429631113" cy="521.9166344732822" r="7" fill="#ff8f8f" filter="url(#c1-glow)" opacity="0.9"/><circle cx="619.0809107151761" cy="381.0743700999232" r="7" fill="#ff8f8f" filter="url(#c1-glow)" opacity="0.9"/><circle cx="750.5622297451822" cy="329.95711950747386" r="7" fill="#ff8f8f" filter="url(#c1-glow)" opacity="0.9"/><circle cx="839.8075860393295" cy="439.2071856032535" r="7" fill="#ff8f8f" filter="url(#c1-glow)" opacity="0.9"/><text x="854" y="442" class="t" fill="#6a8490" font-size="10">drums</text><circle cx="720" cy="446" r="180" fill="none" stroke="#c4a35a" stroke-width="1.2" opacity="0.35"/><circle cx="720" cy="446" r="180" fill="none" stroke="#c4a35a" stroke-width="6" stroke-dasharray="28 180" stroke-linecap="round" opacity="0.85" transform="rotate(72 720 446)"/><circle cx="679.1036229552443" cy="621.2925735580751" r="7" fill="#c4a35a" filter="url(#c1-glow)" opacity="0.9"/><circle cx="540.6491801442501" cy="461.27361833588736" r="7" fill="#c4a35a" filter="url(#c1-glow)" opacity="0.9"/><circle cx="650.0514744637427" cy="280.1470417046969" r="7" fill="#c4a35a" filter="url(#c1-glow)" opacity="0.9"/><circle cx="856.1202536114029" cy="328.2236163028964" r="7" fill="#c4a35a" filter="url(#c1-glow)" opacity="0.9"/><circle cx="874.07546882536" cy="539.0631500984441" r="7" fill="#c4a35a" filter="url(#c1-glow)" opacity="0.9"/><text x="914" y="442" class="t" fill="#6a8490" font-size="10">bass</text><circle cx="720" cy="446" r="240" fill="none" stroke="#8fb3ff" stroke-width="1.2" opacity="0.35"/><circle cx="720" cy="446" r="240" fill="none" stroke="#8fb3ff" stroke-width="6" stroke-dasharray="28 180" stroke-linecap="round" opacity="0.85" transform="rotate(96 720 446)"/><circle cx="543.0255082701011" cy="608.1111633322762" r="7" fill="#8fb3ff" filter="url(#c1-glow)" opacity="0.9"/><circle cx="511.1349962332433" cy="327.7823608698231" r="7" fill="#8fb3ff" filter="url(#c1-glow)" opacity="0.9"/><circle cx="767.8888203416686" cy="210.82631761550488" r="7" fill="#8fb3ff" filter="url(#c1-glow)" opacity="0.9"/><circle cx="958.4619224190451" cy="418.8723101570866" r="7" fill="#8fb3ff" filter="url(#c1-glow)" opacity="0.9"/><circle cx="819.4887527359418" cy="664.4078480253094" r="7" fill="#8fb3ff" filter="url(#c1-glow)" opacity="0.9"/><text x="974" y="442" class="t" fill="#6a8490" font-size="10">pad</text><circle cx="720" cy="446" r="300" fill="none" stroke="#5ce1e6" stroke-width="1.2" opacity="0.35"/><circle cx="720" cy="446" r="300" fill="none" stroke="#5ce1e6" stroke-width="6" stroke-dasharray="28 180" stroke-linecap="round" opacity="0.85" transform="rotate(120 720 446)"/><circle cx="423.0022510198664" cy="488.3360024179602" r="7" fill="#5ce1e6" filter="url(#c1-glow)" opacity="0.9"/><circle cx="587.9587173005456" cy="176.62089972850015" r="7" fill="#5ce1e6" filter="url(#c1-glow)" opacity="0.9"/><circle cx="935.3917483537373" cy="237.1785577553869" r="7" fill="#5ce1e6" filter="url(#c1-glow)" opacity="0.9"/><circle cx="985.1607040783283" cy="586.3203513845558" r="7" fill="#5ce1e6" filter="url(#c1-glow)" opacity="0.9"/><circle cx="668.4865792475224" cy="741.5441887135969" r="7" fill="#5ce1e6" filter="url(#c1-glow)" opacity="0.9"/><text x="1034" y="442" class="t" fill="#6a8490" font-size="10">lead</text><line x1="720" y1="446" x2="1020" y2="406" stroke="#5ce1e6" stroke-width="2" opacity="0.9"/><circle cx="720" cy="446" r="28" fill="#0a1018" stroke="#5ce1e6" stroke-width="2"/><text x="720" y="451" text-anchor="middle" class="m" fill="#5ce1e6" font-size="11">120.0</text>
+  <g filter="url(#c1-soft)">
+    <rect x="72" y="80" width="168" height="220" rx="14" fill="#0a1422" stroke="#5ce1e6" stroke-opacity="0.35"/>
+    <text x="88" y="104" class="t" fill="#5ce1e6" font-size="11" letter-spacing="0.12em">INSTRUMENTS</text>
+    
+      <rect x="88" y="120" width="136" height="22" rx="6" fill="#0c1828" stroke="#1a2838"/>
+      <text x="100" y="135" class="t" fill="#6a8490" font-size="11">bassline</text>
+      <rect x="88" y="148" width="136" height="22" rx="6" fill="#143040" stroke="#5ce1e6"/>
+      <text x="100" y="163" class="t" fill="#e8f4f8" font-size="11">three-osc</text>
+      <rect x="88" y="176" width="136" height="22" rx="6" fill="#0c1828" stroke="#1a2838"/>
+      <text x="100" y="191" class="t" fill="#6a8490" font-size="11">fm-synth</text>
+      <rect x="88" y="204" width="136" height="22" rx="6" fill="#0c1828" stroke="#1a2838"/>
+      <text x="100" y="219" class="t" fill="#6a8490" font-size="11">wavetable</text>
+      <rect x="88" y="232" width="136" height="22" rx="6" fill="#0c1828" stroke="#1a2838"/>
+      <text x="100" y="247" class="t" fill="#6a8490" font-size="11">additive</text>
+  </g>
+  <g filter="url(#c1-soft)">
+    <rect x="1200" y="80" width="168" height="180" rx="14" fill="#0a1422" stroke="#c4a35a" stroke-opacity="0.35"/>
+    <text x="1216" y="104" class="t" fill="#c4a35a" font-size="11" letter-spacing="0.12em">FILES / PACKS</text>
+    
+      <text x="1216" y="132" class="m" fill="#6a8490" font-size="10">kick_a.wav</text>
+      <text x="1216" y="160" class="m" fill="#6a8490" font-size="10">snare_rim.wav</text>
+      <text x="1216" y="188" class="m" fill="#6a8490" font-size="10">vox_loop.aif</text>
+      <text x="1216" y="216" class="m" fill="#6a8490" font-size="10">atmos_pad.wav</text>
+  </g>
+  <text x="72" y="796" class="t" fill="#6a8490" font-size="11">interaction · rotate ring to scrub · drop clips onto orbits · playhead is the radius arm</text>
+  <!-- monitor MONITOR B · SESSION WELL + COCKPIT HUD -->
+  <rect x="38" y="850" width="1364" height="780" rx="18" fill="#050608" stroke="#1a1a1e" stroke-width="1"/>
+  <rect x="48" y="860" width="1344" height="760" rx="8" fill="#0c1220"/>
+  <text x="64" y="842" fill="#666" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="11" letter-spacing="0.08em">MONITOR B · SESSION WELL + COCKPIT HUD</text><ellipse cx="720" cy="1140" rx="420" ry="220" fill="url(#c1-well)"/><rect x="684" y="1019" width="72" height="44" rx="10" fill="#121c2a" stroke="#243448" opacity="0.85" filter="url(#c1-soft)"/><text x="720" y="1045" text-anchor="middle" class="t" fill="#6a8490" font-size="11" font-weight="600">S1</text><rect x="886.2325394193526" y="1016.8837302903237" width="72" height="44" rx="10" fill="#121c2a" stroke="#243448" opacity="0.85" filter="url(#c1-soft)"/><text x="922.2325394193526" y="1042.8837302903237" text-anchor="middle" class="t" fill="#6a8490" font-size="11" font-weight="600">S2</text><rect x="882" y="1118" width="72" height="44" rx="10" fill="#5ce1e6" stroke="#5ce1e6" opacity="0.95" filter="url(#c1-soft)"/><text x="918" y="1144" text-anchor="middle" class="t" fill="#061018" font-size="11" font-weight="600">S3</text><rect x="886.2325394193526" y="1219.1162697096763" width="72" height="44" rx="10" fill="#121c2a" stroke="#243448" opacity="0.85" filter="url(#c1-soft)"/><text x="922.2325394193526" y="1245.1162697096763" text-anchor="middle" class="t" fill="#6a8490" font-size="11" font-weight="600">S4</text><rect x="684" y="1217" width="72" height="44" rx="10" fill="#121c2a" stroke="#243448" opacity="0.85" filter="url(#c1-soft)"/><text x="720" y="1243" text-anchor="middle" class="t" fill="#6a8490" font-size="11" font-weight="600">S5</text><rect x="481.76746058064737" y="1219.1162697096763" width="72" height="44" rx="10" fill="#121c2a" stroke="#243448" opacity="0.85" filter="url(#c1-soft)"/><text x="517.7674605806474" y="1245.1162697096763" text-anchor="middle" class="t" fill="#6a8490" font-size="11" font-weight="600">S6</text><rect x="486" y="1118" width="72" height="44" rx="10" fill="#121c2a" stroke="#243448" opacity="0.85" filter="url(#c1-soft)"/><text x="522" y="1144" text-anchor="middle" class="t" fill="#6a8490" font-size="11" font-weight="600">S7</text><rect x="481.76746058064737" y="1016.8837302903237" width="72" height="44" rx="10" fill="#121c2a" stroke="#243448" opacity="0.85" filter="url(#c1-soft)"/><text x="517.7674605806474" y="1042.8837302903237" text-anchor="middle" class="t" fill="#6a8490" font-size="11" font-weight="600">S8</text><circle cx="720" cy="1140" r="36" fill="#0a1018" stroke="#c4a35a" stroke-width="2"/><text x="720" y="1145" text-anchor="middle" class="t" fill="#c4a35a" font-size="12" font-weight="600">GO</text>
+  <g filter="url(#c1-soft)">
+    <path d="M 88 1600 Q 720 1400 1352 1600" fill="#0a1524" stroke="#5ce1e6" stroke-opacity="0.4" stroke-width="1.5"/>
+    <text x="108" y="1460" class="t" fill="#e8f4f8" font-size="14" font-weight="600">three-osc · track 07</text>
+    <text x="108" y="1478" class="t" fill="#6a8490" font-size="10">cockpit HUD · params bind to selected orbit</text>
+  
+  <circle cx="128" cy="1530" r="24" fill="#000" opacity="0.35"/>
+  <circle cx="128" cy="1530" r="22" fill="url(#knobFace)" stroke="#2a4058" stroke-width="1"/>
+  <circle cx="128" cy="1530" r="15.84" fill="none" stroke="#888" stroke-width="0.6" opacity="0.5"/>
+  <line x1="128" y1="1530" x2="135.77773007720714" y2="1520.7308622382604" stroke="#5ce1e6" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="128" cy="1530" r="2.2" fill="#5ce1e6"/><text x="128" y="1568" text-anchor="middle" class="t" fill="#6a8490" font-size="10">cut</text>
+  <circle cx="278" cy="1530" r="24" fill="#000" opacity="0.35"/>
+  <circle cx="278" cy="1530" r="22" fill="url(#knobFace)" stroke="#2a4058" stroke-width="1"/>
+  <circle cx="278" cy="1530" r="15.84" fill="none" stroke="#888" stroke-width="0.6" opacity="0.5"/>
+  <line x1="278" y1="1530" x2="288.9663242231435" y2="1524.8863190329375" stroke="#5ce1e6" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="278" cy="1530" r="2.2" fill="#5ce1e6"/><text x="278" y="1568" text-anchor="middle" class="t" fill="#6a8490" font-size="10">res</text>
+  <circle cx="428" cy="1530" r="24" fill="#000" opacity="0.35"/>
+  <circle cx="428" cy="1530" r="22" fill="url(#knobFace)" stroke="#2a4058" stroke-width="1"/>
+  <circle cx="428" cy="1530" r="15.84" fill="none" stroke="#888" stroke-width="0.6" opacity="0.5"/>
+  <line x1="428" y1="1530" x2="440.1" y2="1530" stroke="#5ce1e6" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="428" cy="1530" r="2.2" fill="#5ce1e6"/><text x="428" y="1568" text-anchor="middle" class="t" fill="#6a8490" font-size="10">drive</text>
+  <circle cx="578" cy="1530" r="24" fill="#000" opacity="0.35"/>
+  <circle cx="578" cy="1530" r="22" fill="url(#knobFace)" stroke="#2a4058" stroke-width="1"/>
+  <circle cx="578" cy="1530" r="15.84" fill="none" stroke="#888" stroke-width="0.6" opacity="0.5"/>
+  <line x1="578" y1="1530" x2="588.9663242231435" y2="1535.1136809670625" stroke="#5ce1e6" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="578" cy="1530" r="2.2" fill="#5ce1e6"/><text x="578" y="1568" text-anchor="middle" class="t" fill="#6a8490" font-size="10">atk</text>
+  <circle cx="728" cy="1530" r="24" fill="#000" opacity="0.35"/>
+  <circle cx="728" cy="1530" r="22" fill="url(#knobFace)" stroke="#2a4058" stroke-width="1"/>
+  <circle cx="728" cy="1530" r="15.84" fill="none" stroke="#888" stroke-width="0.6" opacity="0.5"/>
+  <line x1="728" y1="1530" x2="735.7777300772071" y2="1539.2691377617396" stroke="#5ce1e6" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="728" cy="1530" r="2.2" fill="#5ce1e6"/><text x="728" y="1568" text-anchor="middle" class="t" fill="#6a8490" font-size="10">dec</text>
+  <circle cx="878" cy="1530" r="24" fill="#000" opacity="0.35"/>
+  <circle cx="878" cy="1530" r="22" fill="url(#knobFace)" stroke="#2a4058" stroke-width="1"/>
+  <circle cx="878" cy="1530" r="15.84" fill="none" stroke="#888" stroke-width="0.6" opacity="0.5"/>
+  <line x1="878" y1="1530" x2="881.1317104457405" y2="1541.6877024980977" stroke="#5ce1e6" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="878" cy="1530" r="2.2" fill="#5ce1e6"/><text x="878" y="1568" text-anchor="middle" class="t" fill="#6a8490" font-size="10">sus</text>
+  <circle cx="1028" cy="1530" r="24" fill="#000" opacity="0.35"/>
+  <circle cx="1028" cy="1530" r="22" fill="url(#knobFace)" stroke="#2a4058" stroke-width="1"/>
+  <circle cx="1028" cy="1530" r="15.84" fill="none" stroke="#888" stroke-width="0.6" opacity="0.5"/>
+  <line x1="1028" y1="1530" x2="1025.8988570502302" y2="1541.9161738114476" stroke="#5ce1e6" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="1028" cy="1530" r="2.2" fill="#5ce1e6"/><text x="1028" y="1568" text-anchor="middle" class="t" fill="#6a8490" font-size="10">rel</text>
+  <circle cx="1178" cy="1530" r="24" fill="#000" opacity="0.35"/>
+  <circle cx="1178" cy="1530" r="22" fill="url(#knobFace)" stroke="#2a4058" stroke-width="1"/>
+  <circle cx="1178" cy="1530" r="15.84" fill="none" stroke="#888" stroke-width="0.6" opacity="0.5"/>
+  <line x1="1178" y1="1530" x2="1171.0597251201523" y2="1539.9117397358968" stroke="#5ce1e6" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="1178" cy="1530" r="2.2" fill="#5ce1e6"/><text x="1178" y="1568" text-anchor="middle" class="t" fill="#6a8490" font-size="10">mix</text></g><text x="72" y="1604" class="t" fill="#6a8490" font-size="11">philosophy · time is angular · session scenes orbit a gravity transport · cockpit is a curved instrument HUD</text>
+</svg>

@@ -201,13 +201,30 @@ Shell layout (unchanged topology):
 
 ### Visual mockups (index)
 
+Wireframe / component studies (earlier pass):
+
 | File | Shows |
 |---|---|
 | [mockups/0.4-cockpit/flat-cockpit.svg](mockups/0.4-cockpit/flat-cockpit.svg) | Simple-engine flat rack |
 | [mockups/0.4-cockpit/cockpit-patch-bay.svg](mockups/0.4-cockpit/cockpit-patch-bay.svg) | Flat + routing patch-bay |
 | [mockups/0.4-cockpit/daw-shell.svg](mockups/0.4-cockpit/daw-shell.svg) | Shell + cockpit placement |
 
-Chrome tokens match `demo-shell/styles.css` (`--bg` `#12141a`, `--panel` `#1a1e28`, `--accent` `#c4a35a`, `--line` `#2a2e38`, `--fg` / `--muted`).
+Chrome tokens for the grounded path match `demo-shell/styles.css` (`--bg` `#12141a`, `--panel` `#1a1e28`, `--accent` `#c4a35a`, `--line` `#2a2e38`, `--fg` / `--muted`).
+
+### Dual-monitor workflow concepts (stacked arrangement + session)
+
+Full-screen dual-monitor product renders (arrangement on monitor A, session + cockpit on monitor B unless a concept invents a different stack). Options **01–05** are forward-looking DAW futures with distinct visual identities and interaction models — not demo-shell chrome reshuffles. Option **06** is the grounded Ozo / demo-shell stack. No Mirage language. SVG + PNG under `mockups/0.4-cockpit/` (Project twin: `media/ozo-0.4-cockpit/`).
+
+| # | Name | Identity / layout philosophy | Interaction model | Files |
+|---|---|---|---|---|
+| 01 | **Orbital Score** | Radial time — tracks as orbits, playhead as radius arm; session as gravity-well of scene pads; curved cockpit HUD | Rotate rings to scrub; drop clips onto orbits; select orbit → HUD binds | `concept-01-orbital-score.svg` / `.png` |
+| 02 | **Ribbon Continuum** | One vertical score ribbon — arrangement and session are altitudes on the same continuum; constellation instrument browser | Scroll/scrub one continuum (no mode wall); params stay woven while the ribbon moves | `concept-02-ribbon-continuum.svg` / `.png` |
+| 03 | **Depth Stack (Z-DAW)** | Perspective z-planes — arrangement far, session mid, cockpit near frosted glass; browsers as vertical fins | Scroll-wheel push/pull Z; focus ejects a plane forward | `concept-03-depth-stack.svg` / `.png` |
+| 04 | **Pulse Lattice** | Cell-native grid genome — shared track columns across both monitors; neon cable-light = modulation | Paint cells; hold-drag casts cable-light between cells; cockpit follows selected cell | `concept-04-pulse-lattice.svg` / `.png` |
+| 05 | **Living Topography** | Wild card (Vimana moldavite green) — arrangement as terrain ridges; session as organism garden; cockpit grows from selection | Sculpt terrain height = energy; organisms bloom when armed; nursery assigns instruments | `concept-05-living-topography.svg` / `.png` |
+| 06 | **Grounded Stack** | Real Ozo / demo-shell identity (IBM Plex, dark panels, gold `#c4a35a`) — Ableton-style arrangement above session with file/instrument browsers and universal cockpit | Established demo-shell patterns polished for dual-monitor: select track → cockpit rebinds; browsers + strips as today | `concept-06-grounded-stack.svg` / `.png` |
+
+**How 06 differs from 01–05:** 01–05 invent new spatial metaphors, palettes, and interaction grammar. **06 does not reimagine** — it renders the existing demo-shell / Ozo product language as a polished stacked dual-monitor workflow so the forward concepts have a faithful baseline to compare against.
 
 ---
 
@@ -288,7 +305,7 @@ Helpers already used: `fit`, `fromUnit`, `toUnit`, `defaults`. Log knobs should 
 ## Related
 
 - Index: [`README.md`](README.md)
-- Mockups: [`mockups/0.4-cockpit/`](mockups/0.4-cockpit/)
+- Mockups: [`mockups/0.4-cockpit/`](mockups/0.4-cockpit/) (wireframes + dual-monitor concepts 01–06) · Project `media/ozo-0.4-cockpit/`
 - Session skeleton: [`../demo-shell/session/README.md`](../demo-shell/session/README.md)
 - Instruments hosting: [`instruments.md`](instruments.md)
 - Registry: [`../demo-shell/registry.ts`](../demo-shell/registry.ts)
