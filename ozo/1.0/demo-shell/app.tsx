@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { disposeSynth } from './audio-teardown';
 import { soloContext } from './session-checks';
 import { ChipPanel } from './hosts/chip-panel';
@@ -8,8 +8,11 @@ import { SynthPanel } from './hosts/synth-panel';
 import { ENGINES, createEffect, createSynth, type EngineEntry } from './registry';
 import type { SynthEngine } from '../engines/synths/engine/types';
 import type { EffectDef } from '../engines/effects/core';
+import type { SceneApply } from './temp/scenes/apply';
+import { sceneToApply, type DemoScene } from './temp/scenes/defs';
+import { ScenesPanel } from './temp/scenes/scenes-panel';
 
-type ShellMode = 'engines' | 'stress';
+type ShellMode = 'engines' | 'scenes' | 'stress';
 
 export function App() {
   const [mode, setMode] = useState<ShellMode>('engines');
@@ -18,6 +21,9 @@ export function App() {
   const [synth, setSynth] = useState<SynthEngine | null>(null);
   const [effect, setEffect] = useState<EffectDef | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [sceneId, setSceneId] = useState<string | null>(null);
+  const [sceneApply, setSceneApply] = useState<SceneApply | null>(null);
+  const sceneToken = useRef(0);
 
   // Only the selected engine host may own an AudioContext → destination. Leaving engines
   // mode (or switching tabs) disposes the previous synth; chip/effect panels tear down on unmount.
@@ -76,11 +82,22 @@ export function App() {
     };
   }, [mode, entry.id, entry.kind]);
 
+  const pickScene = (scene: DemoScene) => {
+    sceneToken.current += 1;
+    setSceneId(scene.id);
+    setSceneApply(sceneToApply(scene, sceneToken.current));
+    setId(scene.engine);
+    setMode('engines');
+  };
+
   return (
     <div className="shell">
       <header className="top">
         <h1>ozo 1.0 · demo shell</h1>
-        <p>Labs-native host for the nine engines. Product pages/shells are not used.</p>
+        <p>
+          Labs throwaway host for descriptive engines. Product pages are not used.
+          Polish experiments live under <code>demo-shell/temp/</code> (TEMP).
+        </p>
         <nav className="tabs mode-tabs">
           <button
             type="button"
@@ -88,6 +105,13 @@ export function App() {
             onClick={() => setMode('engines')}
           >
             engines
+          </button>
+          <button
+            type="button"
+            className={mode === 'scenes' ? 'tab on' : 'tab'}
+            onClick={() => setMode('scenes')}
+          >
+            TEMP scenes
           </button>
           <button
             type="button"
@@ -104,7 +128,11 @@ export function App() {
                 key={e.id}
                 type="button"
                 className={e.id === id ? 'tab on' : 'tab'}
-                onClick={() => setId(e.id)}
+                onClick={() => {
+                  setId(e.id);
+                  setSceneId(null);
+                  setSceneApply(null);
+                }}
               >
                 {e.label}
               </button>
@@ -114,18 +142,29 @@ export function App() {
       </header>
       {mode === 'stress' ? (
         <StressPanel />
+      ) : mode === 'scenes' ? (
+        <ScenesPanel activeId={sceneId} onPick={pickScene} />
       ) : (
         <>
           {err && <p className="error">{err}</p>}
-          {entry.kind === 'synth' && synth && <SynthPanel key={entry.id} engine={synth} title={entry.label} />}
-          {entry.kind === 'effect' && effect && <EffectPanel key={entry.id} def={effect} title={entry.label} />}
+          {sceneId && (
+            <p className="hint temp-banner">
+              TEMP scene <strong>{sceneId}</strong> applied — tweak knobs or pick another from TEMP scenes.
+            </p>
+          )}
+          {entry.kind === 'synth' && synth && (
+            <SynthPanel key={entry.id} engine={synth} title={entry.label} sceneApply={sceneApply} />
+          )}
+          {entry.kind === 'effect' && effect && (
+            <EffectPanel key={entry.id} def={effect} title={entry.label} sceneApply={sceneApply} />
+          )}
           {entry.kind === 'chip' && <ChipPanel key={entry.id} />}
           {entry.kind === 'fm-vocal' && (
             <section className="panel">
               <h2>fm-vocal</h2>
               <p className="blurb">
                 Phase 2: fixture Phrase → writeVox → VoxLayer (needs row clock). Use the{' '}
-                <strong>formant-synth</strong> tab to hear the shared engine now.
+                <strong>formant-synth</strong> tab (or TEMP scene Soft choir) to hear the shared engine now.
               </p>
             </section>
           )}

@@ -9,6 +9,7 @@ import { ccForParam, type CcMap } from '../midi/cc-map';
 import { attachWebMidi, type MidiAttach } from '../midi/web-midi';
 import { contextReadyForNote, soloContext } from '../session-checks';
 import { INSERTS, createEffect } from '../registry';
+import type { SceneApply } from '../temp/scenes/apply';
 import { makeEffectInsert, type LiveInsert } from './effect-insert';
 import { MidiSurface } from './midi-surface';
 import { PerfOverlay } from './perf-overlay';
@@ -22,7 +23,16 @@ function formatValue(spec: ParamSpec, v: number): string {
 
 type AudioPhase = 'loading' | 'suspended' | 'ready';
 
-export function SynthPanel({ engine, title }: { engine: SynthEngine; title: string }) {
+export function SynthPanel({
+  engine,
+  title,
+  sceneApply = null,
+}: {
+  engine: SynthEngine;
+  title: string;
+  /** TEMP scenes: apply preset/params/insert once ready. */
+  sceneApply?: SceneApply | null;
+}) {
   const [phase, setPhase] = useState<AudioPhase>('loading');
   const [ctx, setCtx] = useState<AudioContext | null>(null);
   const [values, setValues] = useState<Record<string, number>>(() =>
@@ -61,6 +71,36 @@ export function SynthPanel({ engine, title }: { engine: SynthEngine; title: stri
       window.clearInterval(timer);
     };
   }, [engine]);
+
+  // TEMP scenes: after ready, load preset → params → insert.
+  useEffect(() => {
+    if (!sceneApply) return;
+    let cancelled = false;
+    void engine.ready.then(() => {
+      if (cancelled) return;
+      if (sceneApply.preset) {
+        try {
+          engine.loadPreset(sceneApply.preset);
+        } catch {
+          /* unknown preset — still apply params */
+        }
+      }
+      if (sceneApply.params) {
+        for (const [id, v] of Object.entries(sceneApply.params)) {
+          try {
+            engine.setParam(id, v);
+          } catch {
+            /* */
+          }
+        }
+      }
+      setValues(Object.fromEntries(engine.params.map((p) => [p.id, engine.getParam(p.id)])));
+      if (sceneApply.insert !== undefined) setInsertId(sceneApply.insert);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [engine, sceneApply]);
 
   useEffect(() => {
     let alive = true;

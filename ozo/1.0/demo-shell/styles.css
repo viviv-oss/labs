@@ -112,3 +112,39 @@ button.learn-clear {
   font-size: 0.75rem;
   padding: 0.25rem 0.55rem;
 }
+
+/* TEMP scenes (demo-shell/temp/scenes) — throwaway cards */
+.temp-banner { margin: 0 0 0.75rem; }
+.scene-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 0.55rem;
+}
+.scene-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  text-align: left;
+  min-height: 6.5rem;
+  background: #161b24;
+  border: 1px solid var(--line);
+  padding: 0.7rem 0.75rem;
+}
+.scene-card.on {
+  border-color: var(--accent);
+}
+.scene-card-n {
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+}
+.scene-card-e {
+  font-size: 0.72rem;
+  color: var(--accent);
+  font-family: ui-monospace, monospace;
+}
+.scene-card-l {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
