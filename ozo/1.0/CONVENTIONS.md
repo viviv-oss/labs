@@ -36,7 +36,7 @@ Some things that look like modules are **engines** — shared building blocks ma
 
 - Engines live under `engines/<type>/` (`synths`, `vocal`, `drums`, `visual`, `effects`) and are **referenced** by modules; never copied into them.
 - A module may depend on an engine but must not contain the engine’s source.
-- Example: **vovov** — the real engine is at `modules/vox` (canonical name `vovov`; folder still `vox` today). `ozo-fm/vovov.ts` is only the FM consumer layer, not the engine.
+- Example: **`vox`** is the shared vocal engine (today at `modules/vox`). **Vovov** and (likely) **Huzuh** layer on top as consumers — they reference `vox`; they must not copy its source.
 
 ## Rules
 
