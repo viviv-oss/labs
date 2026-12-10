@@ -7,11 +7,10 @@ import type { EffectDef } from '../../engines/effects/core';
 import type { SynthEngine } from '../../engines/synths/engine/types';
 import { makeEffectInsert, type LiveInsert } from '../hosts/effect-insert';
 import { INSERTS, createEffect, createSynth } from '../registry';
-import { attachWebMidiIngress } from '../temp/midi-pipe/ingress-web';
-import { MidiPipe } from '../temp/midi-pipe/pipe';
+import { attachWebMidiIngress } from '../../midi/pipe/ingress-web';
+import { MidiPipe } from '../../midi/pipe/pipe';
 import { makeSynthMidiSink, type SynthMidiSink } from '../temp/midi-pipe/sink-synth';
-import type { SourceMidiSink } from '../temp/midi-pipe/route';
-import { SessionMixGraph, type BusId, type ReturnId } from './graph';
+import { SessionMixGraph, type BusId, type ReturnId, type SendAcceptorId } from './graph';
 import { SessionLauncher, type LaunchState } from './launcher';
 import {
   makeRandomTracks,
@@ -43,7 +42,7 @@ export interface LiveSession {
   addRandomTracks(count: number): Promise<SessionTrackDef[]>;
   clearAllTracks(): void;
   setAudioTo(sourceId: string, bus: BusId): void;
-  setSendTarget(sourceId: string, which: 'A' | 'B', target: ReturnId): void;
+  setSendTarget(sourceId: string, which: 'A' | 'B', target: SendAcceptorId): void;
   setSendLevel(sourceId: string, which: 'A' | 'B', level: number): void;
   setSlot(sourceId: string, scene: number, clipId: string | null): void;
   setInsert(sourceId: string, insertId: string | null): Promise<void>;
@@ -158,16 +157,7 @@ export async function createLiveSession(): Promise<LiveSession> {
     sources.push(await bootTrack(ctx, graph, pipe, def));
   }
 
-  const sinkMap = () => {
-    const m = new Map<string, SourceMidiSink>();
-    for (const s of sources) m.set(s.def.sourceId, s.sink);
-    return m;
-  };
-
-  const launcher = new SessionLauncher(
-    (id) => sinkMap().get(id),
-    () => tracks,
-  );
+  const launcher = new SessionLauncher(pipe, () => tracks);
 
   let stopIngress = () => {};
   void attachWebMidiIngress(pipe, {

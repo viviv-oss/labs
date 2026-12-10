@@ -15,6 +15,7 @@ Style: viviv-docs-readable Markdown (tables, short sections, lead with the answe
 | Desktop vs web runtime stack | [`stack.md`](stack.md) |
 | What must not be edited / who consumes | [`boundaries.md`](boundaries.md) |
 | Gate order + stress + harness↔web head-to-head | [`performance.md`](performance.md) |
+| Ordered gate pass/fail ledger (0→5) | [`gate-evidence.md`](gate-evidence.md) |
 
 ## Conventions used here
 

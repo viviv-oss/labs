@@ -95,4 +95,30 @@ impl Track {
     pub fn push_insert(&mut self, fx: Box<dyn Effect>) {
         self.inserts.push(fx);
     }
+
+    /// Gate 3: locked buses strip free input/monitor path; returns are send-only.
+    /// Stem feeds (source main out → locked bus) are separate from this check.
+    pub fn accepts_input_path(&self) -> bool {
+        match self.kind {
+            TrackType::Return => false,
+            TrackType::Bus => !self.lock,
+            TrackType::Source | TrackType::Master => true,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lock_strips_bus_input_path() {
+        let locked = Track::bus(1, "drums", true);
+        let open = Track::bus(2, "music", false);
+        assert!(!locked.accepts_input_path());
+        assert!(open.accepts_input_path());
+        assert!(!Track::return_track(3, "room").accepts_input_path());
+        assert!(Track::source(4, "a").accepts_input_path());
+        assert!(Track::master(0).accepts_input_path());
+    }
 }

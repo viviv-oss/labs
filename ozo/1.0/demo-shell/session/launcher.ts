@@ -1,9 +1,10 @@
 /**
  * Ableton-style clip + scene launcher.
- * Fires notes into a specific source sink (multi-track / multi-scene at once).
+ * All note fire goes through the live MIDI pipe (architecture/midi.md) —
+ * never sink.noteOn directly (plan adherence D7).
  */
 
-import type { SourceMidiSink } from '../temp/midi-pipe/route';
+import type { MidiPipe } from '../../midi/pipe/pipe';
 import { clipById, type SessionClip } from './clips';
 import { SCENE_COUNT, type SessionTrackDef } from './tracks';
 
@@ -16,11 +17,10 @@ export interface LaunchState {
   running: boolean;
 }
 
-type SinkLookup = (sourceId: string) => SourceMidiSink | undefined;
 type TrackLookup = () => readonly SessionTrackDef[];
 
 export class SessionLauncher {
-  private sinks: SinkLookup;
+  private pipe: MidiPipe;
   private tracks: TrackLookup;
   private timers = new Map<string, ReturnType<typeof setInterval>>();
   private offTimers: Array<ReturnType<typeof setTimeout> | number> = [];
@@ -31,8 +31,8 @@ export class SessionLauncher {
   private clock: ReturnType<typeof setInterval> | null = null;
   onChange: ((s: LaunchState) => void) | null = null;
 
-  constructor(sinks: SinkLookup, tracks: TrackLookup) {
-    this.sinks = sinks;
+  constructor(pipe: MidiPipe, tracks: TrackLookup) {
+    this.pipe = pipe;
     this.tracks = tracks;
   }
 
@@ -47,7 +47,6 @@ export class SessionLauncher {
 
   setBpm(bpm: number): void {
     this.bpm = Math.min(200, Math.max(60, bpm));
-    // Restart active clips at new tempo
     const snap = { ...this.playing };
     this.stopAll();
     for (const [sourceId, scene] of Object.entries(snap)) {
@@ -70,14 +69,17 @@ export class SessionLauncher {
     this.localStep.set(sourceId, 0);
     this.ensureClock();
 
-    const stepMs = (60_000 / this.bpm) / 4;
+    // Clip trigger as first-class pipe kind, then note events via ring.
+    this.pipe.injectClipTrigger(track.midiChannel, sceneIndex, true);
+
+    const stepMs = 60_000 / this.bpm / 4;
     const timer = setInterval(() => {
       const step = this.localStep.get(sourceId) ?? 0;
-      this.fireStep(sourceId, clip, step % clip.steps);
+      this.fireStep(track.midiChannel, clip, step % clip.steps);
       this.localStep.set(sourceId, step + 1);
     }, stepMs);
     this.timers.set(sourceId, timer);
-    this.fireStep(sourceId, clip, 0);
+    this.fireStep(track.midiChannel, clip, 0);
     this.localStep.set(sourceId, 1);
     this.emit();
   }
@@ -107,11 +109,13 @@ export class SessionLauncher {
       this.timers.delete(sourceId);
     }
     this.localStep.delete(sourceId);
+    const scene = this.playing[sourceId] ?? 0;
     delete this.playing[sourceId];
-    const sink = this.sinks(sourceId);
-    if (sink) {
-      for (let n = 0; n < 128; n++) sink.noteOff(n);
-    }
+    const track = this.tracks().find((t) => t.sourceId === sourceId);
+    const ch = track?.midiChannel ?? 0;
+    // All-notes-off via pipe (not sink.noteOff bypass).
+    for (let n = 0; n < 128; n++) this.pipe.injectNoteOff(ch, n);
+    this.pipe.injectClipTrigger(ch, scene, false);
     if (Object.keys(this.playing).length === 0) this.clearClock();
     if (emit) this.emit();
   }
@@ -127,7 +131,7 @@ export class SessionLauncher {
 
   private ensureClock(): void {
     if (this.clock) return;
-    const stepMs = (60_000 / this.bpm) / 4;
+    const stepMs = 60_000 / this.bpm / 4;
     this.clock = setInterval(() => {
       this.globalStep = (this.globalStep + 1) % 16;
       this.emit();
@@ -141,15 +145,14 @@ export class SessionLauncher {
     }
   }
 
-  private fireStep(sourceId: string, clip: SessionClip, localStep: number): void {
-    const sink = this.sinks(sourceId);
-    if (!sink) return;
-    const stepMs = (60_000 / this.bpm) / 4;
+  /** Inject clip step notes into the ring — never call sinks here. */
+  private fireStep(channel: number, clip: SessionClip, localStep: number): void {
+    const stepMs = 60_000 / this.bpm / 4;
     for (const note of clip.notes) {
       if (note.step !== localStep) continue;
-      sink.noteOn(note.note, note.velocity / 127);
+      this.pipe.injectNoteOn(channel, note.note, note.velocity);
       const t = setTimeout(() => {
-        sink.noteOff(note.note);
+        this.pipe.injectNoteOff(channel, note.note);
       }, Math.max(30, note.length * stepMs - 10));
       this.offTimers.push(t);
     }

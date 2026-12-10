@@ -3,7 +3,7 @@
  * channel→source via TEMP midi-pipe; schema ids follow architecture/pipeline.md.
  */
 
-import { DRUM_MIDI_CH } from '../temp/midi-pipe/pipe';
+import { DRUM_MIDI_CH } from '../../midi/pipe/pipe';
 import type { BusId, ReturnId } from './graph';
 import { randomClipId } from './clips';
 

@@ -40,7 +40,9 @@
     "engines/generate/voices/**/*.ts",
     "engines/capture/core/**/*.ts",
     "engines/synths/testing/**/*.ts",
-    "engines/vite-env.d.ts"
+    "engines/vite-env.d.ts",
+    "routing/graph/**/*.ts",
+    "midi/pipe/**/*.ts"
   ],
   "exclude": [
     "engines/**/*.test.ts",

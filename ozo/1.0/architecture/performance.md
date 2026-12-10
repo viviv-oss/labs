@@ -107,10 +107,12 @@ Reading: MIDI rings held (0 drops both sides). At 1000×1000 the offline harness
 ## Evidence hygiene
 
 1. Write pass/fail notes in labs (bench notes / CI) before advancing a gate.  
-2. Copy durable summaries into the Project store under `docs/ozo-1.0-*.md` when useful.  
-3. If a run fails, stop the sequence — fix, re-measure, then continue.  
-4. Never invent numbers to “fill” a table. If unmeasured, say **unmeasured**.  
-5. Device (cpal) runs are a separate evidence class from `--offline`; do not mix them in one comparison row without labeling.
+   2. Copy durable summaries into the Project store under `docs/ozo-1.0-*.md` when useful.  
+   3. If a run fails, stop the sequence — fix, re-measure, then continue.  
+   4. Never invent numbers to “fill” a table. If unmeasured, say **unmeasured**.  
+   5. Device (cpal) runs are a separate evidence class from `--offline`; do not mix them in one comparison row without labeling.
+
+Ordered ledger (gates 0→5): [`gate-evidence.md`](gate-evidence.md).
 
 ---
 

@@ -11,6 +11,8 @@ export type TrackType = 'source' | 'bus' | 'return' | 'master';
 
 export type BusId = 'bus:drums' | 'bus:music';
 export type ReturnId = 'return:reverb' | 'return:delay';
+/** Open-acceptor send target (pipeline.md) — bus | return | master. */
+export type SendAcceptorId = BusId | ReturnId | 'master';
 
 export interface GraphNodeSpec {
   id: string;
@@ -20,11 +22,13 @@ export interface GraphNodeSpec {
   out: string | null;
 }
 
-/** One post-fader send leg: GainNode → a return (aux). */
+/** One send leg: pre- or post-fader into any safe acceptor. */
 export interface SendLeg {
   readonly gain: GainNode;
   level: number;
-  target: ReturnId;
+  target: SendAcceptorId;
+  /** Prefader when true; post when false. */
+  pre: boolean;
 }
 
 /** Channel strip + dual aux sends + meter + Audio To (bus) routing. */
@@ -55,7 +59,7 @@ export interface BusNode {
   readonly fader: GainNode;
   readonly out: GainNode;
   readonly meter: AnalyserNode;
-  /** Bus → return send (group→aux). */
+  /** Bus send (open acceptor; often a return). */
   readonly send: SendLeg;
   level: number;
 }
@@ -104,7 +108,7 @@ function makeMeter(ctx: AudioContext, from: AudioNode): AnalyserNode {
 
 /**
  * Shared-context mixer. Engines hostIn() into source strip inputs.
- * Strips feed buses via Audio To; post-fader sends feed returns (real Web Audio).
+ * Strips feed buses via Audio To; pre/post sends feed open acceptors (real Web Audio).
  */
 export class SessionMixGraph {
   readonly ctx: AudioContext;
@@ -112,6 +116,49 @@ export class SessionMixGraph {
   readonly buses = new Map<BusId, BusNode>();
   readonly returns = new Map<ReturnId, ReturnNode>();
   readonly master: MasterNode;
+
+  /** Gate 3: locked bus / return strip free input/monitor path. */
+  canAttachInput(id: string): boolean {
+    const bus = this.buses.get(id as BusId);
+    if (bus) return !bus.lock;
+    if (this.returns.has(id as ReturnId)) return false;
+    if (id === 'master') return true;
+    return this.sources.has(id);
+  }
+
+  /**
+   * Free external input into a bus/master. Throws when lock strips the path.
+   * Source→bus Audio To (stem feed) uses setAudioTo / addSource — not this.
+   */
+  attachExternalInput(id: string, node: AudioNode): void {
+    if (!this.canAttachInput(id)) {
+      throw new Error(`input path stripped: ${id} (lock or return)`);
+    }
+    const bus = this.buses.get(id as BusId);
+    if (bus) {
+      node.connect(bus.input);
+      return;
+    }
+    if (id === 'master') {
+      node.connect(this.master.input);
+      return;
+    }
+    const src = this.sources.get(id);
+    if (src) {
+      node.connect(src.input);
+      return;
+    }
+    throw new Error(`unknown attach target ${id}`);
+  }
+
+  private acceptorInput(target: SendAcceptorId): AudioNode {
+    if (target === 'master') return this.master.input;
+    const ret = this.returns.get(target as ReturnId);
+    if (ret) return ret.input;
+    const bus = this.buses.get(target as BusId);
+    if (bus) return bus.input;
+    throw new Error(`unknown send acceptor ${target}`);
+  }
 
   constructor(ctx: AudioContext) {
     this.ctx = ctx;
@@ -160,10 +207,9 @@ export class SessionMixGraph {
     sendGain.gain.value = sendLevel;
     input.connect(fader);
     fader.connect(out);
-    fader.connect(sendGain); // post-fader bus send
+    fader.connect(sendGain); // post-fader bus send (default)
     out.connect(masterIn);
-    const ret = this.returns.get(sendTarget)!;
-    sendGain.connect(ret.input);
+    sendGain.connect(this.acceptorInput(sendTarget));
     const meter = makeMeter(this.ctx, out);
     return {
       id,
@@ -172,7 +218,7 @@ export class SessionMixGraph {
       fader,
       out,
       meter,
-      send: { gain: sendGain, level: sendLevel, target: sendTarget },
+      send: { gain: sendGain, level: sendLevel, target: sendTarget, pre: false },
       level: 0.9,
     };
   }
@@ -226,22 +272,23 @@ export class SessionMixGraph {
 
   private makeSendLeg(
     from: AudioNode,
-    target: ReturnId,
+    target: SendAcceptorId,
     level: number,
+    pre: boolean,
   ): SendLeg {
     const gain = this.ctx.createGain();
     gain.gain.value = level;
     from.connect(gain);
-    gain.connect(this.returns.get(target)!.input);
-    return { gain, level, target };
+    gain.connect(this.acceptorInput(target));
+    return { gain, level, target, pre };
   }
 
-  /** Add a source strip: Audio To → bus, send A/B → returns (aux). */
+  /** Add a source strip: Audio To → bus; send A post + send B pre (open acceptor). */
   addSource(
     id: string,
     audioTo: BusId = 'bus:music',
-    sendATo: ReturnId = 'return:delay',
-    sendBTo: ReturnId = 'return:reverb',
+    sendATo: SendAcceptorId = 'return:delay',
+    sendBTo: SendAcceptorId = 'return:reverb',
     sendALevel = 0.2,
     sendBLevel = 0,
   ): SourceStrip {
@@ -264,8 +311,9 @@ export class SessionMixGraph {
     fader.connect(out);
     out.connect(bus.input);
 
-    const sendA = this.makeSendLeg(fader, sendATo, sendALevel);
-    const sendB = this.makeSendLeg(fader, sendBTo, sendBLevel);
+    // Gate 2: send A = post-fader; send B = pre-fader (from muteSolo, before fader).
+    const sendA = this.makeSendLeg(fader, sendATo, sendALevel, false);
+    const sendB = this.makeSendLeg(muteSolo, sendBTo, sendBLevel, true);
     const meter = makeMeter(this.ctx, out);
 
     const strip: SourceStrip = {
@@ -327,18 +375,17 @@ export class SessionMixGraph {
     s.audioTo = audioTo;
   }
 
-  /** Retarget a source aux send (A or B) to a return. */
-  setSourceSendTarget(id: string, which: 'A' | 'B', target: ReturnId): void {
+  /** Retarget a source send (A or B) to any safe acceptor. */
+  setSourceSendTarget(id: string, which: 'A' | 'B', target: SendAcceptorId): void {
     const s = this.sources.get(id);
-    const ret = this.returns.get(target);
-    if (!s || !ret) return;
+    if (!s) return;
     const leg = which === 'A' ? s.sendA : s.sendB;
     try {
       leg.gain.disconnect();
     } catch {
       /* */
     }
-    leg.gain.connect(ret.input);
+    leg.gain.connect(this.acceptorInput(target));
     leg.target = target;
   }
 
@@ -351,17 +398,16 @@ export class SessionMixGraph {
     ramp(leg.gain.gain, v, this.ctx);
   }
 
-  /** Bus → return send target (group→aux). */
-  setBusSendTarget(id: BusId, target: ReturnId): void {
+  /** Bus send target (open acceptor). */
+  setBusSendTarget(id: BusId, target: SendAcceptorId): void {
     const bus = this.buses.get(id);
-    const ret = this.returns.get(target);
-    if (!bus || !ret) return;
+    if (!bus) return;
     try {
       bus.send.gain.disconnect();
     } catch {
       /* */
     }
-    bus.send.gain.connect(ret.input);
+    bus.send.gain.connect(this.acceptorInput(target));
     bus.send.target = target;
   }
 
@@ -447,10 +493,19 @@ export class SessionMixGraph {
     }
   }
 
-  /** Snapshot of live routing for UI / tests (proves real graph, not stubs). */
+  /** Snapshot of live routing for tests (proves real graph, not stubs). */
   routingSnapshot(): {
-    sources: { id: string; audioTo: BusId; sendA: ReturnId; sendB: ReturnId; sendALevel: number; sendBLevel: number }[];
-    buses: { id: BusId; lock: boolean; sendTo: ReturnId; sendLevel: number }[];
+    sources: {
+      id: string;
+      audioTo: BusId;
+      sendA: SendAcceptorId;
+      sendB: SendAcceptorId;
+      sendALevel: number;
+      sendBLevel: number;
+      sendAPre: boolean;
+      sendBPre: boolean;
+    }[];
+    buses: { id: BusId; lock: boolean; sendTo: SendAcceptorId; sendLevel: number; canAttachInput: boolean }[];
     returns: ReturnId[];
   } {
     return {
@@ -461,12 +516,15 @@ export class SessionMixGraph {
         sendB: s.sendB.target,
         sendALevel: s.sendA.level,
         sendBLevel: s.sendB.level,
+        sendAPre: s.sendA.pre,
+        sendBPre: s.sendB.pre,
       })),
       buses: [...this.buses.values()].map((b) => ({
         id: b.id,
         lock: b.lock,
         sendTo: b.send.target,
         sendLevel: b.send.level,
+        canAttachInput: this.canAttachInput(b.id),
       })),
       returns: [...this.returns.keys()],
     };

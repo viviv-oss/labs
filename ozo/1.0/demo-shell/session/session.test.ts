@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { MidiPipe } from '../../midi/pipe/pipe';
 import { FakeContext, FakeParam } from '../../engines/synths/testing/fake-audio';
 import { BUILTIN_CLIPS, clipById, registerClip } from './clips';
 import { SESSION_SKELETON, SessionMixGraph } from './graph';
@@ -71,31 +72,55 @@ describe('session graph schema + real sends/buses', () => {
     expect(new Set(batch.map((t) => t.sourceId)).size).toBe(10);
   });
 
-  test('launcher multi scene/track', () => {
-    const notes: string[] = [];
+  test('launcher multi scene/track goes through MIDI pipe (no sink.noteOn)', () => {
     const tracks = seedTracks().slice(0, 3);
-    const sinks = new Map(
-      tracks.map((t) => [
-        t.sourceId,
-        {
-          sourceId: t.sourceId,
-          midiChannels: [t.midiChannel],
-          noteOn(note: number) {
-            notes.push(`${t.sourceId}:${note}`);
-          },
-          noteOff() {},
+    const pipe = new MidiPipe(2048);
+    const hits: string[] = [];
+    const clips: number[] = [];
+    for (const t of tracks) {
+      pipe.registerSource({
+        sourceId: t.sourceId,
+        midiChannels: [t.midiChannel],
+        noteOn(note: number) {
+          hits.push(`${t.sourceId}:${note}`);
         },
-      ]),
-    );
-    const launcher = new SessionLauncher(
-      (id) => sinks.get(id),
-      () => tracks,
-    );
+        noteOff() {},
+        clipTrigger(clip) {
+          clips.push(clip);
+        },
+      });
+    }
+    const launcher = new SessionLauncher(pipe, () => tracks);
     launcher.launchScene(0);
     expect(Object.keys(launcher.state.playing).length).toBeGreaterThan(1);
+    expect(pipe.stats().pushed).toBeGreaterThan(0);
+    const drained = pipe.pump();
+    expect(drained).toBeGreaterThan(0);
+    // Clip launches must arrive via ring → clipTrigger (and notes when step has hits).
+    expect(clips.length).toBeGreaterThan(0);
     launcher.stopAll();
+    pipe.pump();
     expect(launcher.state.running).toBe(false);
-    expect(notes.length).toBeGreaterThan(0);
+  });
+
+  test('pre/post sends + real bus.lock', () => {
+    const fake = new FakeContext();
+    patchDelay(fake);
+    const graph = new SessionMixGraph(fake as unknown as AudioContext);
+    graph.addSource('source:a', 'bus:music', 'return:delay', 'return:reverb', 0.2, 0.1);
+    const snap = graph.routingSnapshot();
+    const src = snap.sources.find((s) => s.id === 'source:a')!;
+    expect(src.sendAPre).toBe(false);
+    expect(src.sendBPre).toBe(true);
+    expect(snap.buses.find((b) => b.id === 'bus:drums')!.lock).toBe(true);
+    expect(snap.buses.find((b) => b.id === 'bus:drums')!.canAttachInput).toBe(false);
+    expect(snap.buses.find((b) => b.id === 'bus:music')!.canAttachInput).toBe(true);
+    expect(() =>
+      graph.attachExternalInput('bus:drums', fake.createGain() as unknown as AudioNode),
+    ).toThrow(/input path stripped/);
+    graph.setSourceSendTarget('source:a', 'A', 'bus:drums'); // open acceptor
+    expect(graph.routingSnapshot().sources[0]!.sendA).toBe('bus:drums');
+    graph.dispose();
   });
 });
 

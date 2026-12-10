@@ -1,6 +1,6 @@
 /**
  * DEMO-SHELL ONLY. Legacy direct Web MIDI → engine fanout.
- * Prefer TEMP `temp/midi-pipe/` (ingress → ring → channel→source) for synth hosts.
+ * Prefer durable `midi/pipe/` (ingress → ring → channel→source) for synth hosts.
  * Kept for reference / non-pipe callers. Do not ship into product.
  */
 import { fit, fromUnit, type SynthEngine } from '../../engines/synths/engine/types';

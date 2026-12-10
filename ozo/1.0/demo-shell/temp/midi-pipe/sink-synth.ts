@@ -11,7 +11,7 @@ import {
   sequentialParamId,
   type CcMap,
 } from '../../midi/cc-map';
-import type { SourceMidiSink } from './route';
+import type { SourceMidiSink } from '../../../midi/pipe/route';
 
 export interface SynthSinkHooks {
   onParam?: (paramId: string, value: number) => void;

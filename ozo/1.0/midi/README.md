@@ -1,8 +1,9 @@
 # midi/
 
-Category root for MIDI concerns (CONVENTIONS). Durable clip library:
+Category root for MIDI concerns (CONVENTIONS).
 
-- `clip-library/` — progressions by key (`keys/<key-slug>/…`), `library.json`
+- `pipe/` — durable live event pipe (gates 4–5): ring, inserts, route, Web MIDI ingress, MIDI↔audio join
+- `clip-library/` — SMF packs by key (`keys/<key-slug>/…`), `library.json` — **IO adapter material**, not the pipe model
 - `clip-library/generated/` — script-generated test material (arps)
 
-Demo-shell Session packs browser reads this tree via `/api/midi-packs`.
+Demo-shell Session packs browser reads `clip-library` via `/api/midi-packs`.
