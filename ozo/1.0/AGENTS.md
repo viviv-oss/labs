@@ -12,3 +12,5 @@ Harness, gap analysis, stress testing, and architecture work go through the Curs
 ## Code standards
 
 Before labs changes: read [`../../CODE_STANDARDS.md`](../../CODE_STANDARDS.md) (binding; same weight as CONVENTIONS).
+
+Branching & versioning: see [`BRANCHING.md`](BRANCHING.md).
