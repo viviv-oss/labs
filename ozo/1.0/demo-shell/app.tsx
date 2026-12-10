@@ -106,7 +106,7 @@ export function App() {
   return (
     <div className="shell">
       <header className="top">
-        <h1>ozo 1.0 · demo shell</h1>
+        <h1>ozo 0.3.0 · demo shell</h1>
         <p>
           Labs throwaway host for descriptive engines. Product pages are not used.
           Polish experiments live under <code>demo-shell/temp/</code> (TEMP).

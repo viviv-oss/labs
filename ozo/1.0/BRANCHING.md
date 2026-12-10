@@ -22,9 +22,9 @@ No Git Flow. Keep it light.
 
 ## Version
 
-- Version lives in `ozo/1.0/package.json` (currently `0.2.0`+ toward real `1.0`).
+- Version lives in `ozo/1.0/package.json` (currently `0.3.0`+ toward real `1.0`).
 - Frozen product `ozo` keeps shipping the current stream build; labs `ozo/1.0` is pre-1.0.
-- Bump `0.2.x` for small steps; `0.3+` for larger milestones.
+- Bump `0.3.x` for small steps; `0.4+` for larger milestones.
 - Never claim `1.0` until ready.
 
 ## Viviv-wide
