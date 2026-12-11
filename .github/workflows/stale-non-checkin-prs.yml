@@ -1,0 +1,94 @@
+# Flag open PRs older than 48h that are not marked as viviv check-ins.
+# Prevents agent feature-stack buildup. Check-in PRs (title/body/label) are exempt.
+name: Flag stale non-check-in PRs
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  flag:
+    name: Flag PRs >48h without check-in mark
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Scan open PRs
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const hours = 48;
+            const cutoff = Date.now() - hours * 60 * 60 * 1000;
+            const label = "stale-agent-stack";
+            const { owner, repo } = context.repo;
+
+            // Ensure label exists
+            try {
+              await github.rest.issues.getLabel({ owner, repo, name: label });
+            } catch (e) {
+              if (e.status === 404) {
+                await github.rest.issues.createLabel({
+                  owner,
+                  repo,
+                  name: label,
+                  color: "B60205",
+                  description: "Open PR >48h that is not a viviv check-in — close or convert",
+                });
+              } else {
+                throw e;
+              }
+            }
+
+            const prs = await github.paginate(github.rest.pulls.list, {
+              owner,
+              repo,
+              state: "open",
+              per_page: 100,
+            });
+
+            const isCheckIn = (pr) => {
+              const title = (pr.title || "").toLowerCase();
+              const body = (pr.body || "").toLowerCase();
+              const labels = (pr.labels || []).map((l) => (l.name || "").toLowerCase());
+              if (labels.includes("check-in") || labels.includes("checkin")) return true;
+              if (title.includes("check-in") || title.includes("checkin")) return true;
+              if (body.includes("check-in:") || body.includes("viviv check-in")) return true;
+              // Canonical check-in shape: head is exactly `dev` into `main`
+              if (pr.base?.ref === "main" && pr.head?.ref === "dev") return true;
+              return false;
+            };
+
+            let flagged = 0;
+            for (const pr of prs) {
+              const created = Date.parse(pr.created_at);
+              if (!(created < cutoff)) continue;
+              if (isCheckIn(pr)) continue;
+              const names = (pr.labels || []).map((l) => l.name);
+              if (names.includes(label)) continue;
+
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: pr.number,
+                labels: [label],
+              });
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: pr.number,
+                body: [
+                  `**Stale non-check-in PR** (open >${hours}h).`,
+                  "",
+                  "viviv-io agent policy: routine work pushes to `dev`; only viviv opens `dev`→`main` check-ins.",
+                  "Close this PR, land on `dev`, or mark it as a check-in (`check-in` label / title) if viviv initiated it.",
+                ].join("\n"),
+              });
+              flagged += 1;
+              core.info(`Flagged #${pr.number}: ${pr.title}`);
+            }
+            core.info(`Flagged ${flagged} PR(s).`);

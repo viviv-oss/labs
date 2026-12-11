@@ -1,0 +1,44 @@
+# Enforce path locks on `dev`: commits that touch protected paths must
+# declare Agent-Id and Worktree trailers. Soft-fails visibility on free
+# pushes; pair with branch protection on `main` (viviv-only check-ins).
+name: Agent path lock
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-path-lock-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  path-lock:
+    name: Protected paths need Agent-Id + Worktree
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check commits
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          chmod +x .github/scripts/check-agent-path-lock.sh
+          if [ "$EVENT" = "pull_request" ]; then
+            .github/scripts/check-agent-path-lock.sh "$BASE_SHA" "$HEAD_SHA"
+          else
+            .github/scripts/check-agent-path-lock.sh "${BEFORE:-}" "$AFTER"
+          fi
