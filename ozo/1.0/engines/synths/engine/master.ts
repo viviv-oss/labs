@@ -33,6 +33,15 @@ export class Master {
 
   get context(): AudioContext { return this.ctx; }
 
+  /** Read-only. Which master-chain nodes still exist. Does not connect or disconnect. */
+  pieces(): { input: boolean; limiter: boolean; analyser: boolean } {
+    return {
+      input: this.input != null,
+      limiter: this.limiter != null,
+      analyser: this.analyser != null,
+    };
+  }
+
   /**
    * The Space stage (modules/space), after the insert and before the limiter, so the FX rack and Space never take
    * each other's slot. Swapped connect-first like the insert. Added 6 Dec 2026.

@@ -1,0 +1,13 @@
+# Paths that require Agent-Id + Worktree commit trailers on pushes to `dev`.
+# One pathspec per line (gitignore-style). Comments and blank lines ignored.
+AGENTS.md
+STATUS.md
+.github/agent-protected-paths.txt
+.github/workflows/**
+package.json
+bun.lock
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+Cargo.toml
+Cargo.lock

@@ -581,3 +581,36 @@ button.linkish:hover { color: var(--fg); }
   display: grid; place-items: center;
   font-size: 0.85rem;
 }
+
+.sv-graph-diag {
+  position: fixed;
+  z-index: 40;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  max-height: 42vh;
+  overflow: auto;
+  background: var(--panel-solid);
+  color: var(--fg);
+  border: 1px solid var(--line-strong);
+  padding: 0.5rem 0.7rem;
+  font-size: 0.75rem;
+}
+.sv-graph-diag header {
+  display: flex;
+  gap: 0.8rem;
+  align-items: baseline;
+}
+.sv-graph-diag p { color: var(--muted); margin: 0.3rem 0 0.5rem; }
+.sv-graph-diag table { width: 100%; border-collapse: collapse; }
+.sv-graph-diag th, .sv-graph-diag td {
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+  padding: 0.25rem 0.35rem;
+}
+.sv-graph-diag-meta { color: var(--faint); }
+.sv-graph-mark.active { color: var(--ok); }
+.sv-graph-mark.orphaned { color: var(--danger); }
+.sv-graph-mark.held { color: var(--fg); }
+.sv-graph-mark.clear { color: var(--faint); }
