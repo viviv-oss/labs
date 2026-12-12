@@ -73,7 +73,7 @@ export class DrumMachine implements SynthEngine {
       if (this.pendingInsert) this.master.setInsert(this.pendingInsert);
       void ctx.audioWorklet.addModule(PROCESSOR_URL.href).then(() => {
         this.node = new AudioWorkletNode(ctx, 'drum-core', { numberOfInputs: 0, outputChannelCount: [2] });
-        this.node.connect(this.master!.input);
+        if (this.master) this.node.connect(this.master.input);
         this.sendAll();
         this.resolveReady();
         for (const p of this.pending) this.trigger(p.voice, p.time, p.vel);
@@ -137,6 +137,23 @@ export class DrumMachine implements SynthEngine {
   allOff(): void {
     this.stop();
     this.node?.port.postMessage({ type: 'clear' });
+  }
+
+  /** Disconnect the drum worklet and master. The worklet node stays so the next host can reconnect it. */
+  releaseGraph(): void {
+    this.allOff();
+    try { this.node?.disconnect(); } catch { /* */ }
+    this.master?.release();
+    this.master = null;
+  }
+
+  /** Silent master into `dest`, same worklet. */
+  rehost(dest: AudioNode): void {
+    if (!this.ctx) return;
+    this.host = { ctx: this.ctx, dest };
+    this.master = new Master(this.ctx, this.volume, dest);
+    if (this.pendingInsert) this.master.setInsert(this.pendingInsert);
+    try { this.node?.connect(this.master.input); } catch { /* */ }
   }
 
   setParam(id: string, value: number): void {

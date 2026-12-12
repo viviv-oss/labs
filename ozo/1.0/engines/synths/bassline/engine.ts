@@ -1,6 +1,6 @@
 // Resonant bassline: saw or square into a 24 dB low-pass (two biquads), a decay envelope, and an accent
 // that opens the filter and lifts the level. Descriptive labs engine — not a product port, no trademarked name.
-import { filterAmpVoice } from '../engine/chain';
+import { cutNow, filterAmpVoice } from '../engine/chain';
 import { PolyEngine, type Voice } from '../engine/poly';
 import { midiToHz } from '../engine/types';
 import { PARAMS, PRESETS } from './params';
@@ -61,6 +61,11 @@ export class BasslineSynth extends PolyEngine {
     osc.connect(slope);
     slope.connect(input);
     osc.start(t);
+    const prev = voice.disconnect?.bind(voice);
+    voice.disconnect = () => {
+      cutNow([osc, slope]);
+      prev?.();
+    };
     return voice;
   }
 }

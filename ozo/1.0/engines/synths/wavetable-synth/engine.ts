@@ -5,7 +5,7 @@
 // mip levels keep each note free of aliasing.
 import { scheduleAttack, scheduleRelease } from '../engine/adsr';
 import { BendGroup } from '../engine/bend';
-import { filterAmpVoice } from '../engine/chain';
+import { cutNow, filterAmpVoice } from '../engine/chain';
 import { PolyEngine, type Voice } from '../engine/poly';
 import { midiToHz } from '../engine/types';
 import { PARAMS, PRESETS } from './params';
@@ -83,6 +83,12 @@ export class WavetableSynth extends PolyEngine {
       else if (id === 'wt.table') node.port.postMessage({ type: 'use', id: getTable(value).id });
     });
     node.connect(input);
+    const prev = voice.disconnect?.bind(voice);
+    voice.disconnect = () => {
+      try { node.port.postMessage({ type: 'end' }); } catch { /* */ }
+      cutNow([node]);
+      prev?.();
+    };
     const release = voice.release;
     voice.release = (at) => { scheduleRelease(pos, filt, t, at, depth, base); release(at); };
     return voice;

@@ -17,7 +17,10 @@ export class FakeParam {
 class FakeNode {
   connected: unknown[] = [];
   connect<T>(n: T): T { this.connected.push(n); return n; }
-  disconnect() { this.connected = []; }
+  disconnect(dest?: unknown) {
+    if (arguments.length === 0) this.connected = [];
+    else this.connected = this.connected.filter((n) => n !== dest);
+  }
 }
 
 export class FakeGain extends FakeNode { gain = new FakeParam(1); }

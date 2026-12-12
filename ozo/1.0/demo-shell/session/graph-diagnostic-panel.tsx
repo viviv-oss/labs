@@ -44,14 +44,15 @@ function readRows(
     const strip = session.graph.sources.get(sourceId);
     const sourcePlaying = playing.has(sourceId);
     const playedThisSource = played.has(sourceId);
-    const base = { transportRunning, sourcePlaying, playedThisSource };
+    const idleHost = session.idleHosts.has(sourceId);
+    const base = { transportRunning, sourcePlaying, playedThisSource, idleHost };
     const livePresent = (poly?.liveOccupied ?? 0) > 0;
     const pansPresent = (poly?.pans ?? 0) > 0;
     const masterPresent = poly?.master != null;
     const stripPresent = strip != null;
     const routePresent = routeIds.has(sourceId);
     const marks = {
-      live: markHolder({ ...base, present: livePresent }),
+      live: markHolder({ ...base, present: livePresent, idleHost: idleHost && !livePresent }),
       pans: markHolder({ ...base, present: pansPresent }),
       master: markHolder({ ...base, present: masterPresent }),
       strip: markHolder({ ...base, present: stripPresent }),
@@ -106,7 +107,8 @@ export function GraphDiagnostic(props: { session: LiveSession; launch: LaunchSta
       </header>
       <p>
         Read-only. active = playing and still held. orphaned = stopped after play, holder still
-        has the node. held = present, not played yet. clear = empty. Not a teardown control.
+        has the node. held = present, not played yet. clear = empty, or a silent re-host after
+        global stop. Not a teardown control.
       </p>
       <table>
         <thead>

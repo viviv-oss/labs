@@ -96,6 +96,13 @@ export class MidiPipe {
    * Drain the ring into sources (harness: audio callback try_pop).
    * Prefer startAudioDrain(ctx) so pops ride the audio quantum; pump() is for tests.
    */
+  /** Drop queued events without delivering them. Session stop calls this so a late noteOn cannot sound. */
+  dropPending(): number {
+    let n = 0;
+    while (this.ring.tryPop()) n++;
+    return n;
+  }
+
   pump(nowNs = Math.round((performance.now() - this.originMs) * 1e6)): number {
     let n = 0;
     while (true) {

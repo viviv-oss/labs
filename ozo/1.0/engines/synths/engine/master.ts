@@ -75,6 +75,31 @@ export class Master {
   setVolume(v: number): void {
     this.input.gain.setTargetAtTime(Math.min(1, Math.max(0, v)), this.ctx.currentTime, 0.02);
   }
+
+  /**
+   * Disconnect this master from the strip and from its insert edges.
+   * The insert's own dry link (input → output) stays; session stop re-wires it on the next master.
+   */
+  release(): void {
+    const cut = (run: () => void) => { try { run(); } catch { /* already gone */ } };
+    if (this.insert) {
+      cut(() => this.input.disconnect(this.insert!.input));
+      cut(() => this.insert!.output.disconnect(this.post));
+    } else {
+      cut(() => this.input.disconnect(this.post));
+    }
+    if (this.space) {
+      cut(() => this.post.disconnect(this.space!.input));
+      cut(() => this.space!.output.disconnect(this.limiter));
+    } else {
+      cut(() => this.post.disconnect(this.limiter));
+    }
+    cut(() => this.limiter.disconnect());
+    cut(() => this.analyser.disconnect());
+    MASTERS.delete(this.analyser);
+    this.insert = null;
+    this.space = null;
+  }
 }
 
 /** Every engine's Master, by its analyser (the one handle every SynthEngine exposes), so modules/space can mount on
