@@ -28,6 +28,7 @@ import { PianoRoll } from './piano-roll';
 import { startSessionApiBridge } from './api-bridge';
 import { bindSession, unbindSession } from './controller';
 import { createLiveSession, type LiveSession } from './session';
+import { SystemWaveform } from './system-waveform';
 import { SCENE_COUNT, type SessionTrackDef } from './tracks';
 
 type AudioPhase = 'loading' | 'suspended' | 'ready' | 'error';
@@ -183,12 +184,12 @@ export function SessionPanel() {
 
   return (
     <section className="sv-root">
-      <SessionPerfOverlay session={session} />
       {graphOpen ? <GraphDiagnostic session={session} launch={launch} /> : null}
       <header className="sv-top">
         <div className="sv-top-left">
           <strong>Session</strong>
           <span className={`audio-status ${phase}`}>{phase}</span>
+          <SystemWaveform session={session} />
         </div>
         <div className="sv-transport">
           <button
@@ -322,6 +323,7 @@ export function SessionPanel() {
           </span>
         </div>
       </header>
+      <SessionPerfOverlay session={session} />
 
       <div className="sv-main">
         {/* Left: Instruments / Effects / Packs */}

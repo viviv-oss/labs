@@ -324,35 +324,52 @@ button.learn-clear {
   color: #e8e8ec;
   font-size: 0.75rem;
 }
-/* Demo-only nerd overlay — drag header; export JSON for ~16-track soak */
+/* Demo-only nerd monitor — dock under top bar (default) or float/drag */
 .sv-perf {
-  position: fixed;
   z-index: 40;
-  min-width: 11.5rem;
-  max-width: 14rem;
   background: rgba(12, 12, 16, 0.92);
   border: 1px solid var(--sv-line);
   color: #d8d8de;
   font-family: ui-monospace, "IBM Plex Mono", monospace;
   font-size: 0.68rem;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
   user-select: none;
+}
+.sv-perf-float {
+  position: fixed;
+  min-width: 11.5rem;
+  max-width: 14rem;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
   touch-action: none;
 }
+.sv-perf-dock {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  box-shadow: none;
+}
+.sv-perf-dock .sv-perf-grid {
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.2rem 0.85rem;
+}
+.sv-perf-dock .sv-perf-note { max-width: none; }
+.sv-perf-dock .sv-perf-head { cursor: default; }
+.sv-perf-float .sv-perf-head { cursor: grab; }
+.sv-perf-float .sv-perf-head:active { cursor: grabbing; }
 .sv-perf-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.35rem;
   padding: 0.28rem 0.35rem;
-  cursor: grab;
   background: #1a1a22;
   border-bottom: 1px solid var(--sv-line);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--sv-muted);
 }
-.sv-perf-head:active { cursor: grabbing; }
 .sv-perf-actions { display: flex; gap: 0.2rem; }
 .sv-perf-actions button {
   background: #2a2a32;
@@ -381,6 +398,14 @@ button.learn-clear {
   max-width: 16rem;
 }
 .sv-perf-collapsed .sv-perf-head { border-bottom: 0; }
+.sv-system-wave {
+  display: block;
+  width: 11rem;
+  height: 1.75rem;
+  border: 1px solid var(--sv-line);
+  background: #0c0c10;
+  border-radius: 2px;
+}
 .sv-top {
   display: flex;
   flex-wrap: wrap;

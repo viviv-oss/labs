@@ -39,7 +39,8 @@ See `architecture/pipeline.md`. Product channel/group/aux → source/bus/return.
 - Packs browser → `ozo/1.0/midi/clip-library` (+ drop folder)
 - Piano roll for selected MIDI clip
 - Bottom FX insert chain
-- **Perf overlay** (demo-only): buffer/SP/base/out latency ms, MIDI drops, audio load, master peak, limiter reduction; **export** JSON for soaks
+- **Perf monitor** (demo-only): dock under the top bar by default (or **float** / drag); buffer/SP/base/out latency ms, MIDI drops, audio load, master peak, limiter reduction; **export** JSON for soaks. Placement persists in localStorage
+- **Top-bar master waveform** (demo-only): always-on system state from the master meter
 
 Skip: Favorites, tags, OTT clones, full Ableton browser categories, polish chrome.
 

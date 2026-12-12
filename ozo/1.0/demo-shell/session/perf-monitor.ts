@@ -52,6 +52,9 @@ export interface SessionPerfExport {
 }
 
 const POS_KEY = 'ozo-demo-shell-session-perf-pos';
+const PLACE_KEY = 'ozo-demo-shell-session-perf-place';
+
+export type PerfPlacement = 'float' | 'dock';
 
 export function loadOverlayPos(): { x: number; y: number } {
   try {
@@ -69,6 +72,24 @@ export function loadOverlayPos(): { x: number; y: number } {
 export function saveOverlayPos(pos: { x: number; y: number }): void {
   try {
     localStorage.setItem(POS_KEY, JSON.stringify(pos));
+  } catch {
+    /* */
+  }
+}
+
+/** Prefer docked under the session top bar; float keeps the draggable overlay. */
+export function loadPerfPlacement(): PerfPlacement {
+  try {
+    const raw = localStorage.getItem(PLACE_KEY);
+    return raw === 'float' ? 'float' : 'dock';
+  } catch {
+    return 'dock';
+  }
+}
+
+export function savePerfPlacement(place: PerfPlacement): void {
+  try {
+    localStorage.setItem(PLACE_KEY, place);
   } catch {
     /* */
   }
