@@ -12,6 +12,7 @@ import type { SceneApply } from './temp/scenes/apply';
 import { sceneToApply, type DemoScene } from './temp/scenes/defs';
 import { SessionPanel } from './session/session-panel';
 import { OZO_MARK } from './theme';
+import { OZO_SHELL_TITLE } from './version';
 import { DawPanel } from './temp/daw/daw-panel';
 import { ScenesPanel } from './temp/scenes/scenes-panel';
 
@@ -109,7 +110,7 @@ export function App() {
       <header className="top">
         <div className="top-brand">
           <img className="ozo-mark" src={OZO_MARK.small} alt="" width={26} height={26} />
-          <h1>ozo 0.3.0 · demo shell</h1>
+          <h1>{OZO_SHELL_TITLE}</h1>
         </div>
         <p>
           Labs throwaway host for descriptive engines. Product pages are not used.

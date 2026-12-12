@@ -9,8 +9,9 @@
     "noEmit": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["vite/client"],
-    "isolatedModules": true
+    "isolatedModules": true,
+    "resolveJsonModule": true
   },
-  "include": ["./**/*.ts", "./**/*.tsx", "../engines/vite-env.d.ts"],
+  "include": ["./**/*.ts", "./**/*.tsx", "../engines/vite-env.d.ts", "../package.json"],
   "exclude": ["./**/*.test.ts"]
 }
