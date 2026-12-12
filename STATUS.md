@@ -10,9 +10,10 @@
 ## Landed
 
 - Agent path-lock + stale-PR workflows installed on this branch.
-- `0.3.2` version bump on `dev` / `patch/0.3.2-stop-teardown` (package.json, Tauri, Cargo, demo-shell title, BRANCHING.md). No teardown yet.
+- `0.3.2` version bump on `dev` / `patch/0.3.2-stop-teardown` (package.json, Tauri, Cargo, demo-shell title, BRANCHING.md).
+- Global stop tears down the five audio holders and re-hosts the same engines silent.
 
 ## Open / blocked
 
-- Teardown / stop / dispose for `0.3.2-stop-teardown` — not started.
+- Per-track and per-scene stop for `0.3.2-stop-teardown` — not in the global-stop slice.
 - Server-side `main` branch protection requires viviv admin token (and GitHub Pro for private personal repos). Run `scripts/apply-viviv-branch-protection.sh`.
