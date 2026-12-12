@@ -2,6 +2,7 @@
   "name": "@labs/gpu",
   "version": "1.0.0",
   "private": true,
+  "license": "Elastic-2.0",
   "type": "module",
   "description": "labs/gpu — WebGPU vs CPU compute benchmarks (Geekbench-style scoreboard)",
   "scripts": {
