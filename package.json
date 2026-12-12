@@ -2,6 +2,7 @@
   "name": "labs",
   "version": "0.1.0",
   "private": true,
+  "license": "Elastic-2.0",
   "type": "module",
   "description": "Architecture labs and plans for ozo / starfield — gpu scoreboard + live dsp bus",
   "scripts": {
