@@ -13,7 +13,7 @@ import {
   groupByCategory,
   type TrackCategory,
 } from '../theme';
-import type { BusId, ReturnId } from './graph';
+import type { BusId, SendAcceptorId } from './graph';
 import { randomClipId } from './clips';
 
 export type SynthEngineId =
@@ -80,10 +80,10 @@ export interface SessionTrackDef {
   insert?: string;
   /** Audio To — product group → bus. */
   audioTo: BusId;
-  /** Aux send A → return. */
-  sendA: ReturnId;
-  /** Aux send B → return. */
-  sendB: ReturnId;
+  /** Aux send A → return / bus / master. */
+  sendA: SendAcceptorId;
+  /** Aux send B → return / bus / master. */
+  sendB: SendAcceptorId;
   sendALevel: number;
   sendBLevel: number;
   /** Per-scene clip ids (null = empty slot). */

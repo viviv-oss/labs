@@ -105,8 +105,8 @@ export function SessionPerfOverlay({ session }: { session: LiveSession }) {
   const spSize = row?.spBufferSize ?? session.spBufferSize;
   const bufMs = row?.bufferMs ?? spBufferMs(preferred, session.ctx.sampleRate);
   const spMs = spBufferMs(spSize, session.ctx.sampleRate);
-  const baseMs = row?.baseLatencyMs;
-  const outMs = row?.outputLatencyMs;
+  const baseMs = row?.baseLatencyMs ?? null;
+  const outMs = row?.outputLatencyMs ?? null;
   const overallMs =
     baseMs != null && outMs != null ? Math.round((baseMs + outMs) * 10) / 10 : null;
 
