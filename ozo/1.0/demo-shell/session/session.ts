@@ -25,6 +25,7 @@ import {
 } from '../script-processor-buffer';
 import { SessionMixGraph, type BusId, type ReturnId, type SendAcceptorId } from './graph';
 import { SessionLauncher, type LaunchState } from './launcher';
+import { teardownAndRehost } from './stop-teardown';
 import {
   MAX_CONCURRENT_PLAYING,
   SONG_SCENE_COUNT,
@@ -91,6 +92,11 @@ export interface LiveSession {
   setBufferSize(size: number): Promise<void>;
   /** Subscribe to live buffer changes (perf overlay remounts probe). */
   onBufferSizeChange(fn: (size: DemoShellSpBuffer) => void): () => void;
+  /**
+   * Sources whose holders were disconnected and re-hosted silent by the last global stop.
+   * The graph panel reads these as clear.
+   */
+  idleHosts: ReadonlySet<string>;
   dispose(): void;
 }
 
@@ -239,6 +245,20 @@ export async function createLiveSession(opts?: CreateLiveSessionOpts): Promise<L
     }
   };
 
+  const idleHosts = new Set<string>();
+  launcher.onReleaseAll = () => {
+    teardownAndRehost(
+      graph,
+      pipe,
+      sources.map((s) => ({
+        sourceId: s.def.sourceId,
+        engine: s.engine,
+        sink: s.sink,
+      })),
+      idleHosts,
+    );
+  };
+
   let stopIngress = () => {};
   void attachWebMidiIngress(pipe, {
     forceChannel: null,
@@ -382,6 +402,7 @@ export async function createLiveSession(opts?: CreateLiveSessionOpts): Promise<L
         bufferListeners.delete(fn);
       };
     },
+    idleHosts,
     dispose() {
       launcher.stopAll();
       stopIngress();

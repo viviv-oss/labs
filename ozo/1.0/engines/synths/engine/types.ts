@@ -50,6 +50,13 @@ export interface SynthEngine {
   noteOn(note: number, velocity?: number, at?: number): void;
   noteOff(note: number, at?: number): void;
   allOff(): void;
+  /**
+   * Session stop: disconnect voices, pans, and master. The engine object stays.
+   * `allOff` remains note bookkeeping. Optional so engines outside the session graph are unchanged.
+   */
+  releaseGraph?(): void;
+  /** Rebuild a silent master (and pans) into `dest` after `releaseGraph`. Same engine instance. */
+  rehost?(dest: AudioNode): void;
   setParam(id: string, value: number): void;
   getParam(id: string): number;
   loadPreset(name: string): void;

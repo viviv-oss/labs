@@ -4,6 +4,7 @@
 // Why a worklet: 32 OscillatorNodes and gains per voice would mean hundreds of nodes for a chord and no way to
 // morph a whole spectrum in one step; one small worklet per voice adds the partials itself (processor.js).
 import { releaseTail } from '../engine/adsr';
+import { cutNow } from '../engine/chain';
 import { PolyEngine, type Voice } from '../engine/poly';
 import { ampAdsr, compilePatch } from './patch';
 import { PARAMS, PRESETS } from './params';
@@ -56,6 +57,11 @@ export class AdditiveSynth extends PolyEngine {
     return {
       release: (at) => { gate.setValueAtTime(0, at); finish(at + releaseTail(ampAdsr(this.values))); },
       kill: (at) => { amp.gain.cancelScheduledValues(at); amp.gain.setTargetAtTime(0, at, 0.0015); finish(at + 0.012); },
+      disconnect: () => {
+        this.voices.delete(push);
+        try { node.port.postMessage({ type: 'end' }); } catch { /* */ }
+        cutNow([node, amp]);
+      },
       update: push,
     };
   }

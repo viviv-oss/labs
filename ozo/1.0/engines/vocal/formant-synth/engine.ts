@@ -69,7 +69,7 @@ export class VoxEngine implements SynthEngine {
           if (m.type === 'level') { this.level = { rms: m.rms ?? 0, peak: m.peak ?? 0, voices: m.voices ?? 0 }; this.onLevel?.(this.level); }
           else if (m.type === 'error') { console.error('vox:', m.message); this.onError?.(m.message ?? ''); }
         };
-        node.connect(this.master!.input);
+        if (this.master) node.connect(this.master.input);
         this.node = node;
         this.syncAll();
         for (const m of this.queue) node.port.postMessage(m);
@@ -110,6 +110,22 @@ export class VoxEngine implements SynthEngine {
   noteOff(note: number): void { this.send({ type: 'off', key: note }); }
 
   allOff(): void { this.queue = []; this.send({ type: 'alloff' }); }
+
+  /** Disconnect the vox worklet and master. The worklet node stays for the silent re-host. */
+  releaseGraph(): void {
+    this.allOff();
+    try { this.node?.disconnect(); } catch { /* */ }
+    this.master?.release();
+    this.master = null;
+  }
+
+  /** Silent master into `dest`, same worklet. */
+  rehost(dest: AudioNode): void {
+    if (!this.ctx) return;
+    this.host = { ctx: this.ctx, dest };
+    this.master = new Master(this.ctx, this.volume, dest);
+    try { this.node?.connect(this.master.input); } catch { /* */ }
+  }
 
   /** Pitch bend in semitones (a wheel) for every voice. */
   pitchBend(semitones: number): void {

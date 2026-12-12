@@ -1,6 +1,6 @@
 // Simple stereo-ish pad: two detuned oscillators into a soft low-pass and long amp/filter envelopes.
 // Labs greenfield for session/DAW pad tracks — not a product port.
-import { filterAmpVoice } from '../engine/chain';
+import { cutNow, filterAmpVoice } from '../engine/chain';
 import { PolyEngine, type Voice } from '../engine/poly';
 import { midiToHz } from '../engine/types';
 import { PARAMS, PRESETS, WAVE_TYPES } from './params';
@@ -23,6 +23,7 @@ export class PadSynth extends PolyEngine {
     const wave = WAVE_TYPES[v['osc.wave']!] ?? 'sawtooth';
     const detune = v['osc.detune']!;
     const oscs: OscillatorNode[] = [];
+    const gains: GainNode[] = [];
 
     const { input, voice } = filterAmpVoice(ctx, dest, {
       cutoff: v['filter.cutoff']!,
@@ -55,7 +56,13 @@ export class PadSynth extends PolyEngine {
       osc.connect(gain).connect(input);
       osc.start(t);
       oscs.push(osc);
+      gains.push(gain);
     }
+    const prev = voice.disconnect?.bind(voice);
+    voice.disconnect = () => {
+      cutNow([...oscs, ...gains]);
+      prev?.();
+    };
     return voice;
   }
 }
