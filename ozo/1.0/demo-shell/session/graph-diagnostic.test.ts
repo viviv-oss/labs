@@ -53,6 +53,15 @@ test('holder marks active while playing and orphaned after stop', () => {
       playedThisSource: false,
     }),
   ).toBe('held');
+  expect(
+    markHolder({
+      present: true,
+      transportRunning: false,
+      sourcePlaying: false,
+      playedThisSource: true,
+      idleHost: true,
+    }),
+  ).toBe('clear');
 });
 
 test('PolyEngine holderSnapshot reads live, pans, and master', () => {

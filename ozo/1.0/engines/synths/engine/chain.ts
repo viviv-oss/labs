@@ -3,6 +3,17 @@
 import { type Adsr, releaseTail, scheduleAttack, scheduleRelease } from './adsr';
 import type { Voice } from './poly';
 
+/** Stop oscillators if they have `stop`, then disconnect. Safe to call more than once. */
+export function cutNow(nodes: readonly AudioNode[]): void {
+  for (const n of nodes) {
+    const stop = (n as { stop?: () => void }).stop;
+    if (typeof stop === 'function') {
+      try { stop.call(n); } catch { /* already stopped */ }
+    }
+    try { n.disconnect(); } catch { /* */ }
+  }
+}
+
 export interface ChainSettings {
   cutoff: number;
   res: number;
@@ -37,12 +48,16 @@ export function filterAmpVoice(
   let envOct = s.envOct;
   scheduleAttack(filter.detune, s.filt, t, envOct * 1200);
   let done = false;
+  const dropChain = () => {
+    try { filter.disconnect(); } catch { /* */ }
+    try { amp.disconnect(); } catch { /* */ }
+  };
   const finish = (at: number) => {
     if (done) return;
     done = true;
     stop(at);
     const ms = Math.max(0, (at - ctx.currentTime) * 1000) + 50;
-    setTimeout(() => { filter.disconnect(); amp.disconnect(); }, ms);
+    setTimeout(dropChain, ms);
   };
   const voice: Voice = {
     release(at) {
@@ -54,6 +69,10 @@ export function filterAmpVoice(
       amp.gain.cancelScheduledValues(at);
       amp.gain.setTargetAtTime(0, at, 0.0015);
       finish(at + 0.012);
+    },
+    disconnect() {
+      try { stop(ctx.currentTime); } catch { /* */ }
+      dropChain();
     },
     update(id, value, at) {
       if (id === 'filter.cutoff') filter.frequency.setTargetAtTime(value, at, 0.01);
