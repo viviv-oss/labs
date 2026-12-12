@@ -2,6 +2,7 @@
   "name": "ozo-harness-av",
   "version": "0.1.0",
   "private": true,
+  "license": "Elastic-2.0",
   "type": "module",
   "description": "Isolated WebGL AV stress for ozo 1.0 (folof-style SignalMap + heavy shader kernels). Separate from web-audio-stress and Rust audio harness.",
   "scripts": {

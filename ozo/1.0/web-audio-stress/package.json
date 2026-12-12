@@ -2,6 +2,7 @@
   "name": "ozo-web-audio-stress",
   "version": "0.1.0",
   "private": true,
+  "license": "Elastic-2.0",
   "type": "module",
   "description": "Isolated Web Audio + MIDI hub stress for frozen product ozo patterns (Atlas labs only)",
   "scripts": {
