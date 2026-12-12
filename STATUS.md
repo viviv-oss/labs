@@ -10,7 +10,9 @@
 ## Landed
 
 - Agent path-lock + stale-PR workflows installed on this branch.
+- `0.3.2` version bump on `dev` / `patch/0.3.2-stop-teardown` (package.json, Tauri, Cargo, demo-shell title, BRANCHING.md). No teardown yet.
 
 ## Open / blocked
 
+- Teardown / stop / dispose for `0.3.2-stop-teardown` — not started.
 - Server-side `main` branch protection requires viviv admin token (and GitHub Pro for private personal repos). Run `scripts/apply-viviv-branch-protection.sh`.
