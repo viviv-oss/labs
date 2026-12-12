@@ -10,6 +10,8 @@ export interface Voice {
   release(t: number): void;
   /** Cut now with a few milliseconds' fade (stealing, all-notes-off). */
   kill(t: number): void;
+  /** Drop this voice's audio nodes now. Session stop calls this after kill, before the slot is cleared. */
+  disconnect?(): void;
   /** A param changed while this voice sounds (e.g. a cutoff knob turned). Optional. */
   update?(id: string, value: number, t: number): void;
 }
@@ -155,6 +157,44 @@ export abstract class PolyEngine implements SynthEngine {
     for (const v of this.live) v?.kill(t);
     this.live.fill(null);
     this.alloc.reset();
+  }
+
+  /**
+   * Stop each sounding voice, disconnect it, then drop pans and master.
+   * Slots are cleared only after those nodes are disconnected.
+   */
+  releaseGraph(): void {
+    const t = this.ctx?.currentTime ?? 0;
+    this.waiting.clear();
+    for (const v of this.live) {
+      if (!v) continue;
+      try { v.kill(t); } catch { /* */ }
+      try { v.disconnect?.(); } catch { /* */ }
+    }
+    for (const pan of this.pans) {
+      try { pan.disconnect(); } catch { /* */ }
+    }
+    this.pans = [];
+    this.live.fill(null);
+    this.alloc.reset();
+    this.master?.release();
+    this.master = null;
+  }
+
+  /** Silent idle graph into `dest`. Voice slots stay empty. Same engine. */
+  rehost(dest: AudioNode): void {
+    if (!this.ctx) return;
+    this.host = { ctx: this.ctx, dest };
+    this.master = new Master(this.ctx, this.volume, dest);
+    if (this.insert) this.master.setInsert(this.insert);
+    const ctx = this.ctx;
+    if (typeof ctx.createStereoPanner === 'function') {
+      this.pans = this.live.map(() => {
+        const p = ctx.createStereoPanner();
+        p.connect(this.master!.input);
+        return p;
+      });
+    }
   }
 
   setParam(id: string, value: number): void {

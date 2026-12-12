@@ -12,9 +12,12 @@ export function markHolder(opts: {
   transportRunning: boolean;
   sourcePlaying: boolean;
   playedThisSource: boolean;
+  /** Global stop disconnected this holder and put a silent graph back. */
+  idleHost?: boolean;
 }): HolderMark {
   if (!opts.present) return 'clear';
   if (opts.transportRunning && opts.sourcePlaying) return 'active';
+  if (opts.idleHost && !opts.transportRunning && !opts.sourcePlaying) return 'clear';
   if (!opts.transportRunning && opts.playedThisSource) return 'orphaned';
   return 'held';
 }

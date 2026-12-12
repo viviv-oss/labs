@@ -63,6 +63,12 @@ export class SessionLauncher {
    * shared MIDI channel — that killed sibling strips once ~10+ tracks reused ch 9 / wraps.
    */
   onStopSource: ((sourceId: string) => void) | null = null;
+  /**
+   * Global stop, after the clock and armed launch are cancelled and before emit.
+   * Session uses this to disconnect holders and re-host them silent.
+   * Per-track stop keeps `onStopSource` and does not call this.
+   */
+  onReleaseAll: (() => void) | null = null;
 
   constructor(pipe: MidiPipe, tracks: TrackLookup) {
     this.pipe = pipe;
@@ -172,17 +178,37 @@ export class SessionLauncher {
   }
 
   stopAll(): void {
+    // Clock and armed launches finish before any holder is touched.
     this.armed = null;
     this.clearSongTimer();
     this.songPlaying = false;
     this.songScene = -1;
     this.songScenes = [];
     this.songCursor = 0;
-    for (const id of [...this.timers.keys()]) this.stopTrack(id, false);
-    for (const t of this.offTimers) clearTimeout(t);
-    this.offTimers = [];
     this.clearClock();
     this.globalStep = 0;
+
+    if (this.onReleaseAll) {
+      for (const id of [...this.timers.keys()]) {
+        const timer = this.timers.get(id);
+        if (timer) clearInterval(timer);
+      }
+      this.timers.clear();
+      this.localStep.clear();
+      for (const t of this.offTimers) clearTimeout(t);
+      this.offTimers = [];
+      for (const [id, scene] of Object.entries(this.playing)) {
+        const track = this.tracks().find((t) => t.sourceId === id);
+        this.pipe.injectClipTrigger(track?.midiChannel ?? 0, scene, false);
+      }
+      this.playing = {};
+      // Voices are still in the engines here. allOff would drop those refs first.
+      this.onReleaseAll();
+    } else {
+      for (const id of [...this.timers.keys()]) this.stopTrack(id, false);
+      for (const t of this.offTimers) clearTimeout(t);
+      this.offTimers = [];
+    }
     this.emit();
   }
 
