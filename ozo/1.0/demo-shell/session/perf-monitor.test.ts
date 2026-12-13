@@ -1,7 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { MidiPipe } from '../../midi/pipe/pipe';
 import { FakeContext } from '../../engines/synths/testing/fake-audio';
-import { SessionPerfMonitor } from './perf-monitor';
+import {
+  loadPerfPlacement,
+  savePerfPlacement,
+  SessionPerfMonitor,
+} from './perf-monitor';
 
 describe('SessionPerfMonitor', () => {
   test('samples track count, MIDI drops, timestamps; export shape stable', () => {
@@ -45,6 +49,26 @@ describe('SessionPerfMonitor', () => {
     expect(exp.startedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(exp.exportedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     mon.stop();
+  });
+
+  test('placement defaults to dock and persists float', () => {
+    const store = new Map<string, string>();
+    const g = globalThis as { localStorage?: Storage };
+    const prev = g.localStorage;
+    g.localStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, v); },
+      removeItem: (k: string) => { store.delete(k); },
+      clear: () => store.clear(),
+      key: () => null,
+      length: 0,
+    };
+    expect(loadPerfPlacement()).toBe('dock');
+    savePerfPlacement('float');
+    expect(loadPerfPlacement()).toBe('float');
+    savePerfPlacement('dock');
+    expect(loadPerfPlacement()).toBe('dock');
+    g.localStorage = prev;
   });
 
   test('clearSamples empties the ring', () => {

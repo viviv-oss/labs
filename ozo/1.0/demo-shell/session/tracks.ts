@@ -13,12 +13,18 @@ import {
   groupByCategory,
   type TrackCategory,
 } from '../theme';
-import type { BusId, ReturnId } from './graph';
+import type { BusId, SendAcceptorId } from './graph';
 import { randomClipId } from './clips';
 
 export type SynthEngineId =
   | 'drum-machine'
   | 'bassline'
+  | 'simpler'
+  | 'pad-synth'
+  | 'lead-synth'
+  | 'three-osc'
+  | 'fm-synth'
+  | 'physical-synth'
   | 'wavetable-synth'
   | 'additive-synth'
   | 'formant-synth';
@@ -26,6 +32,12 @@ export type SynthEngineId =
 export const SESSION_ENGINES: readonly SynthEngineId[] = [
   'drum-machine',
   'bassline',
+  'simpler',
+  'pad-synth',
+  'lead-synth',
+  'three-osc',
+  'fm-synth',
+  'physical-synth',
   'wavetable-synth',
   'additive-synth',
   'formant-synth',
@@ -68,10 +80,10 @@ export interface SessionTrackDef {
   insert?: string;
   /** Audio To — product group → bus. */
   audioTo: BusId;
-  /** Aux send A → return. */
-  sendA: ReturnId;
-  /** Aux send B → return. */
-  sendB: ReturnId;
+  /** Aux send A → return / bus / master. */
+  sendA: SendAcceptorId;
+  /** Aux send B → return / bus / master. */
+  sendB: SendAcceptorId;
   sendALevel: number;
   sendBLevel: number;
   /** Per-scene clip ids (null = empty slot). */
@@ -210,8 +222,7 @@ export function seedTracks(): SessionTrackDef[] {
  */
 let melodicCh = 4;
 
-export function makeRandomTrack(): SessionTrackDef {
-  const engineId = SESSION_ENGINES[Math.floor(Math.random() * SESSION_ENGINES.length)]!;
+export function makeTrack(engineId: SynthEngineId): SessionTrackDef {
   const isDrum = engineId === 'drum-machine';
   // Unique route key per strip — never reuse a channel while another strip still listens.
   const midiChannel = melodicCh;
@@ -230,6 +241,11 @@ export function makeRandomTrack(): SessionTrackDef {
     sendBLevel: 0,
     slots: defaultSlots(engineId),
   });
+}
+
+export function makeRandomTrack(): SessionTrackDef {
+  const engineId = SESSION_ENGINES[Math.floor(Math.random() * SESSION_ENGINES.length)]!;
+  return makeTrack(engineId);
 }
 
 export function makeRandomTracks(count: number): SessionTrackDef[] {

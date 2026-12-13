@@ -7,6 +7,7 @@ import { DISTORT } from '../analog-filter/distort';
 import { DRIVE } from '../analog-filter/drive';
 import { DRIVEFILTER } from '../analog-filter/drivefilter';
 import { FILTER } from '../analog-filter/filter';
+import { OTT } from '../ott/ott';
 
 export const EFFECTS: readonly EffectDef[] = [
   FILTER,
@@ -16,6 +17,7 @@ export const EFFECTS: readonly EffectDef[] = [
   DRIVEFILTER,
   DELAY,
   STRETCH,
+  OTT,
 ];
 
 const BY_TYPE = new Map(EFFECTS.map((e) => [e.type, e]));

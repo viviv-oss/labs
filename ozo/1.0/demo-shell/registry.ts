@@ -19,7 +19,8 @@ export type EffectId =
   | 'filter'
   | 'drive'
   | 'distort'
-  | 'drive-filter';
+  | 'drive-filter'
+  | 'ott';
 
 export interface InsertChoice {
   id: string;
@@ -31,6 +32,7 @@ export interface InsertChoice {
 
 export const ENGINES: readonly EngineEntry[] = [
   { id: 'bassline', label: 'bassline', kind: 'synth', blurb: 'Saw/square resonant bassline (SynthEngine)' },
+  { id: 'simpler', label: 'simpler', kind: 'synth', blurb: 'Minimal sample player — one-shot/loop, start/end, gain, filter' },
   { id: 'pad-synth', label: 'pad-synth', kind: 'synth', blurb: 'Dual-osc pad (SynthEngine)' },
   { id: 'lead-synth', label: 'lead-synth', kind: 'synth', blurb: 'Dual-osc lead (SynthEngine)' },
   { id: 'three-osc', label: 'three-osc', kind: 'synth', blurb: 'Classic 3-osc subtractive (SynthEngine)' },
@@ -49,6 +51,7 @@ export const ENGINES: readonly EngineEntry[] = [
   { id: 'drive', label: 'drive', kind: 'effect', blurb: 'Saturation: soft / tape / fold / bitcrush' },
   { id: 'distort', label: 'distort', kind: 'effect', blurb: 'Tube / diode / op-amp / fuzz / tape / rectifier' },
   { id: 'drive-filter', label: 'drive-filter', kind: 'effect', blurb: 'Driven ladder / SVF / comb / formant' },
+  { id: 'ott', label: 'ott', kind: 'effect', blurb: 'Minimal 3-band up/downward compression (amount/time/output)' },
 ] as const;
 
 /** DEMO-SHELL ONLY insert choices (engine → effect → output). */
@@ -61,6 +64,7 @@ export const INSERTS: readonly InsertChoice[] = [
   { id: 'drive', label: 'drive', effectId: 'drive' },
   { id: 'distort', label: 'distort', effectId: 'distort' },
   { id: 'drive-filter', label: 'drive-filter', effectId: 'drive-filter' },
+  { id: 'ott', label: 'ott', effectId: 'ott' },
 ];
 
 export async function createSynth(id: string): Promise<SynthEngine> {
@@ -68,6 +72,10 @@ export async function createSynth(id: string): Promise<SynthEngine> {
     case 'bassline': {
       const { BasslineSynth } = await import('../engines/synths/bassline/engine');
       return new BasslineSynth();
+    }
+    case 'simpler': {
+      const { SimplerSynth } = await import('../engines/synths/simpler/engine');
+      return new SimplerSynth();
     }
     case 'pad-synth': {
       const { PadSynth } = await import('../engines/synths/pad-synth/engine');
@@ -139,6 +147,10 @@ export async function createEffect(id: string): Promise<EffectDef> {
     case 'drive-filter': {
       const { DRIVEFILTER } = await import('../engines/effects/analog-filter/drivefilter');
       return DRIVEFILTER;
+    }
+    case 'ott': {
+      const { OTT } = await import('../engines/effects/ott/ott');
+      return OTT;
     }
     default:
       throw new Error(`not an EffectDef: ${id}`);

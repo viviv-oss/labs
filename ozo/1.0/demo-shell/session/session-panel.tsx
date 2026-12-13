@@ -28,7 +28,19 @@ import { PianoRoll } from './piano-roll';
 import { startSessionApiBridge } from './api-bridge';
 import { bindSession, unbindSession } from './controller';
 import { createLiveSession, type LiveSession } from './session';
-import { SCENE_COUNT, type SessionTrackDef } from './tracks';
+import { SystemWaveform } from './system-waveform';
+import { SCENE_COUNT, type SessionTrackDef, type SynthEngineId } from './tracks';
+import type { SimplerSynth } from '../../engines/synths/simpler/engine';
+import type { ParamSpec } from '../../engines/synths/engine/types';
+
+function formatDeviceValue(spec: ParamSpec, v: number): string {
+  if (spec.options) return spec.options[v] ?? String(v);
+  if (spec.unit === 'Hz') return v >= 1000 ? `${(v / 1000).toFixed(2)} kHz` : `${Math.round(v)} Hz`;
+  if (spec.unit === 's') return v < 1 ? `${Math.round(v * 1000)} ms` : `${v.toFixed(2)} s`;
+  if (spec.unit === 'ms') return `${Math.round(v)} ms`;
+  if (spec.unit === 'dB') return `${v.toFixed(1)} dB`;
+  return `${Number(v.toFixed(3))}${spec.unit ? ` ${spec.unit}` : ''}`;
+}
 
 type AudioPhase = 'loading' | 'suspended' | 'ready' | 'error';
 type BrowserTab = 'instruments' | 'effects' | 'packs';
@@ -183,12 +195,12 @@ export function SessionPanel() {
 
   return (
     <section className="sv-root">
-      <SessionPerfOverlay session={session} />
       {graphOpen ? <GraphDiagnostic session={session} launch={launch} /> : null}
       <header className="sv-top">
         <div className="sv-top-left">
           <strong>Session</strong>
           <span className={`audio-status ${phase}`}>{phase}</span>
+          <SystemWaveform session={session} />
         </div>
         <div className="sv-transport">
           <button
@@ -322,6 +334,7 @@ export function SessionPanel() {
           </span>
         </div>
       </header>
+      <SessionPerfOverlay session={session} />
 
       <div className="sv-main">
         {/* Left: Instruments / Effects / Packs */}
@@ -353,9 +366,8 @@ export function SessionPanel() {
                             onClick={() => {
                               void (async () => {
                                 await session.resume();
-                                await session.addRandomTracks(1);
-                                const last = session.tracks[session.tracks.length - 1];
-                                if (last) setSelectedTrack(last.sourceId);
+                                const def = await session.addTrack(e.id as SynthEngineId);
+                                setSelectedTrack(def.sourceId);
                                 refresh();
                               })();
                             }}
@@ -734,6 +746,76 @@ export function SessionPanel() {
             )}
           </div>
           <div className="sv-fx-row">
+            {selectedRuntime && (
+              <div className="sv-fx-device">
+                <div className="knob-rack insert-knobs" data-demo-shell-only="true">
+                  <p className="hint">
+                    Instrument <strong>{selectedRuntime.engine.name}</strong> — device strip
+                    {selectedRuntime.def.engineId === 'simpler' && (
+                      <>
+                        {' · '}
+                        {(selectedRuntime.engine as SimplerSynth).loadedSampleName}
+                      </>
+                    )}
+                  </p>
+                  {selectedRuntime.def.engineId === 'simpler' && (
+                    <label className="param knob">
+                      <span>Load sample</span>
+                      <input
+                        type="file"
+                        accept="audio/*,.wav,.mp3,.ogg,.flac,.aif,.aiff"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file || !session) return;
+                          void (async () => {
+                            const ab = await file.arrayBuffer();
+                            const buf = await session.ctx.decodeAudioData(ab.slice(0));
+                            (selectedRuntime.engine as SimplerSynth).loadSample(buf, file.name);
+                            refresh();
+                          })();
+                        }}
+                      />
+                    </label>
+                  )}
+                  {selectedRuntime.engine.params.map((spec) => (
+                    <label key={spec.id} className="param knob">
+                      <span>
+                        {spec.label}
+                        <em>{formatDeviceValue(spec, selectedRuntime.engine.getParam(spec.id))}</em>
+                      </span>
+                      {spec.options ? (
+                        <select
+                          value={String(selectedRuntime.engine.getParam(spec.id))}
+                          onChange={(ev) => {
+                            selectedRuntime.engine.setParam(spec.id, Number(ev.target.value));
+                            refresh();
+                          }}
+                        >
+                          {spec.options.map((label, i) => (
+                            <option key={label} value={i}>
+                              {label}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          type="range"
+                          aria-label={spec.label}
+                          min={spec.min}
+                          max={spec.max}
+                          step={spec.step}
+                          value={selectedRuntime.engine.getParam(spec.id)}
+                          onChange={(ev) => {
+                            selectedRuntime.engine.setParam(spec.id, Number(ev.target.value));
+                            refresh();
+                          }}
+                        />
+                      )}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
             {selectedRuntime?.insert && selectedRuntime.effectDef ? (
               <div className="sv-fx-device">
                 <InsertParams
