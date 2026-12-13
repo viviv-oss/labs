@@ -4,7 +4,7 @@ name: Flag stale non-check-in PRs
 
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "0 9 * * 1,4" # Monday and Thursday: every run costs a billed minute in each private repo
   workflow_dispatch:
 
 permissions:

@@ -6,8 +6,35 @@ name: Agent path lock
 on:
   push:
     branches: [dev]
+    # Only when a protected path changed (same list as .github/agent-protected-paths.txt): keep the two in step.
+    paths:
+      - 'AGENTS.md'
+      - 'STATUS.md'
+      - '.github/agent-protected-paths.txt'
+      - '.github/workflows/**'
+      - 'package.json'
+      - 'bun.lock'
+      - 'package-lock.json'
+      - 'pnpm-lock.yaml'
+      - 'yarn.lock'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/scripts/**'
   pull_request:
     branches: [dev]
+    paths:
+      - 'AGENTS.md'
+      - 'STATUS.md'
+      - '.github/agent-protected-paths.txt'
+      - '.github/workflows/**'
+      - 'package.json'
+      - 'bun.lock'
+      - 'package-lock.json'
+      - 'pnpm-lock.yaml'
+      - 'yarn.lock'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/scripts/**'
   workflow_dispatch:
 
 permissions:
