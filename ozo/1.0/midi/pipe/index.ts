@@ -1,10 +1,13 @@
 export {
+  aftertouch,
   cc,
   clipTrigger,
   noteOff,
   noteOn,
   nowNs,
   param,
+  parseMidiMessage,
+  pitchBend,
   type MidiEvent,
   type MidiKind,
 } from './types';

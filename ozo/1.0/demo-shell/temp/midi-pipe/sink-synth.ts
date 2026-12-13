@@ -13,6 +13,9 @@ import {
 } from '../../midi/cc-map';
 import type { SourceMidiSink } from '../../../midi/pipe/route';
 
+/** Wheel range in semitones each way, the usual synth default. */
+const BEND_RANGE = 2;
+
 export interface SynthSinkHooks {
   onParam?: (paramId: string, value: number) => void;
   onMap?: (map: CcMap, learning: string | null) => void;
@@ -59,6 +62,9 @@ export function makeSynthMidiSink(
     },
     noteOff(note) {
       engine.noteOff(note);
+    },
+    pitchBend(amount) {
+      engine.pitchBend?.(amount * BEND_RANGE);
     },
     controlChange(controller, value) {
       if (learning) {

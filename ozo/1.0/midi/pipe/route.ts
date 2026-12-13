@@ -18,6 +18,10 @@ export interface SourceMidiSink {
   noteOff(note: number): void;
   /** Optional CC / volume hooks. */
   controlChange?(controller: number, value: number): void;
+  /** Optional wheel hook: -1..1, 0 is centre. The sink picks its own range in semitones. */
+  pitchBend?(amount: number): void;
+  /** Optional pressure hook: 0..1. `note` is set for per-key pressure only. */
+  aftertouch?(amount: number, note?: number): void;
   /** Optional clip-trigger hook (pipe kind). */
   clipTrigger?(clip: number, on: boolean): void;
   /** Optional param automation hook (pipe kind). */

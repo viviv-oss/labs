@@ -4,7 +4,7 @@ import { identityInsert, runMidiInserts } from './inserts';
 import { createMidiAudioJoin } from './join';
 import { DRUM_MIDI_CH, MELODIC_MIDI_CH, MidiPipe } from './pipe';
 import { MidiRing } from './ring';
-import { noteOn } from './types';
+import { noteOn, parseMidiMessage } from './types';
 
 describe('gate 4 — MIDI ring + inserts', () => {
   test('tryPush / tryPop and drop when full', () => {
@@ -155,5 +155,48 @@ describe('gate 5 — MIDI ↔ audio join', () => {
     const master = new Float32Array(128);
     graph.processBlock(master);
     expect(pipe.stats().dropped).toBe(0);
+  });
+});
+
+describe('pitch bend and pressure', () => {
+  test('wire bytes parse into pipe kinds', () => {
+    expect(parseMidiMessage([0xe2, 0x00, 0x40])).toEqual({ channel: 2, kind: { t: 'pitchBend', value: 8192 } });
+    expect(parseMidiMessage([0xe0, 0x7f, 0x7f])?.kind).toEqual({ t: 'pitchBend', value: 16383 });
+    expect(parseMidiMessage([0xd1, 0x50])).toEqual({ channel: 1, kind: { t: 'aftertouch', value: 0x50 } });
+    expect(parseMidiMessage([0xa0, 60, 90])?.kind).toEqual({ t: 'aftertouch', value: 90, note: 60 });
+    expect(parseMidiMessage([0x90, 60, 0])?.kind.t).toBe('noteOff');
+    expect(parseMidiMessage([0xc0, 5])).toBeNull();
+    expect(parseMidiMessage([0xf8])).toBeNull();
+  });
+
+  test('both reach the sink on their channel, and only there', () => {
+    const pipe = new MidiPipe(64);
+    const bends: number[] = [];
+    const pressure: [number, number | undefined][] = [];
+    const base = { noteOn() {}, noteOff() {} };
+    pipe.registerSource({
+      ...base,
+      sourceId: 'source:lead',
+      midiChannels: [MELODIC_MIDI_CH],
+      pitchBend: (v) => bends.push(v),
+      aftertouch: (v, note) => pressure.push([v, note]),
+    });
+    pipe.registerSource({
+      ...base,
+      sourceId: 'source:other',
+      midiChannels: [3],
+      pitchBend() {
+        throw new Error('wrong channel');
+      },
+    });
+    for (const v of [0, 8192, 16383]) pipe.injectPitchBend(MELODIC_MIDI_CH, v);
+    pipe.injectAftertouch(MELODIC_MIDI_CH, 127);
+    pipe.injectAftertouch(MELODIC_MIDI_CH, 0, 60);
+    expect(pipe.pump()).toBe(5);
+    expect(bends).toEqual([-1, 0, 1]);
+    expect(pressure).toEqual([
+      [1, undefined],
+      [0, 60],
+    ]);
   });
 });

@@ -6,7 +6,7 @@ import { isGmKitNote } from './gm-kit';
 import { runMidiInserts, type MidiInsert } from './inserts';
 import { MidiRing, RING_CAPACITY } from './ring';
 import { ChannelRoute, type SourceMidiSink } from './route';
-import { cc, clipTrigger, noteOff, noteOn, param, type MidiEvent } from './types';
+import { aftertouch, cc, clipTrigger, noteOff, noteOn, param, pitchBend, type MidiEvent } from './types';
 
 export interface PipeStats {
   pushed: number;
@@ -64,6 +64,15 @@ export class MidiPipe {
 
   injectCc(channel: number, controller: number, value: number): boolean {
     return this.push(cc(channel, controller, value, this.originMs));
+  }
+
+  /** `value` is the 14-bit wheel position, 0..16383 (8192 = centre). */
+  injectPitchBend(channel: number, value: number): boolean {
+    return this.push(pitchBend(channel, value, this.originMs));
+  }
+
+  injectAftertouch(channel: number, value: number, note?: number): boolean {
+    return this.push(aftertouch(channel, value, this.originMs, note));
   }
 
   injectClipTrigger(channel: number, clip: number, on: boolean): boolean {
@@ -194,7 +203,7 @@ export class MidiPipe {
   private dispatch(ev: MidiEvent): void {
     const kind = ev.kind;
 
-    if (kind.t === 'clipTrigger' || kind.t === 'param') {
+    if (kind.t === 'clipTrigger' || kind.t === 'param' || kind.t === 'pitchBend' || kind.t === 'aftertouch') {
       for (const sink of this.route.forChannel(ev.channel)) {
         this.deliver(sink, ev);
       }
@@ -227,6 +236,12 @@ export class MidiPipe {
       sink.noteOff(k.note);
     } else if (k.t === 'cc') {
       sink.controlChange?.(k.controller, k.value);
+    } else if (k.t === 'pitchBend') {
+      // Each side of centre has its own span, so both ends reach exactly -1 and 1.
+      const off = k.value - 8192;
+      sink.pitchBend?.(off / (off < 0 ? 8192 : 8191));
+    } else if (k.t === 'aftertouch') {
+      sink.aftertouch?.(k.value / 127, k.note);
     } else if (k.t === 'clipTrigger') {
       sink.clipTrigger?.(k.clip, k.on);
     } else if (k.t === 'param') {

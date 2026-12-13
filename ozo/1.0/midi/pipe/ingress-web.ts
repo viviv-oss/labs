@@ -8,6 +8,7 @@
  * Permissions-Policy: midi=(self) from the demo-shell Vite server.
  */
 import { DRUM_MIDI_CH, MELODIC_MIDI_CH, type MidiPipe } from './pipe';
+import { nowNs, parseMidiMessage } from './types';
 
 export type IngressStatus = 'unsupported' | 'denied' | 'idle' | 'listening' | 'error';
 
@@ -35,7 +36,7 @@ function waitForGesture(): Promise<void> {
 }
 
 /**
- * Open Web MIDI once and push note/CC into the pipe.
+ * Open Web MIDI once and push notes, CC, pitch bend and pressure into the pipe.
  * Pass `forceChannel` to remap every event onto one channel; null keeps wire channel.
  */
 export async function attachWebMidiIngress(
@@ -56,26 +57,16 @@ export async function attachWebMidiIngress(
 
   const bindAccess = (access: MIDIAccess): WebMidiIngress => {
     const onMessage = (ev: MIDIMessageEvent) => {
-      const d = ev.data;
-      if (!d || d.length < 2) return;
-      const status = d[0]!;
-      const cmd = status & 0xf0;
-      const wireCh = status & 0x0f;
-      const channel = opts.forceChannel != null ? opts.forceChannel : wireCh;
-      const a = d[1]!;
-      const b = d.length > 2 ? d[2]! : 0;
-
-      if (cmd === 0x90 && b > 0) {
-        pipe.injectNoteOn(channel, a, b);
-        return;
-      }
-      if (cmd === 0x80 || (cmd === 0x90 && b === 0)) {
-        pipe.injectNoteOff(channel, a);
-        return;
-      }
-      if (cmd === 0xb0) {
-        pipe.injectCc(channel, a, b);
-      }
+      const msg = ev.data && parseMidiMessage(ev.data);
+      if (!msg) return;
+      const enqueuedAtNs = nowNs(pipe.originMs);
+      pipe.push({
+        // When the device sent it; the gap to enqueuedAtNs is time spent reaching this handler.
+        timestampNs: ev.timeStamp > 0 ? Math.round((ev.timeStamp - pipe.originMs) * 1e6) : enqueuedAtNs,
+        channel: opts.forceChannel ?? msg.channel,
+        kind: msg.kind,
+        enqueuedAtNs,
+      });
     };
 
     const bind = (input: MIDIInput) => {

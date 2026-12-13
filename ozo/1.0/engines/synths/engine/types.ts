@@ -50,6 +50,8 @@ export interface SynthEngine {
   noteOn(note: number, velocity?: number, at?: number): void;
   noteOff(note: number, at?: number): void;
   allOff(): void;
+  /** Pitch wheel, in semitones, for every voice. Optional: engines without a wheel leave it out. */
+  pitchBend?(semitones: number): void;
   /**
    * Session stop: disconnect voices, pans, and master. The engine object stays.
    * `allOff` remains note bookkeeping. Optional so engines outside the session graph are unchanged.
