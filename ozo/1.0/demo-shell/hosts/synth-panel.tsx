@@ -67,6 +67,7 @@ export function SynthPanel({
   const liveInsert = useRef<LiveInsert | null>(null);
   const pipeRef = useRef<MidiPipe | null>(null);
   const sinkRef = useRef<SynthMidiSink | null>(null);
+  const midiRetry = useRef<() => Promise<unknown>>(() => Promise.resolve());
   const [pipe, setPipe] = useState<MidiPipe | null>(null);
 
   // Graph + TEMP MIDI pipe (ingress → ring → channel→source) on mount.
@@ -102,9 +103,11 @@ export function SynthPanel({
       onStatus: (s) => {
         setMidiStatus(s.status);
         setMidiDetail(s.detail);
+        midiRetry.current = s.retry;
       },
     }).then((a) => {
       stopIngress = a.stop;
+      midiRetry.current = a.retry;
       setMidiStatus(a.status);
       setMidiDetail(a.detail);
       setCcMap(sink.getMap());
@@ -313,12 +316,16 @@ export function SynthPanel({
             onChange={(e) => engine.setVolume(Number(e.target.value))}
           />
         </label>
-        <span
+        <button
+          type="button"
           className={`midi-status ${midiStatus}`}
-          title="TEMP MIDI pipe: ingress → ring → channel→source. Learn binds the next CC on the source sink."
+          title="Click to allow Web MIDI (needed in Grok Simple Browser / Electron)."
+          onClick={() => {
+            void midiRetry.current();
+          }}
         >
           MIDI: {midiDetail}
-        </span>
+        </button>
         {sinkRef.current && Object.keys(ccMap).length > 0 && (
           <button type="button" className="learn-clear" onClick={() => sinkRef.current?.clearMap()}>
             clear CC map

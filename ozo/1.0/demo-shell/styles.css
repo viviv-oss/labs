@@ -72,9 +72,10 @@ body {
 .blurb { color: var(--muted); width: 100%; margin: 0; font-size: 0.9rem; }
 .hint { color: var(--muted); font-size: 0.8rem; }
 .error { color: #e07070; }
-.midi-status { font-size: 0.8rem; color: var(--muted); max-width: 28rem; }
+.midi-status { font-size: 0.8rem; color: var(--muted); max-width: 28rem; background: none; border: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; }
 .midi-status.listening { color: #8fbf8f; }
 .midi-status.denied, .midi-status.error, .midi-status.unsupported { color: #e07070; }
+.midi-status.idle { color: var(--muted); text-decoration: underline; }
 
 .stress-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin-bottom: 0.75rem; }
 .stress-row label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; color: var(--muted); }

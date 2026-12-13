@@ -35,6 +35,11 @@ export default defineConfig({
     strictPort: true,
     // Tauri expects a fixed origin during `tauri dev`.
     host: '127.0.0.1',
+    headers: {
+      // Chromium 116+ gates Web MIDI on this policy. Electron/CEF auto-deny without it.
+      'Permissions-Policy': 'midi=(self)',
+      'Feature-Policy': "midi 'self'",
+    },
     fs: {
       // Allow importing / watching DSP outside demo-shell/
       allow: [ozo10, engines],
