@@ -67,9 +67,10 @@ pub struct Graph {
     sample_rate: f64,
     channels: usize,
     scratch: Vec<Vec<f32>>,
+    /// Track indices in the order they are mixed.
+    route_order: Vec<usize>,
     master_id: u32,
     bus_id: u32,
-    return_id: u32,
     midi: MidiRing,
     metrics: Arc<Metrics>,
     origin: Instant,
@@ -168,7 +169,7 @@ impl Graph {
         }
 
         let n_tracks = tracks.len();
-        Self {
+        let mut graph = Self {
             tracks,
             sources,
             sine_voices,
@@ -176,9 +177,9 @@ impl Graph {
             sample_rate: sample_rate as f64,
             channels: out_channels.max(1),
             scratch: (0..n_tracks).map(|_| Vec::new()).collect(),
+            route_order: Vec::new(),
             master_id,
             bus_id,
-            return_id,
             midi,
             metrics,
             origin,
@@ -186,7 +187,9 @@ impl Graph {
             active_voices: Arc::new(AtomicU32::new(0)),
             active_channels: Arc::new(AtomicU32::new(0)),
             plan,
-        }
+        };
+        graph.rebuild_route_order();
+        graph
     }
 
     /// Backward-compatible stress builder (sine voices).
@@ -451,83 +454,74 @@ impl Graph {
             .on_callback_end(work_ns, frames as u64, midi_n);
     }
 
+    /// Order buses and returns so each runs after everything that feeds it.
+    /// Call after changing tracks or sends. Tracks in a send loop are left out, so a loop is silent.
+    pub fn rebuild_route_order(&mut self) {
+        let n = self.tracks.len();
+        let index_of = |id: u32| self.tracks.iter().position(|t| t.id == id);
+        let mut waiting = vec![0usize; n];
+        for t in &self.tracks {
+            for (dest, _) in &t.sends {
+                if let Some(di) = index_of(*dest) {
+                    waiting[di] += 1;
+                }
+            }
+        }
+        let mut order: Vec<usize> = (0..n).filter(|&i| waiting[i] == 0).collect();
+        let mut next = 0;
+        while next < order.len() {
+            for (dest, _) in &self.tracks[order[next]].sends {
+                if let Some(di) = index_of(*dest) {
+                    waiting[di] -= 1;
+                    if waiting[di] == 0 {
+                        order.push(di);
+                    }
+                }
+            }
+            next += 1;
+        }
+        self.route_order = order;
+    }
+
     fn route_and_mix(&mut self, out: &mut [f32], frames: usize) {
         let ch = self.channels;
-        let n = self.tracks.len();
+        let n_samples = frames * ch;
 
-        for i in 0..n {
+        for oi in 0..self.route_order.len() {
+            let i = self.route_order[oi];
             if self.tracks[i].kind == TrackType::Master {
                 continue;
             }
-            let ch_count = ch;
             let mut buf = std::mem::take(&mut self.scratch[i]);
             for fx in self.tracks[i].inserts.iter_mut() {
-                fx.process(&mut buf[..frames * ch_count], ch_count);
+                fx.process(&mut buf[..n_samples], ch);
             }
+            // Source gain is already applied where the source renders.
             if matches!(self.tracks[i].kind, TrackType::Bus | TrackType::Return) {
                 let g = self.tracks[i].gain;
-                for s in buf.iter_mut().take(frames * ch_count) {
+                for s in buf.iter_mut().take(n_samples) {
                     *s *= g;
+                }
+            }
+            for (dest, lvl) in &self.tracks[i].sends {
+                if let Some(di) = self.tracks.iter().position(|t| t.id == *dest) {
+                    mix_into(&buf, &mut self.scratch[di], *lvl, n_samples);
                 }
             }
             self.scratch[i] = buf;
         }
 
-        let send_plan: Vec<(usize, Vec<(usize, f32)>)> = self
-            .tracks
-            .iter()
-            .enumerate()
-            .map(|(i, t)| {
-                let sends = t
-                    .sends
-                    .iter()
-                    .filter_map(|(dest_id, lvl)| {
-                        self.tracks
-                            .iter()
-                            .position(|x| x.id == *dest_id)
-                            .map(|di| (di, *lvl))
-                    })
-                    .collect();
-                (i, sends)
-            })
-            .collect();
-
-        let n_samples = frames * ch;
-        for pass_sources in [true, false] {
-            for (i, sends) in &send_plan {
-                let is_src = self.tracks[*i].kind == TrackType::Source;
-                if pass_sources != is_src {
-                    continue;
-                }
-                if !pass_sources
-                    && !matches!(self.tracks[*i].kind, TrackType::Bus | TrackType::Return)
-                {
-                    continue;
-                }
-                if sends.is_empty() {
-                    continue;
-                }
-                let src_copy: Vec<f32> = self.scratch[*i][..n_samples.min(self.scratch[*i].len())]
-                    .to_vec();
-                for (di, lvl) in sends {
-                    mix_into(&src_copy, &mut self.scratch[*di], *lvl, n_samples);
-                }
-            }
-        }
-
         if let Some(mi) = self.tracks.iter().position(|t| t.id == self.master_id) {
             let mut buf = std::mem::take(&mut self.scratch[mi]);
             for fx in self.tracks[mi].inserts.iter_mut() {
-                fx.process(&mut buf[..frames * ch], ch);
+                fx.process(&mut buf[..n_samples], ch);
             }
             let g = self.tracks[mi].gain;
-            for (o, s) in out.iter_mut().zip(buf.iter().take(frames * ch)) {
+            for (o, s) in out.iter_mut().zip(buf.iter().take(n_samples)) {
                 *o = (*s * g).clamp(-1.0, 1.0);
             }
             self.scratch[mi] = buf;
         }
-
-        let _ = (self.bus_id, self.return_id);
     }
 }
 
@@ -535,5 +529,108 @@ fn mix_into(src: &[f32], dst: &mut [f32], level: f32, n: usize) {
     let n = n.min(src.len()).min(dst.len());
     for i in 0..n {
         dst[i] += src[i] * level;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const FRAMES: usize = 256;
+
+    fn graph() -> Graph {
+        let midi = MidiRing::new(64);
+        let mut g = Graph::build_stress(
+            48_000,
+            2,
+            1,
+            1,
+            1,
+            midi,
+            Metrics::new(48_000, FRAMES as u32, 1),
+            Instant::now(),
+        );
+        g.sine_voices[0].target_amp = 0.3;
+        g
+    }
+
+    fn return_id(g: &Graph) -> u32 {
+        g.tracks.iter().find(|t| t.kind == TrackType::Return).unwrap().id
+    }
+
+    fn energy(g: &mut Graph) -> f32 {
+        let mut out = vec![0.0f32; FRAMES * 2];
+        let mut sum = 0.0;
+        for _ in 0..8 {
+            g.process_block(&mut out);
+            sum += out.iter().map(|s| s * s).sum::<f32>();
+        }
+        sum
+    }
+
+    fn set_gain(g: &mut Graph, id: u32, gain: f32) {
+        g.tracks.iter_mut().find(|t| t.id == id).unwrap().gain = gain;
+    }
+
+    #[test]
+    fn default_graph_makes_sound() {
+        assert!(energy(&mut graph()) > 0.0);
+    }
+
+    #[test]
+    fn bus_and_return_gain_zero_is_silent() {
+        let mut g = graph();
+        let (bus, ret) = (g.bus_id, return_id(&g));
+        set_gain(&mut g, bus, 0.0);
+        set_gain(&mut g, ret, 0.0);
+        assert_eq!(energy(&mut g), 0.0);
+    }
+
+    #[test]
+    fn bus_and_return_each_carry_signal() {
+        let full = energy(&mut graph());
+        let mut no_bus = graph();
+        let bus = no_bus.bus_id;
+        set_gain(&mut no_bus, bus, 0.0);
+        let only_return = energy(&mut no_bus);
+        let mut no_return = graph();
+        let ret = return_id(&no_return);
+        set_gain(&mut no_return, ret, 0.0);
+        let only_bus = energy(&mut no_return);
+        assert!(only_return > 0.0 && only_return < full);
+        assert!(only_bus > 0.0 && only_bus < full);
+    }
+
+    #[test]
+    fn bus_inserts_process_the_signal() {
+        let mut g = graph();
+        let (bus, ret) = (g.bus_id, return_id(&g));
+        set_gain(&mut g, ret, 0.0);
+        g.tracks
+            .iter_mut()
+            .find(|t| t.id == bus)
+            .unwrap()
+            .push_insert(Box::new(Gain::new(0.0)));
+        assert_eq!(energy(&mut g), 0.0);
+    }
+
+    #[test]
+    fn bus_to_bus_order_does_not_depend_on_track_index() {
+        // A later bus feeding an earlier one must still be heard, and be silenced by the earlier one.
+        let mut g = graph();
+        let (bus, ret) = (g.bus_id, return_id(&g));
+        set_gain(&mut g, ret, 0.0);
+        let id = g.tracks.len() as u32;
+        let mut late = Track::bus(id, "late", false);
+        late.sends.push((bus, 1.0));
+        g.tracks.push(late);
+        g.scratch.push(Vec::new());
+        g.rebuild_route_order();
+        for t in g.tracks.iter_mut().filter(|t| t.kind == TrackType::Source) {
+            t.sends = vec![(id, 1.0)];
+        }
+        assert!(energy(&mut g) > 0.0);
+        set_gain(&mut g, bus, 0.0);
+        assert_eq!(energy(&mut g), 0.0);
     }
 }
