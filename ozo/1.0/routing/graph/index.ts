@@ -10,6 +10,7 @@ export {
   CORE_SKELETON,
   inputPathAllowed,
   lockedBuses,
+  routingOrder,
   typesPresent,
   validateTopology,
   type TopologyIssue,

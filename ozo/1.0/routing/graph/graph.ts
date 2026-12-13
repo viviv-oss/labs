@@ -3,7 +3,7 @@
  * source → optional bus(+lock) → master; pre/post sends → any safe acceptor → master.
  * Pure Float32 buffers — no Web Audio, no UI.
  */
-import { validateTopology } from './topology';
+import { routingOrder, validateTopology } from './topology';
 import { acceptsInputPath, busLocked, type SendSpec, type TrackSpec, type TrackType } from './types';
 
 export interface GraphStats {
@@ -31,6 +31,8 @@ interface NodeRuntime {
 export class MixGraph {
   private readonly nodes = new Map<string, NodeRuntime>();
   private readonly renderers = new Map<string, SourceRenderer>();
+  /** Processing order; rebuilt whenever tracks, outs or sends change. */
+  private order: string[] = [];
   private frames = 0;
   private sourcesRendered = 0;
   private sendsApplied = 0;
@@ -49,6 +51,11 @@ export class MixGraph {
         pre: new Float32Array(0),
       });
     }
+    this.reorder();
+  }
+
+  private reorder(): void {
+    this.order = routingOrder(this.all()).order;
   }
 
   track(id: string): TrackSpec | undefined {
@@ -93,6 +100,7 @@ export class MixGraph {
     const issues = validateTopology(this.all().map((t) => (t.id === id ? next : t)));
     if (issues.length) throw new Error(`setMainOut rejected: ${issues[0]!.code}`);
     n.spec = next;
+    this.reorder();
   }
 
   setSends(id: string, sends: readonly SendSpec[]): void {
@@ -102,6 +110,7 @@ export class MixGraph {
     const issues = validateTopology(this.all().map((t) => (t.id === id ? next : t)));
     if (issues.length) throw new Error(`setSends rejected: ${issues[0]!.code}`);
     n.spec = next;
+    this.reorder();
   }
 
   addSource(spec: TrackSpec, render?: SourceRenderer): void {
@@ -115,6 +124,7 @@ export class MixGraph {
       buf: new Float32Array(0),
       pre: new Float32Array(0),
     });
+    this.reorder();
     if (render) this.renderers.set(spec.id, render);
   }
 
@@ -151,42 +161,21 @@ export class MixGraph {
       }
     }
 
-    // 1) Sources render → pre (ungained) → buf (gained).
-    for (const n of this.nodes.values()) {
-      if (n.spec.type !== 'source') continue;
-      const r = this.renderers.get(n.spec.id);
-      if (!r) continue;
-      r(n.pre, frames);
-      this.sourcesRendered++;
+    // Each track runs after everything that feeds it: take what arrived (plus its own render
+    // for a source) as prefader, apply gain, then feed sends and main out.
+    for (const id of this.order) {
+      const n = this.nodes.get(id)!;
+      if (n.spec.type === 'master') continue;
+      const render = n.spec.type === 'source' ? this.renderers.get(id) : undefined;
+      if (render) {
+        render(n.pre, frames);
+        this.sourcesRendered++;
+      }
       const g = n.spec.gain ?? 1;
-      for (let i = 0; i < frames; i++) n.buf[i] = n.pre[i]! * g;
-    }
-
-    // 2) Apply source sends + main outs into buses / returns / master.
-    for (const n of this.nodes.values()) {
-      if (n.spec.type !== 'source') continue;
-      this.applySends(n, frames);
-      this.addMain(n, frames);
-    }
-
-    // 3) Buses: gain already in contributions; apply bus gain on accumulated buf,
-    //    then sends + main out. Locked buses still mix stem audio; they reject free input only.
-    for (const n of this.nodes.values()) {
-      if (n.spec.type !== 'bus') continue;
-      const g = n.spec.gain ?? 1;
-      // Treat accumulated as prefader; copy to pre, apply gain to buf.
-      n.pre.set(n.buf);
-      if (g !== 1) for (let i = 0; i < frames; i++) n.buf[i]! *= g;
-      this.applySends(n, frames);
-      this.addMain(n, frames);
-    }
-
-    // 4) Returns → master.
-    for (const n of this.nodes.values()) {
-      if (n.spec.type !== 'return') continue;
-      const g = n.spec.gain ?? 1;
-      n.pre.set(n.buf);
-      if (g !== 1) for (let i = 0; i < frames; i++) n.buf[i]! *= g;
+      for (let i = 0; i < frames; i++) {
+        n.pre[i]! += n.buf[i]!;
+        n.buf[i] = n.pre[i]! * g;
+      }
       this.applySends(n, frames);
       this.addMain(n, frames);
     }

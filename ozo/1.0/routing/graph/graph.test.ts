@@ -101,3 +101,89 @@ describe('gate 3 — real bus.lock', () => {
     expect(peak).toBeGreaterThan(0.5);
   });
 });
+
+describe('routing order and loops', () => {
+  const master: TrackSpec = { id: 'master', type: 'master', out: null, gain: 1 };
+  const peakOf = (tracks: TrackSpec[]) => {
+    const g = new MixGraph(tracks);
+    g.setSourceRenderer('source:a', (out) => out.fill(0.5));
+    return g.processBlock(new Float32Array(16));
+  };
+
+  test('bus into an earlier-listed bus is heard', () => {
+    expect(
+      peakOf([
+        master,
+        { id: 'bus:sub', type: 'bus', out: 'master' },
+        { id: 'bus:late', type: 'bus', out: 'bus:sub' },
+        { id: 'source:a', type: 'source', out: 'bus:late' },
+      ]),
+    ).toBeCloseTo(0.5, 5);
+  });
+
+  test('return into a bus is heard, through the bus gain', () => {
+    expect(
+      peakOf([
+        master,
+        { id: 'bus:dry', type: 'bus', out: 'master', gain: 0 },
+        { id: 'bus:fx', type: 'bus', out: 'master', gain: 0.5 },
+        { id: 'return:r', type: 'return', out: 'bus:fx' },
+        { id: 'source:a', type: 'source', out: 'bus:dry', sends: [{ target: 'return:r', level: 1 }] },
+      ]),
+    ).toBeCloseTo(0.25, 5);
+  });
+
+  test('a send into another source is heard', () => {
+    expect(
+      peakOf([
+        master,
+        { id: 'bus:off', type: 'bus', out: 'master', gain: 0 },
+        { id: 'source:b', type: 'source', out: 'master' },
+        { id: 'source:a', type: 'source', out: 'bus:off', sends: [{ target: 'source:b', level: 1 }] },
+      ]),
+    ).toBeCloseTo(0.5, 5);
+  });
+
+  test('send loops are rejected, when built and when edited', () => {
+    const loop: TrackSpec[] = [
+      master,
+      { id: 'return:a', type: 'return', out: 'master', sends: [{ target: 'return:b', level: 0.5 }] },
+      { id: 'return:b', type: 'return', out: 'master', sends: [{ target: 'return:a', level: 0.5 }] },
+    ];
+    expect(validateTopology(loop).map((i) => i.code)).toEqual(['send-cycle']);
+    expect(() => new MixGraph(loop)).toThrow(/send-cycle/);
+
+    const g = new MixGraph(CORE_SKELETON);
+    g.setSends('return:reverb', [{ target: 'return:delay', level: 0.5 }]);
+    expect(() => g.setSends('return:delay', [{ target: 'return:reverb', level: 0.5 }])).toThrow(/send-cycle/);
+    expect(g.track('return:delay')?.sends).toEqual([]);
+  });
+
+  test('sends that meet again downstream are not a loop', () => {
+    const tracks: TrackSpec[] = [
+      ...CORE_SKELETON,
+      {
+        id: 'source:a',
+        type: 'source',
+        out: 'bus:music',
+        sends: [
+          { target: 'return:reverb', level: 1 },
+          { target: 'return:delay', level: 1 },
+        ],
+      },
+    ];
+    expect(validateTopology(tracks)).toEqual([]);
+  });
+
+  test('order follows main-out edits', () => {
+    const g = new MixGraph([
+      master,
+      { id: 'bus:one', type: 'bus', out: 'master' },
+      { id: 'bus:two', type: 'bus', out: 'master' },
+      { id: 'source:a', type: 'source', out: 'bus:two' },
+    ]);
+    g.setSourceRenderer('source:a', (out) => out.fill(0.5));
+    g.setMainOut('bus:two', 'bus:one');
+    expect(g.processBlock(new Float32Array(16))).toBeCloseTo(0.5, 5);
+  });
+});
