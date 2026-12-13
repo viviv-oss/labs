@@ -8,6 +8,15 @@ Index: [`../ozo-1.0-architecture.md`](../ozo-1.0-architecture.md) · process: [`
 
 Host for runs below unless noted: **Atlas** · Apple M1 Max · 32 GB · macOS 27.2.1 · America/New_York.
 
+## Correction (2026-12-13) — rerun gates 1, 2, 4 and 5
+
+The runs below stay as recorded, but they predate these fixes, so don't rely on them to graduate:
+
+- **Harness mix order:** bus and return inserts and gain ran before any audio arrived, so they did nothing. The stress figures therefore don't include that work. Fixed, with tests.
+- **Web MixGraph:** a bus feeding an earlier-listed bus, and a return feeding a bus, were silent, and send loops were accepted. Fixed, with tests.
+- **MIDI pipe:** pitch bend and pressure were dropped. Fixed, with tests.
+- **Still open:** no pass bars are set, no run used a real audio device, and the 3-second runs are too short to fill the MIDI ring, so "0 drops" says little.
+
 ---
 
 ## Gate 0 — Scaffold · **PASS** (2026-12-09 ~11:36 PM America/New_York)

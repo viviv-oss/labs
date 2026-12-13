@@ -71,7 +71,7 @@ Related non-goals: stream protocol redesign, full FX catalogue, viviv-docs edits
 
 ## Agent policy
 
-Ozo 1.0 work is **Grok (viviv) + Cursor only** (Cursor internal workers OK). No Copilot / Claude / external agents on `labs/ozo/1.0`. See [`../AGENTS.md`](../AGENTS.md).
+Ozo 1.0 work is **Grok (viviv), Cursor and Claude** (Claude since 13 Dec 2026). No Copilot or other external agents on `labs/ozo/1.0`. See [`../AGENTS.md`](../AGENTS.md).
 
 ---
 
