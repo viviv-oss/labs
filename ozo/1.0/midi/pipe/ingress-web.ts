@@ -103,7 +103,7 @@ export async function attachWebMidiIngress(
     if (perm === 'denied') {
       return report(
         'denied',
-        'MIDI blocked for this origin. Click this chip to retry, or allow MIDI for 127.0.0.1 in the browser site settings.',
+        'MIDI blocked for this origin. Click this chip to retry, or allow MIDI for this site in the browser site settings.',
       );
     }
     if (!fromRetry && perm !== 'granted') {

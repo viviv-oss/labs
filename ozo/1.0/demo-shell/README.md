@@ -56,3 +56,12 @@ Open the printed URL (Vite HMR; `../engines` is fs-allowed + watched). Modes: **
 - **TEMP DAW:** hear all instruments at once; mixers, sends, buses, full MIDI track.
 - **MIDI:** Web MIDI on SynthEngine tabs — notes → `noteOn`/`noteOff`; CC learn + sequential fallback (CC7 → volume).
 - **Stress:** separate mode. POSTs `/api/harness-stress` → `harness/harness-stress.sh` (local only); does not share the Web Audio graph.
+
+## Hosted copy (labs.viviv.io)
+
+A static build on Cloudflare Pages, project `viviv-labs`. `public/_headers` allows Web MIDI there. Three things need the local dev server and stay empty or off when hosted: the stress panel, MIDI packs from disk, and presets saved to disk (they save in the browser instead).
+
+```bash
+cd labs/ozo/1.0 && bun run demo:build
+cd "$(mktemp -d)" && bunx wrangler@4.170.0 pages deploy <labs>/ozo/1.0/demo-shell/dist --project-name viviv-labs --branch main
+```
