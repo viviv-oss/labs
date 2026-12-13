@@ -1,0 +1,39 @@
+# Core audio and MIDI tests for ozo 1.0. No deploys, no published builds.
+name: Ozo core tests
+
+on:
+  push:
+    branches: [dev]
+    paths: ['ozo/1.0/harness/**', 'ozo/1.0/routing/**', 'ozo/1.0/midi/**', '.github/workflows/ozo-core-tests.yml']
+  pull_request:
+    paths: ['ozo/1.0/harness/**', 'ozo/1.0/routing/**', 'ozo/1.0/midi/**', '.github/workflows/ozo-core-tests.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ozo-core-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - run: bun test ./routing ./midi
+        working-directory: ozo/1.0
+  harness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev
+      - run: cargo test --lib
+        working-directory: ozo/1.0/harness
