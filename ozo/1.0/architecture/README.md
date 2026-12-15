@@ -23,7 +23,7 @@ Style: viviv-docs-readable Markdown (tables, short sections, lead with the answe
 - **Intent phrases** are recipes, not new types.
 - **Evidence** cites measured harness runs; never invent pass bars or stress numbers.
 - **Product paths** appear only as read-only references. Product `ozo` stays frozen.
-- Absolute Atlas paths for the lab tree: `~/viviv/labs/ozo/1.0/…`
+- Paths for the lab tree: `~/viviv/labs/ozo/1.0/…`
 
 ## Related Project-store surveys (context, not canon)
 

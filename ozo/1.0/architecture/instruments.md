@@ -32,7 +32,7 @@ MIDI ring ──► route by channel / target
 | Private contexts | Forbidden on the greenfield studio path — all hosted instances share the engine’s callback / context |
 | Stress unit | “Voice” / channel count under load is the perf unit (CPU %, CPU/voice, dropouts) |
 
-Harness direction (labs only; Atlas may be extending synth ports — do not clobber): `Instrument` trait with `note_on` / `note_off` / `process` / `active_voices`, plus `SourceInstrument` variants (e.g. tama / wavetable). Path: `~/viviv/labs/ozo/1.0/harness/src/instruments/`.
+Harness direction (labs only; the main checkout may be extending synth ports — do not clobber): `Instrument` trait with `note_on` / `note_off` / `process` / `active_voices`, plus `SourceInstrument` variants (e.g. tama / wavetable). Path: `~/viviv/labs/ozo/1.0/harness/src/instruments/`.
 
 ---
 
