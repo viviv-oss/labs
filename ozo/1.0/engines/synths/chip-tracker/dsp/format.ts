@@ -11,7 +11,9 @@
 //   vol   hex 00..40 channel volume ("..": unchanged; a new note resets it to 40)
 //   fx    a letter or digit plus two hex digits; up to two per cell ("..." for none). See EFFECTS.
 //
-// Everything is original: songs are written for this format, never converted from someone else's module.
+// The songs are original: written for this format, never converted from someone else's module. The format, keys and
+// macros follow tracker conventions from FastTracker 2 and FamiTracker, and the chips recall the NES, Game Boy, C64 and
+// Amiga sound chips.
 import type { Adsr } from '../../engine/adsr';
 
 export type Wave = 'pulse' | 'triangle' | 'tri' | 'saw' | 'noise' | 'wave' | 'sample';

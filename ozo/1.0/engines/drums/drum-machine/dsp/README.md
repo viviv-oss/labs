@@ -61,8 +61,8 @@ time `time`; it plays that step of the chain with swing, chance and ratchets. Or
 ## Kits
 
 Dusty Boom-Bap (90), Tight Techno (130), Footwork 160, UKG 2-Step (132), Deep Halftime (140), Synth Breaks (170),
-IDM Glitch (125), Chip Kit (150). The genre names describe a feel; the sounds and patterns are our own, not copied
-from any machine or record.
+IDM Glitch (125), Chip Kit (150). The genre names describe a feel; the patterns are our own, not copied
+from any machine or record. Model A's voices use the Roland TR-808's published circuit values (see Machine models).
 
 ## Machine models
 
@@ -72,7 +72,7 @@ the styles below are for these docs only, never the UI.
 | Model | Style it recalls | What changes |
 |---|---|---|
 | 0 core | tumut's own | The original voices |
-| A Boom | 808 | Slow, shallow kick sweep on a long tuned sine; two-tone snare (238/476 Hz); six fixed squares (205 to 800 Hz) for hats and cymbal; 10 ms clap bursts; cowbell 540/800 |
+| A Boom | 808 (its circuit values) | Slow, shallow kick sweep on a long tuned sine; two-tone snare (238/476 Hz); six fixed squares (205 to 800 Hz) for hats and cymbal; 10 ms clap bursts; cowbell 540/800 |
 | B Punch | 909 | Fast deep sweep into a tanh-rounded body, hard noise click; louder noise snare; denser, brighter additive banks for hats and ride |
 | C Tin | 606 | High short kick (62 Hz), thin noisy snare, hats high-passed at about 9 kHz |
 | D Byte | 707 / LinnDrum | Firm kick, tight snare, noisy bright hats, the whole kit through 8-bit mu-law at a 25 kHz hold |

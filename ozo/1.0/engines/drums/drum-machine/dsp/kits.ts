@@ -1,5 +1,6 @@
-// The drum machine's kits. All original: each is a set of voice values from our own synthesis (no samples, no
-// machine's presets) plus a few patterns of our own, a chain, a tempo and a swing. Genre names describe a feel only.
+// The drum machine's kits: each is a set of voice values from our own synthesis (no samples, no machine's presets)
+// plus a few patterns of our own, a chain, a tempo and a swing. Genre names describe a feel only. The machine models
+// recall classic drum machines; model A uses the Roland TR-808's published circuit values (see README.md).
 // Pattern text: one character per 16th; see PatternText in sequencer.ts. Probability and ratchet lanes are optional.
 import type { PatternText } from './sequencer';
 
